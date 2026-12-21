@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="Venemergencia">
 <title>Control Operativo Venemergencia</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icons/favicon.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon.png?v=2">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -338,21 +338,26 @@ body { font-family: var(--font); font-size: 14.5px; }
 @media (max-width: 900px) { .login-shell { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 1.25rem; } .login-panel { display: none; } }
 
 /* Cabecera blanca + menú lateral */
-.topbar { background: var(--brand); color: var(--brand-ink); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); }
+.topbar { background: var(--brand); color: var(--brand-ink); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); z-index: 16; }
 .topbar-in { max-width: none; padding: .55rem 1.1rem; }
 .brand { gap: .85rem; }
 .brand h1 { font-size: .98rem; font-weight: 600; color: var(--ink); }
 .brand p { color: var(--muted); opacity: 1; }
 .pill { border-color: var(--line); background: var(--surface-2); color: var(--ink); }
 .role-chip { background: var(--lime); color: #1d2a00; }
-.tabs { background: var(--side); border-bottom: 1px solid var(--side-line); }
-.tabs-in { max-width: none; padding: 0 .5rem; }
-.tab { color: var(--ink); font-family: var(--font); font-weight: 600; font-size: .88rem; border-bottom: 3px solid transparent; }
+.tabs { position: fixed; left: 0; top: var(--topbar-h, 64px); bottom: 0; width: var(--side-w); max-width: 82vw; overflow-y: auto; background: var(--side); border-bottom: 0; border-right: 1px solid var(--side-line); z-index: 14; }
+.tabs-in { max-width: none; flex-direction: column; overflow: visible; padding: .6rem .75rem 2rem; }
+.tab-group { display: block; padding: 1rem .4rem .35rem; font-size: .68rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.tab { width: 100%; color: var(--ink); font-family: var(--font); font-weight: 600; font-size: .88rem; border-bottom: 1px solid var(--side-line); border-left: 4px solid transparent; padding: .95rem .55rem; border-radius: 0; text-align: left; }
 .tab .i { color: var(--teal); width: 1.25em; height: 1.25em; }
 .tab:hover { background: rgba(0, 0, 0, .04); }
-.tab[aria-selected="true"] { color: var(--red); border-bottom-color: var(--red); background: rgba(217, 15, 30, .07); }
+.tab[aria-selected="true"] { color: var(--red); border-bottom-color: var(--side-line); border-left-color: var(--red); background: rgba(217, 15, 30, .07); }
 .tab[aria-selected="true"] .i { color: var(--red); }
-.tab-group { display: none; }
+.side-backdrop { display: none; }
+@media (max-width: 1099px) {
+  .tabs { box-shadow: 8px 0 28px rgba(0, 0, 0, .24); }
+  body:not(.side-off) .side-backdrop { display: block; position: fixed; inset: var(--topbar-h, 64px) 0 0 0; background: rgba(15, 23, 42, .32); z-index: 13; }
+}
 .brand-txt { min-width: 0; white-space: nowrap; }
 .brand-txt p { font-size: .72rem; overflow: hidden; text-overflow: ellipsis; }
 .wz-sum .it.empty { text-align: left; }
@@ -366,18 +371,13 @@ body { font-family: var(--font); font-size: 14.5px; }
   .top-actions .pill, .top-actions .btn { white-space: nowrap; }
   .brand-txt p { max-width: 14rem; }
   .top-actions .btn { padding-inline: .65rem; }
-  .tabs { position: fixed; left: 0; top: var(--topbar-h, 64px); bottom: 0; width: var(--side-w); overflow-y: auto; border-bottom: 0; border-right: 1px solid var(--side-line); z-index: 9; }
-  .tabs-in { flex-direction: column; overflow: visible; padding: .6rem .75rem 2rem; }
-  .tab-group { display: block; padding: 1rem .4rem .35rem; font-size: .68rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-  .tab { width: 100%; border-bottom: 1px solid var(--side-line); border-left: 4px solid transparent; padding: .95rem .55rem; border-radius: 0; text-align: left; }
-  .tab[aria-selected="true"] { border-bottom-color: var(--side-line); border-left-color: var(--red); }
   main { margin: 0 auto 0 var(--side-w); max-width: 1320px; padding: 1.4rem 1.6rem 3rem; }
 }
 body.side-off .tabs { display: none; }
 body.side-off main { margin-left: auto; }
 body.side-off .brand .wordmark { width: auto; }
 #btnMenu { color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: .45rem; background: var(--surface); }
-@media (min-width: 960px) and (max-width: 1099px) { main { margin-left: auto; } .tabs { box-shadow: 8px 0 24px rgba(0, 0, 0, .18); } }
+@media (min-width: 960px) and (max-width: 1099px) { main { margin-left: auto; } }
 @media (min-width: 960px) and (max-width: 1380px) { .top-actions .btn span.lbl { display: none; } .role-chip { display: none; } }
 @media (min-width: 1700px) { main { margin-left: calc(var(--side-w) + 2rem); } }
 .card { border-radius: 14px; }
@@ -626,7 +626,7 @@ body.side-off .brand .wordmark { width: auto; }
     <div class="lp-item"><span class="lp-n">2</span><div><b>Planificación mensual</b><span class="d">Carga del Excel con versiones y días pasados intactos</span></div></div>
     <div class="lp-item"><span class="lp-n">3</span><div><b>Cambios de guardia</b><span class="d">Registro directo con control de 72 h continuas</span></div></div>
     <div class="lp-item"><span class="lp-n">4</span><div><b>Trazabilidad</b><span class="d">Historial, matriz mensual y exportación a Excel</span></div></div>
-    <p class="lp-foot">USO INTERNO · VENEMERGENCIA · SIEMPRE PRESENTES · v2.0.1</p>
+    <p class="lp-foot">USO INTERNO · VENEMERGENCIA · SIEMPRE PRESENTES · v2.0.2</p>
   </aside>
   </div>
 </section>
@@ -672,6 +672,7 @@ body.side-off .brand .wordmark { width: auto; }
       <button class="tab" role="tab" id="tabbtn-admin" aria-controls="tab-admin" data-tab="admin" hidden><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Administración<span class="badge-n" id="recBadge" hidden>0</span></button>
     </div>
   </nav>
+  <div id="sideBackdrop" class="side-backdrop" aria-hidden="true"></div>
 
   <main>
     <section class="card bar" id="dateBar" aria-label="Fecha activa">
@@ -6357,8 +6358,9 @@ function medirHash() {
     if (save) storage.write('ven_side', { open });
   }
   function initSide() {
+    if (window.innerWidth < 1100) { setSide(false, { save: false }); return; }
     const v = storage.read('ven_side', null);
-    setSide(v && typeof v.open === 'boolean' ? v.open : window.innerWidth >= 1100, { save: false });
+    setSide(v && typeof v.open === 'boolean' ? v.open : true, { save: false });
   }
 
   function switchTab(id, { focus = false } = {}) {
@@ -8904,6 +8906,8 @@ function medirHash() {
     });
 
     $('btnMenu').addEventListener('click', () => setSide(document.body.classList.contains('side-off')));
+    $('sideBackdrop').addEventListener('click', () => setSide(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && window.innerWidth < 1100 && !document.body.classList.contains('side-off')) setSide(false); });
     $('tablist').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { switchTab(b.dataset.tab); if (window.innerWidth < 1100) setSide(false); } });
     $('tablist').addEventListener('keydown', (e) => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
@@ -9072,7 +9076,7 @@ function medirHash() {
   /* =====================================================================
      PWA: INSTALACIÓN Y ACTUALIZACIÓN AUTOMÁTICA (ESCRITORIO + TABLET APK)
      ===================================================================== */
-  const APP_VERSION = '2.0.1';
+  const APP_VERSION = '2.0.2';
   const pwa = { prompt: null, reg: null, lastCheck: 0, remoteVer: '' };
   const isHttpApp = () => location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 

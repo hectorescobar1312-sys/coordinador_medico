@@ -1,5 +1,5 @@
 {
-  "version": "2.0.1",
-  "updated": "2026-12-18",
-  "notes": "Corrección de cálculo de MB (entrega - recibe), soporte PWA escritorio y APK tablet."
+  "version": "2.0.2",
+  "updated": "2026-12-21",
+  "notes": "Menú hamburguesa como barra lateral izquierda desplegable en tablets y móviles, y logo oficial Venemergencia."
 }
