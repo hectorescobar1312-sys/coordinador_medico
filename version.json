@@ -1,0 +1,5 @@
+{
+  "version": "2.0.1",
+  "updated": "2026-12-18",
+  "notes": "Corrección de cálculo de MB (entrega - recibe), soporte PWA escritorio y APK tablet."
+}
