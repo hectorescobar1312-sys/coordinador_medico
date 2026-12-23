@@ -251,8 +251,27 @@ dialog::backdrop { background: rgba(5, 12, 22, .55); }
 #cqTable table { width: 100%; font-size: .82rem; }
 .chip.pendsw { background: var(--warn-bg); color: var(--warn); }
 .chip.oldmod { background: var(--pend-bg); color: var(--muted); }
-.sw-table td, .sw-table th { font-size: .8rem; vertical-align: top; }
-.sw-actions { display: flex; gap: .35rem; flex-wrap: wrap; }
+.sw-table td, .sw-table th { font-size: .82rem; vertical-align: middle; }
+.sw-table td.num, .sw-date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sw-actions { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
+.sw-subnav { display: flex; gap: .45rem; flex-wrap: wrap; align-items: center; }
+.sw-subbtn { display: inline-flex; align-items: center; gap: .4rem; padding: .55rem .95rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 .86rem var(--font); cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.sw-subbtn:hover { background: var(--surface-2); }
+.sw-subbtn[aria-selected="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+.sw-subbtn .cnt { padding: .05rem .45rem; border-radius: 999px; font-size: .74rem; font-weight: 700; background: var(--surface-2); color: var(--ink); }
+.sw-subbtn[aria-selected="true"] .cnt { background: rgba(255,255,255,.22); color: #fff; }
+.sw-subbtn .cnt.warn { background: #fff3cd; color: #8a5a00; }
+.sw-subbtn[aria-selected="true"] .cnt.warn { background: #fff; color: var(--red); }
+.sw-filter-bar { display: grid; gap: .65rem; }
+.sw-filter-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
+.sw-quick { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface-2); }
+.sw-qbtn { border: 0; background: transparent; color: var(--ink); padding: .42rem .75rem; font: 600 .8rem var(--font); cursor: pointer; }
+.sw-qbtn[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.sw-pair { display: grid; gap: .25rem; }
+.sw-pair-row { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+.sw-arrow { color: var(--red); font-weight: 700; }
+.sw-pill-svc { display: inline-block; padding: .08rem .45rem; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); font-size: .74rem; font-weight: 600; color: var(--ink); }
+.sw-meta { font-size: .76rem; color: var(--muted); }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem; }
 .pv-box { padding: .7rem .85rem; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); font-size: .85rem; display: grid; gap: .35rem; }
 .pv-box.err { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
@@ -438,7 +457,6 @@ body.side-off .brand .wordmark { width: auto; }
 .wz-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin-top: 1rem; }
 .seg-btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
 .row.flash{animation:rowflash 1.4s ease-out}@keyframes rowflash{0%,40%{box-shadow:0 0 0 3px #e30613}100%{box-shadow:none}}
-.demo-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#fff3cd;color:#8a5a00;border:1px solid #f0c36d;font-size:.6em;font-weight:800;letter-spacing:.08em;vertical-align:middle}
 
 .map-body { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .map-zones { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
@@ -626,7 +644,7 @@ body.side-off .brand .wordmark { width: auto; }
     <div class="lp-item"><span class="lp-n">2</span><div><b>Planificación mensual</b><span class="d">Carga del Excel con versiones y días pasados intactos</span></div></div>
     <div class="lp-item"><span class="lp-n">3</span><div><b>Cambios de guardia</b><span class="d">Registro directo con control de 72 h continuas</span></div></div>
     <div class="lp-item"><span class="lp-n">4</span><div><b>Trazabilidad</b><span class="d">Historial, matriz mensual y exportación a Excel</span></div></div>
-    <p class="lp-foot">USO INTERNO · VENEMERGENCIA · SIEMPRE PRESENTES · v2.0.2</p>
+    <p class="lp-foot">USO INTERNO · VENEMERGENCIA · SIEMPRE PRESENTES · v2.0.3</p>
   </aside>
   </div>
 </section>
@@ -639,7 +657,7 @@ body.side-off .brand .wordmark { width: auto; }
         <button type="button" class="icon-btn" id="btnMenu" aria-label="Ocultar menú" aria-expanded="true" aria-controls="tablist" title="Mostrar u ocultar el menú"><svg class="i" aria-hidden="true" style="width:1.5em;height:1.5em"><use href="#i-menu"/></svg></button>
         <div class="wordmark" role="img" aria-label="Grupo Venemergencia"><span class="wm-g">Grupo</span><span class="wm-n">venemergencia</span></div>
         <div class="brand-txt">
-          <h1>Control Operativo <span class="demo-tag" title="Versión de demostración">DEMO</span></h1>
+          <h1>Control Operativo</h1>
           <p id="liveClock" class="num">&nbsp;</p>
         </div>
       </div>
@@ -867,46 +885,83 @@ body.side-off .brand .wordmark { width: auto; }
     <!-- 4b. Cambios de guardia -->
     <section id="tab-cambios" role="tabpanel" aria-labelledby="tabbtn-cambios" tabindex="0" style="display:grid;gap:1rem" hidden>
       <div id="realCard" class="card" style="display:grid;gap:.6rem" hidden></div>
-      <div id="svcCard" class="card" style="display:grid;gap:.6rem" hidden></div>
-      <div id="swWizard" class="wz" aria-label="Asistente para registrar un cambio de guardia"></div>
-      <details class="card" id="swAdv" style="display:grid;gap:.75rem">
-        <summary class="title" style="cursor:pointer"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Formulario completo (modo avanzado)</summary>
-        <p class="muted" id="swIntro">Solo el coordinador, el gerente y el administrador registran cambios de guardia; el cambio rige al registrarlo. Horarios: 24 h = 07:00 a 07:00; 12 h = 07:00 a 19:00; compartido = 07:00-19:00 y 19:00-07:00. Máximo 72 horas continuas por médico.</p>
-        <div class="grid2">
-          <label class="field" for="swDate">Fecha<input type="date" id="swDate"></label>
-          <label class="field" for="swSvc">Servicio<select id="swSvc"></select></label>
-          <label class="field" for="swTit">Titular (quien deja la guardia)<select id="swTit"></select></label>
-          <label class="field" for="swRec">Receptor (quien la cubre)<input type="text" id="swRec" list="swDocs" role="combobox" aria-autocomplete="list" aria-controls="swDocs" aria-haspopup="listbox" autocomplete="off" placeholder="Escriba para buscar en la lista de médicos" maxlength="120"></label>
-        </div>
-        <datalist id="swDocs"></datalist>
-        <datalist id="shDocs"></datalist>
-        <div class="bar-group" style="flex-wrap:wrap">
-          <button type="button" class="btn" id="swAddToggle">+ Agregar médico nuevo</button>
-          <span id="swAddBox" hidden style="display:none;gap:.5rem;align-items:center;flex-wrap:wrap">
-            <input type="text" id="swNewName" class="input" maxlength="80" placeholder="Nombre y apellido del médico nuevo" aria-label="Nombre del médico nuevo" autocomplete="off">
-            <button type="button" class="btn btn-primary" id="swAddOk">Agregar a la lista</button>
-          </span>
-        </div>
-        <label class="field" for="swMotivo">Motivo del cambio (obligatorio)<textarea id="swMotivo" class="input" rows="2" maxlength="300"></textarea></label>
-        <div id="swExcWrap" hidden>
-          <label class="field" for="swExc">Motivo de la excepción de 72 h<textarea id="swExc" class="input" rows="2" maxlength="300"></textarea></label>
-        </div>
-        <div id="swPreview" class="pv-box" role="status" aria-live="polite">Complete el formulario para ver la verificación de las 72 horas.</div>
-        <div id="swMsg" class="pv-box err" role="alert" hidden></div>
-        <div class="bar-group"><button type="button" class="btn btn-primary" id="swSubmit" disabled>Registrar cambio</button></div>
-      </details>
-      <div class="card" style="display:grid;gap:.5rem" id="swPanel" aria-label="Panel de incidencias"></div>
-      <div class="card bar">
-        <h2 class="title">Registro de cambios de guardia</h2>
-        <div class="bar-group">
-          <label for="swFMonth" class="muted">Mes</label><input type="month" id="swFMonth" class="date-input" placeholder="AAAA-MM"><label for="swFDay" class="muted">Día</label><input type="date" id="swFDay" class="date-input">
-          <label for="swFDoc" class="muted">Médico</label><input type="text" id="swFDoc" class="input" style="min-width:12rem" placeholder="Buscar titular o receptor" autocomplete="off">
-          <button type="button" class="btn" id="swXDay"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Excel del día</button>
-          <button type="button" class="btn btn-primary" id="swXMonth"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Excel del mes</button>
+
+      <div class="card sw-subnav" id="swSubnav" role="tablist" aria-label="Secciones de cambios de guardia">
+        <button type="button" class="sw-subbtn" role="tab" data-swtab="guardia" aria-selected="true">Cambios de guardia <span class="cnt" id="swCntGuardia">0</span></button>
+        <button type="button" class="sw-subbtn" role="tab" data-swtab="servicio" aria-selected="false">Cambios de servicio <span class="cnt" id="swCntServicio">0</span></button>
+        <button type="button" class="sw-subbtn" role="tab" data-swtab="nuevo" aria-selected="false">+ Registrar cambio</button>
+        <button type="button" class="sw-subbtn" role="tab" data-swtab="resumen" aria-selected="false">Matriz e incidencias <span class="cnt" id="swCntInc" hidden>0</span></button>
+      </div>
+
+      <div class="card sw-filter-bar" id="swFilterCard">
+        <div class="sw-filter-row">
+          <div class="bar-group" style="flex-wrap:wrap">
+            <div class="sw-quick" role="group" aria-label="Filtro rápido de fecha">
+              <button type="button" class="sw-qbtn" data-swrange="day" aria-pressed="false">Día activo</button>
+              <button type="button" class="sw-qbtn" data-swrange="month" aria-pressed="true">Este mes</button>
+              <button type="button" class="sw-qbtn" data-swrange="all" aria-pressed="false">Todos</button>
+            </div>
+            <label for="swFDay" class="muted">Día</label><input type="date" id="swFDay" class="date-input">
+            <label for="swFMonth" class="muted">Mes</label><input type="month" id="swFMonth" class="date-input" placeholder="AAAA-MM">
+            <label for="swFState" class="muted">Estado</label>
+            <select id="swFState" class="input" style="min-width:9.5rem">
+              <option value="active">Activos</option>
+              <option value="pendiente">Pendientes</option>
+              <option value="anulada">Anulados / rechazados</option>
+              <option value="all">Todos los estados</option>
+            </select>
+          </div>
+          <div class="bar-group" style="flex-wrap:wrap">
+            <input type="text" id="swFDoc" class="input" style="min-width:13rem" placeholder="Buscar médico o servicio…" autocomplete="off" aria-label="Buscar médico o servicio">
+            <button type="button" class="btn btn-sm" id="swFClear" title="Restablecer filtros">Limpiar</button>
+            <button type="button" class="btn btn-sm" id="swXDay"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Excel del día</button>
+            <button type="button" class="btn btn-sm btn-primary" id="swXMonth"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Excel del mes</button>
+          </div>
         </div>
       </div>
-      <div class="card table-wrap" id="swMatrix" aria-label="Matriz mensual de cambios"></div>
-      <div id="swTables" style="display:grid;gap:1rem"></div>
+
+      <div id="swPane-guardia" style="display:grid;gap:1rem">
+        <div id="swTables" style="display:grid;gap:1rem"></div>
+      </div>
+
+      <div id="swPane-servicio" style="display:grid;gap:1rem" hidden>
+        <div id="svcCard" class="card" style="display:grid;gap:.6rem"></div>
+      </div>
+
+      <div id="swPane-nuevo" style="display:grid;gap:1rem" hidden>
+        <div id="swWizard" class="wz" aria-label="Asistente para registrar un cambio de guardia"></div>
+        <details class="card" id="swAdv" style="display:grid;gap:.75rem">
+          <summary class="title" style="cursor:pointer"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Formulario completo (modo avanzado)</summary>
+          <p class="muted" id="swIntro">Solo el coordinador, el gerente y el administrador registran cambios de guardia; el cambio rige al registrarlo. Horarios: 24 h = 07:00 a 07:00; 12 h = 07:00 a 19:00; compartido = 07:00-19:00 y 19:00-07:00. Máximo 72 horas continuas por médico.</p>
+          <div class="grid2">
+            <label class="field" for="swDate">Fecha<input type="date" id="swDate"></label>
+            <label class="field" for="swSvc">Servicio<select id="swSvc"></select></label>
+            <label class="field" for="swTit">Titular (quien deja la guardia)<select id="swTit"></select></label>
+            <label class="field" for="swRec">Receptor (quien la cubre)<input type="text" id="swRec" list="swDocs" role="combobox" aria-autocomplete="list" aria-controls="swDocs" aria-haspopup="listbox" autocomplete="off" placeholder="Escriba para buscar en la lista de médicos" maxlength="120"></label>
+          </div>
+          <datalist id="swDocs"></datalist>
+          <datalist id="shDocs"></datalist>
+          <div class="bar-group" style="flex-wrap:wrap">
+            <button type="button" class="btn" id="swAddToggle">+ Agregar médico nuevo</button>
+            <span id="swAddBox" hidden style="display:none;gap:.5rem;align-items:center;flex-wrap:wrap">
+              <input type="text" id="swNewName" class="input" maxlength="80" placeholder="Nombre y apellido del médico nuevo" aria-label="Nombre del médico nuevo" autocomplete="off">
+              <button type="button" class="btn btn-primary" id="swAddOk">Agregar a la lista</button>
+            </span>
+          </div>
+          <label class="field" for="swMotivo">Motivo del cambio (obligatorio)<textarea id="swMotivo" class="input" rows="2" maxlength="300"></textarea></label>
+          <div id="swExcWrap" hidden>
+            <label class="field" for="swExc">Motivo de la excepción de 72 h<textarea id="swExc" class="input" rows="2" maxlength="300"></textarea></label>
+          </div>
+          <div id="swPreview" class="pv-box" role="status" aria-live="polite">Complete el formulario para ver la verificación de las 72 horas.</div>
+          <div id="swMsg" class="pv-box err" role="alert" hidden></div>
+          <div class="bar-group"><button type="button" class="btn btn-primary" id="swSubmit" disabled>Registrar cambio</button></div>
+        </details>
+      </div>
+
+      <div id="swPane-resumen" style="display:grid;gap:1rem" hidden>
+        <div class="card table-wrap" id="swMatrix" aria-label="Matriz mensual de cambios"></div>
+        <div class="card" style="display:grid;gap:.5rem" id="swPanel" aria-label="Panel de incidencias"></div>
+      </div>
     </section>
 
     <!-- 5. Suplentes y compartidos -->
@@ -7198,20 +7253,59 @@ function medirHash() {
     } catch (e) { if (!e.authLost && !e.mustChange) { m.textContent = e.network ? 'Sin conexión con el servidor: no se registró. Vuelva a intentarlo.' : e.message; m.hidden = false; } }
     finally { $('svcOk').disabled = false; }
   }
+  function swStateMatch(st, filter) {
+    if (filter === 'all') return true;
+    if (filter === 'active') return st === 'autorizada' || st === 'pendiente';
+    if (filter === 'pendiente') return st === 'pendiente';
+    if (filter === 'anulada') return st === 'anulada' || st === 'rechazada';
+    return true;
+  }
+  function swActiveFilters() {
+    const mode = swUi.range;
+    const dd = $('swFDay').value || (mode === 'day' ? state.date : '');
+    const m = $('swFMonth').value || (mode === 'month' && !dd ? state.date.slice(0, 7) : '');
+    const q = normalize($('swFDoc').value);
+    const st = ($('swFState') && $('swFState').value) || 'active';
+    return { dd, m, q, st };
+  }
+  function svcFiltered() {
+    const { dd, m, q, st } = swActiveFilters();
+    return (state.svcSwaps || [])
+      .filter((x) => {
+        if (!swStateMatch(x.state, st)) return false;
+        if (dd && x.date !== dd) return false;
+        if (!dd && m && !String(x.date).startsWith(m)) return false;
+        if (q && !normalize(`${x.docA} ${x.docB} ${x.svcA} ${x.svcB} ${x.motivo || ''}`).includes(q)) return false;
+        return true;
+      })
+      .sort((a, b) => (a.state === 'pendiente' ? 0 : 1) - (b.state === 'pendiente' ? 0 : 1) || String(b.date).localeCompare(String(a.date)) || String(b.reqAt).localeCompare(String(a.reqAt)));
+  }
   function renderSvcCard() {
     const box = $('svcCard'); if (!box) return;
-    const all = (state.svcSwaps || []).slice().sort((a, b) => (a.state === 'pendiente' ? 0 : 1) - (b.state === 'pendiente' ? 0 : 1) || String(b.date).localeCompare(String(a.date)) || String(b.reqAt).localeCompare(String(a.reqAt)));
-    if (!all.length) { box.hidden = true; box.innerHTML = ''; return; }
-    box.hidden = false;
-    const dec = can('autorizar_cambios'), pend = all.filter((x) => x.state === 'pendiente').length;
+    const list = svcFiltered();
+    const allPend = (state.svcSwaps || []).filter((x) => x.state === 'pendiente');
+    const dec = can('autorizar_cambios'), pend = allPend.length;
     const stTxt = { pendiente: 'Pendiente', autorizada: 'Autorizado', rechazada: 'Rechazado', anulada: 'Anulado' };
-    box.innerHTML = `<div class="title"><svg class="i" aria-hidden="true"><use href="#i-swap"/></svg>Cambios de servicio ${pend ? `<span class="chip pendsw">${pend} pendiente${pend > 1 ? 's' : ''}</span>` : ''}${dec && pend > 1 ? ` <button type="button" class="btn btn-sm btn-primary" data-svcact="all">Autorizar todos (${pend})</button>` : ''}</div>
-      <p class="muted">Dos médicos intercambian su servicio solo por esa guardia. Cuentan en el servicio donde trabajaron y quedan trazados aquí y en los exportes.</p>
-      <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Médico A</th><th>Pasa a</th><th>Médico B</th><th>Pasa a</th><th>Motivo</th><th>Solicitó</th><th>Estado</th>${dec ? '<th></th>' : '<th></th>'}</tr></thead><tbody>${all.slice(0, 80).map((x) => {
+    box.hidden = false;
+    box.innerHTML = `<div class="title"><svg class="i" aria-hidden="true"><use href="#i-swap"/></svg>Cambios de servicio <span class="chip num">${list.length}</span> ${pend ? `<span class="chip pendsw">${pend} pendiente${pend > 1 ? 's' : ''}</span>` : ''}${dec && pend > 1 ? ` <button type="button" class="btn btn-sm btn-primary" data-svcact="all">Autorizar todos (${pend})</button>` : ''}</div>
+      <p class="muted">Intercambios de servicio entre dos médicos por una sola guardia. Use los filtros de arriba para buscar por día, mes o médico y anular con rapidez.</p>
+      <div class="table-wrap"><table class="sw-table"><thead><tr><th>Fecha</th><th>Intercambio de servicios</th><th>Motivo</th><th>Estado / Registro</th><th class="r">Acciones</th></tr></thead><tbody>${list.length ? list.map((x) => {
       const canCancel = dec || (x.state === 'pendiente' && state.session && x.reqUser === state.session.user);
-      const acts = [x.state === 'pendiente' && dec ? `<button type="button" class="btn btn-sm btn-primary" data-svcact="aprobar" data-id="${esc(x.id)}">Autorizar</button><button type="button" class="btn btn-sm" data-svcact="rechazar" data-id="${esc(x.id)}">Rechazar</button>` : '', (x.state === 'pendiente' || x.state === 'autorizada') && canCancel ? `<button type="button" class="btn btn-sm" data-svcact="anular" data-id="${esc(x.id)}">Anular</button>` : ''].join('');
-      return `<tr><td>${esc(x.date)}</td><td>${esc(x.docA)}<br><small class="muted">${esc(x.svcA)}</small></td><td>${esc(x.svcB)}</td><td>${esc(x.docB)}<br><small class="muted">${esc(x.svcB)}</small></td><td>${esc(x.svcA)}</td><td>${esc(x.motivo)}${x.rejectMotivo ? `<br><small class="muted">${esc(stTxt[x.state] || '')}: ${esc(x.rejectMotivo)}</small>` : ''}</td><td>${esc(x.reqName)}</td><td><span class="chip ${x.state === 'autorizada' ? '' : x.state === 'pendiente' ? 'pendsw' : 'vac'}">${esc(stTxt[x.state] || x.state)}</span>${x.resName && x.state !== 'pendiente' ? `<br><small class="muted">${esc(x.resName)}</small>` : ''}</td><td class="r">${acts}</td></tr>`;
-    }).join('')}</tbody></table></div>`;
+      const acts = [
+        x.state === 'pendiente' && dec ? `<button type="button" class="btn btn-sm btn-primary" data-svcact="aprobar" data-id="${esc(x.id)}">Autorizar</button><button type="button" class="btn btn-sm" data-svcact="rechazar" data-id="${esc(x.id)}">Rechazar</button>` : '',
+        (x.state === 'pendiente' || x.state === 'autorizada') && canCancel ? `<button type="button" class="btn btn-sm" data-svcact="anular" data-id="${esc(x.id)}">Anular</button>` : ''
+      ].join('');
+      return `<tr>
+        <td class="sw-date"><b>${esc(fmtDay(x.date))}</b></td>
+        <td><div class="sw-pair">
+          <div class="sw-pair-row"><b>${esc(x.docA)}</b> <span class="sw-pill-svc">${esc(x.svcA)}</span> <span class="sw-arrow">→</span> <span class="sw-pill-svc">${esc(x.svcB)}</span></div>
+          <div class="sw-pair-row"><b>${esc(x.docB)}</b> <span class="sw-pill-svc">${esc(x.svcB)}</span> <span class="sw-arrow">→</span> <span class="sw-pill-svc">${esc(x.svcA)}</span></div>
+        </div></td>
+        <td>${esc(x.motivo)}${x.rejectMotivo ? `<div class="sw-meta">${esc(stTxt[x.state] || '')}: ${esc(x.rejectMotivo)}</div>` : ''}</td>
+        <td><span class="chip ${x.state === 'autorizada' ? '' : x.state === 'pendiente' ? 'pendsw' : 'vac'}">${esc(stTxt[x.state] || x.state)}</span><div class="sw-meta">Solicitó: ${esc(x.reqName)}${x.resName && x.state !== 'pendiente' ? ` · Resolvió: ${esc(x.resName)}` : ''}</div></td>
+        <td class="r"><div class="sw-actions">${acts || '<span class="muted">—</span>'}</div></td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="5" class="empty">No hay cambios de servicio que coincidan con el filtro seleccionado.</td></tr>'}</tbody></table></div>`;
   }
   async function onSvcAction(ev) {
     const b = ev.target.closest('[data-svcact]'); if (!b) return;
@@ -8600,26 +8694,59 @@ function medirHash() {
     box.innerHTML = `<h3 class="title">Matriz de ${esc(monthLabel(month))} <span class="muted">C = cubre la guardia · X = cede su guardia</span></h3><table class="sw-table"><thead><tr><th scope="col">Médico</th>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
 
-  const SW_STATE_LABEL = { pendiente: 'Pendiente (anterior)', autorizada: 'Registrado', rechazada: 'Rechazado', anulada: 'Anulado' };
+  const swUi = { tab: 'guardia', range: 'month' };
+  const SW_STATE_LABEL = { pendiente: 'Pendiente', autorizada: 'Registrado', rechazada: 'Rechazado', anulada: 'Anulado' };
+  function setSwSubTab(tab) {
+    swUi.tab = tab;
+    document.querySelectorAll('#swSubnav [data-swtab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.swtab === tab)));
+    for (const k of ['guardia', 'servicio', 'nuevo', 'resumen']) {
+      const p = $('swPane-' + k);
+      if (p) p.hidden = k !== tab;
+    }
+    const fc = $('swFilterCard');
+    if (fc) fc.hidden = tab === 'nuevo';
+  }
+  function setSwRange(range) {
+    swUi.range = range;
+    if (range === 'day') { $('swFDay').value = state.date; $('swFMonth').value = ''; }
+    else if (range === 'month') { $('swFDay').value = ''; $('swFMonth').value = state.date.slice(0, 7); }
+    else { $('swFDay').value = ''; $('swFMonth').value = ''; }
+    document.querySelectorAll('#swFilterCard [data-swrange]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.swrange === range)));
+    renderSwaps();
+  }
   function swFiltered() {
-    const m = $('swFMonth').value, dd = $('swFDay').value, q = normalize($('swFDoc').value);
-    return (state.swaps || []).filter((x) => (!m || x.date.startsWith(m)) && (!dd || x.date === dd) && (!q || normalize(x.titular).includes(q) || normalize(x.receptor).includes(q)));
+    const { dd, m, q, st } = swActiveFilters();
+    return (state.swaps || [])
+      .filter((x) => {
+        if (!swStateMatch(x.state, st)) return false;
+        if (dd && x.date !== dd) return false;
+        if (!dd && m && !String(x.date).startsWith(m)) return false;
+        if (q && !normalize(`${x.titular} ${x.receptor} ${x.svc} ${x.motivo || ''}`).includes(q)) return false;
+        return true;
+      })
+      .sort((a, b) => (a.state === 'pendiente' ? 0 : 1) - (b.state === 'pendiente' ? 0 : 1) || String(b.date).localeCompare(String(a.date)) || String(b.reqAt || '').localeCompare(String(a.reqAt || '')));
   }
   function swOrphanSet() { if (!swOrphanCache) swOrphanCache = swOrphans(swapCtx()); return swOrphanCache; }
   function swRowHtml(x, allowActions) {
-    const me = state.session && state.session.user;
     const tit = isVacKey(x.titular) ? 'Vacante #' + x.titular.slice(VAC_PREFIX.length) : x.titular;
     let act = '';
     const ctxl = `${tit} a ${x.receptor}, ${x.date}`;
-    if (allowActions && can('autorizar_cambios') && (x.state === 'autorizada' || x.state === 'pendiente')) act += `<button type="button" class="btn" data-sw="anular" data-id="${esc(x.id)}" aria-label="Anular cambio de ${esc(ctxl)}">Anular</button>`;
-    return `<tr data-swid="${esc(x.id)}"><td class="num">${esc(x.date)}</td><td>${esc(x.svc)}</td><td>${esc(x.label)}${x.hours ? ` · cadena ${x.hours} h` : ''}</td>
-      <td>${esc(tit)} → <b>${esc(x.receptor)}</b></td><td>${esc(x.motivo)}${x.exc ? `<br><span class="t-bad">Excepción 72 h: ${esc(x.excMotivo)}</span>` : ''}${x.warn ? `<br><span class="t-warn">Aviso: ${esc(x.warn)}</span>` : ''}${x.nota ? `<br><span class="muted">${esc(x.nota)}</span>` : ''}</td>
-      <td>${esc(x.reqName)}<br><span class="muted num">${esc(caracasStamp(x.reqAt))}</span></td>
-      <td>${x.state === 'anulada' || x.state === 'rechazada' ? `${esc(x.resName)}<br><span class="muted num">${esc(caracasStamp(x.resAt))}</span>${x.rejectMotivo ? `<br>${esc(x.rejectMotivo)}` : ''}` : '—'}</td>
-      <td><span class="chip ${x.state === 'pendiente' ? 'pendsw' : ''}">${SW_STATE_LABEL[x.state] || esc(x.state)}</span>${x.state === 'autorizada' && swOrphanSet()[x.id] ? '<br><span class="chip t-bad">Sin efecto — el titular ya no está en el plan</span>' : ''}</td><td><div class="sw-actions">${act}</div></td></tr>`;
+    if (allowActions && can('autorizar_cambios') && (x.state === 'autorizada' || x.state === 'pendiente')) act += `<button type="button" class="btn btn-sm" data-sw="anular" data-id="${esc(x.id)}" aria-label="Anular cambio de ${esc(ctxl)}">Anular</button>`;
+    const regInfo = `${esc(x.reqName)} · ${esc(caracasStamp(x.reqAt))}`;
+    const cancelInfo = x.state === 'anulada' || x.state === 'rechazada'
+      ? `<div class="sw-meta">Anuló: ${esc(x.resName)} (${esc(caracasStamp(x.resAt))})${x.rejectMotivo ? ` · ${esc(x.rejectMotivo)}` : ''}</div>`
+      : '';
+    return `<tr data-swid="${esc(x.id)}">
+      <td class="sw-date"><b>${esc(fmtDay(x.date))}</b></td>
+      <td><b>${esc(x.svc)}</b><div class="sw-meta">${esc(x.label)}${x.hours ? ` · cadena ${x.hours} h` : ''}</div></td>
+      <td>${esc(tit)} <span class="sw-arrow">→</span> <b>${esc(x.receptor)}</b></td>
+      <td>${esc(x.motivo)}${x.exc ? `<div class="t-bad">Excepción 72 h: ${esc(x.excMotivo)}</div>` : ''}${x.warn ? `<div class="t-warn">Aviso: ${esc(x.warn)}</div>` : ''}${x.nota ? `<div class="sw-meta">${esc(x.nota)}</div>` : ''}</td>
+      <td><span class="chip ${x.state === 'pendiente' ? 'pendsw' : x.state === 'autorizada' ? '' : 'vac'}">${SW_STATE_LABEL[x.state] || esc(x.state)}</span>${x.state === 'autorizada' && swOrphanSet()[x.id] ? ' <span class="chip t-bad">Sin efecto</span>' : ''}<div class="sw-meta">${regInfo}</div>${cancelInfo}</td>
+      <td class="r"><div class="sw-actions">${act || '<span class="muted">—</span>'}</div></td>
+    </tr>`;
   }
   function swTableHtml(id, title, list, actions) {
-    return `<div class="card" id="${id}"><h3 class="title">${title} <span class="chip num">${list.length}</span></h3><div class="table-wrap"><table class="sw-table"><thead><tr><th scope="col">Fecha</th><th scope="col">Servicio</th><th scope="col">Turno</th><th scope="col">Titular → receptor</th><th scope="col">Motivo</th><th scope="col">Registró</th><th scope="col">Anulación</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead><tbody>${list.length ? list.map((x) => swRowHtml(x, actions)).join('') : '<tr><td colspan="9" class="empty">Sin registros.</td></tr>'}</tbody></table></div></div>`;
+    return `<div class="card" id="${id}"><h3 class="title">${title} <span class="chip num">${list.length}</span></h3><div class="table-wrap"><table class="sw-table"><thead><tr><th scope="col">Fecha</th><th scope="col">Servicio / Turno</th><th scope="col">Titular → Cubre</th><th scope="col">Motivo</th><th scope="col">Estado / Registro</th><th scope="col" class="r">Acciones</th></tr></thead><tbody>${list.length ? list.map((x) => swRowHtml(x, actions)).join('') : '<tr><td colspan="6" class="empty">No hay cambios de guardia que coincidan con el filtro seleccionado.</td></tr>'}</tbody></table></div></div>`;
   }
   // Incidencias: solo consecuencia de los cambios (la planificación base no genera alertas).
   function swIncidents() {
@@ -8665,6 +8792,8 @@ function medirHash() {
   }
   function renderSwaps() {
     swOrphanCache = null; wz.cache = null;
+    if (swUi.range === 'day') $('swFDay').value = state.date;
+    else if (swUi.range === 'month' && !$('swFMonth').value) $('swFMonth').value = state.date.slice(0, 7);
     renderRealCard(); renderSvcCard();
     fillDocList();
     if (!swf.ready) {
@@ -8674,13 +8803,22 @@ function medirHash() {
     const local = !!(state.session && state.session.local);
     $('swIntro').dataset.local = local ? '1' : '';
     const list = swFiltered();
-    const pend = list.filter((x) => x.state === 'pendiente'), auth = list.filter((x) => x.state === 'autorizada'), rej = list.filter((x) => x.state === 'rechazada' || x.state === 'anulada'), exc = list.filter((x) => x.exc && x.state === 'autorizada');
+    const svcList = svcFiltered();
+    const svcPend = (state.svcSwaps || []).filter((x) => x.state === 'pendiente').length;
     const canReg = can('autorizar_cambios');
     $('swSubmit').closest('.card').querySelectorAll('input,select,textarea,button').forEach((el) => { if (el.id !== 'swSubmit') el.disabled = !canReg || local; });
-    $('swTables').innerHTML = (pend.length ? swTableHtml('swTblPend', 'Pendientes (solicitudes anteriores al registro directo)', pend, true) : '') + swTableHtml('swTblAuth', 'Cambios registrados', auth, true) + swTableHtml('swTblRej', 'Anulados', rej, false) + swTableHtml('swTblExc', 'Excepciones de 72 h', exc, false);
+    const stFilter = ($('swFState') && $('swFState').value) || 'active';
+    const titleMap = { active: 'Cambios de guardia activos', pendiente: 'Cambios de guardia pendientes', anulada: 'Cambios de guardia anulados o rechazados', all: 'Todos los cambios de guardia' };
+    $('swTables').innerHTML = swTableHtml('swTblAuth', titleMap[stFilter] || 'Cambios de guardia', list, true);
+    const cg = $('swCntGuardia'); if (cg) cg.textContent = String(list.length);
+    const cs = $('swCntServicio'); if (cs) { cs.textContent = svcPend ? `${svcList.length} · ${svcPend} pend.` : String(svcList.length); cs.classList.toggle('warn', svcPend > 0); }
     renderSwMatrix();
     renderSwapPanel();
+    const inc = swIncidents();
+    const incTotal = inc.orphans.length + inc.longAuth.length + inc.warn.length;
+    const ci = $('swCntInc'); if (ci) { ci.textContent = String(incTotal); ci.hidden = !incTotal; ci.classList.toggle('warn', incTotal > 0); }
     renderSwapPreview();
+    setSwSubTab(swUi.tab);
   }
   async function onSwapAction(ev) {
     const b = ev.target.closest('[data-sw]'); if (!b) return;
@@ -8712,7 +8850,13 @@ function medirHash() {
     $('swSubmit').addEventListener('click', submitSwap);
     $('swAddToggle').addEventListener('click', () => { const box = $('swAddBox'); const show = box.hidden; box.hidden = !show; box.style.display = show ? 'flex' : 'none'; if (show) $('swNewName').focus(); });
     $('swAddOk').addEventListener('click', addDoctor);
-    $('swFMonth').addEventListener('change', renderSwaps); $('swFDay').addEventListener('change', renderSwaps); $('swXDay').addEventListener('click', () => exportSwaps('day')); $('swXMonth').addEventListener('click', () => exportSwaps('month')); $('swFDoc').addEventListener('input', renderSwaps);
+    $('swSubnav').addEventListener('click', (e) => { const b = e.target.closest('[data-swtab]'); if (b) setSwSubTab(b.dataset.swtab); });
+    $('swFilterCard').addEventListener('click', (e) => { const b = e.target.closest('[data-swrange]'); if (b) setSwRange(b.dataset.swrange); });
+    $('swFMonth').addEventListener('change', () => { swUi.range = $('swFMonth').value ? 'month' : 'all'; $('swFDay').value = ''; document.querySelectorAll('#swFilterCard [data-swrange]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.swrange === swUi.range))); renderSwaps(); });
+    $('swFDay').addEventListener('change', () => { swUi.range = $('swFDay').value ? 'custom' : 'all'; if ($('swFDay').value) $('swFMonth').value = ''; document.querySelectorAll('#swFilterCard [data-swrange]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.swrange === 'day' && $('swFDay').value === state.date))); renderSwaps(); });
+    $('swFState').addEventListener('change', renderSwaps);
+    $('swFClear').addEventListener('click', () => { $('swFDoc').value = ''; $('swFState').value = 'active'; setSwRange('month'); });
+    $('swXDay').addEventListener('click', () => exportSwaps('day')); $('swXMonth').addEventListener('click', () => exportSwaps('month')); $('swFDoc').addEventListener('input', renderSwaps);
     $('swTables').addEventListener('click', onSwapAction);
     $('textForm').addEventListener('submit', (e) => { e.preventDefault(); const v = $('textInput').value.trim(); if (textRequired && !v) { $('textMsg').textContent = 'Este motivo es obligatorio.'; $('textMsg').hidden = false; return; } finishText(v); });
     $('textNo').addEventListener('click', () => finishText(null));
@@ -9076,7 +9220,7 @@ function medirHash() {
   /* =====================================================================
      PWA: INSTALACIÓN Y ACTUALIZACIÓN AUTOMÁTICA (ESCRITORIO + TABLET APK)
      ===================================================================== */
-  const APP_VERSION = '2.0.2';
+  const APP_VERSION = '2.0.3';
   const pwa = { prompt: null, reg: null, lastCheck: 0, remoteVer: '' };
   const isHttpApp = () => location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 
