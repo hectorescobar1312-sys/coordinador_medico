@@ -624,6 +624,67 @@ body.side-off .brand .wordmark { width: auto; }
   table.tel .tel-act { display: flex; gap: .5rem; flex-wrap: wrap; }
   table.tel .tel-act .btn { flex: 1; }
 }
+/* Alertas en vivo > 72 h continuas */
+.alert72-notice { background: #fde8e8 !important; color: #8c121b !important; border: 1px solid #d90f1e !important; }
+.chip-72 { display: inline-flex; align-items: center; gap: .25rem; padding: .15rem .55rem; border-radius: 999px; background: #d90f1e; color: #fff; font-size: .74rem; font-weight: 700; border: 0; cursor: pointer; white-space: nowrap; }
+.chip-72:hover { background: #b20c18; }
+.a72-list { display: grid; gap: .7rem; max-height: 55vh; overflow-y: auto; }
+.a72-item { border: 1px solid #f2b8be; background: #fff5f6; border-radius: 12px; padding: .75rem .85rem; display: grid; gap: .45rem; }
+.a72-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; }
+.a72-chain { display: flex; flex-wrap: wrap; gap: .3rem; }
+.a72-step { display: inline-flex; align-items: center; gap: .25rem; padding: .18rem .48rem; border-radius: 7px; background: #fff; border: 1px solid #e9c4c8; font-size: .75rem; color: #33363b; }
+@media (prefers-color-scheme: dark) {
+  .a72-item { background: #2d1417; border-color: #7c242c; }
+  .a72-step { background: #1d1f22; border-color: #5a262c; color: #ecedef; }
+}
+
+/* Optimización exclusiva para teléfonos (<= 640 px) — no altera PC ni tablets */
+@media (max-width: 640px) {
+  .topbar-in { padding: .45rem .65rem; gap: .4rem; flex-wrap: nowrap; }
+  .brand { gap: .45rem; min-width: 0; flex: 1; }
+  .brand-txt { display: none; }
+  .brand .wordmark { font-size: .82rem; }
+  .top-actions { gap: .3rem; flex-wrap: nowrap; }
+  .top-actions .pill { padding: .28rem .48rem; font-size: .72rem; }
+  #syncText, #userName { display: none; }
+  .top-actions .btn { padding: .35rem .48rem; min-width: 38px; min-height: 38px; }
+  #btnMenu { padding: .38rem; min-width: 38px; min-height: 38px; }
+  main { padding: .7rem .6rem 2.5rem; }
+  .card { padding: .85rem .75rem; border-radius: 12px; }
+  #dateBar { gap: .55rem; }
+  #dateBar .bar-group { width: 100%; justify-content: space-between; gap: .3rem; }
+  #dateBar .title { display: none; }
+  #dateBar .date-input { flex: 1; min-width: 0; }
+  #dayLabel { width: 100%; text-align: center; }
+  #planInfo { font-size: .75rem; }
+  .notice { flex-direction: column; align-items: stretch; gap: .5rem; }
+  .notice .bar-group, .notice > .btn { width: 100%; justify-content: flex-end; }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; width: 100%; }
+  button.stat { justify-content: space-between; width: 100%; padding: .5rem .65rem; }
+  .row { padding: .7rem .65rem; }
+  .row-main { flex-direction: column; align-items: stretch; gap: .5rem; }
+  .row-main .seg { width: 100%; margin-left: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+  .seg-btn { width: 100%; min-height: 44px; padding: .45rem .35rem; font-size: .84rem; justify-content: center; text-align: center; border-radius: 9px; }
+  .row-meta { flex-direction: column; align-items: flex-start; gap: .45rem; font-size: .76rem; }
+  .share-row { flex-direction: column; align-items: stretch; gap: .45rem; }
+  .share-sep { display: none; }
+  .sw-subnav { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: .55rem .65rem; gap: .38rem; }
+  .sw-subbtn { white-space: nowrap; flex-shrink: 0; padding: .48rem .8rem; font-size: .82rem; }
+  .sw-filter-row, .pv-controls, .df-head, .df-picker { flex-direction: column; align-items: stretch; gap: .5rem; }
+  .sw-filter-row .bar-group, .pv-controls .bar-group, .df-picker { width: 100%; }
+  .sw-quick { display: flex; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .sw-qbtn { flex: 1; white-space: nowrap; padding: .45rem .55rem; font-size: .78rem; }
+  #swFDoc, #pvSearch, #dfSearch, #searchMain, #searchAmd, #pvMonth, #pvSvc, #pvDay, #swFState { width: 100% !important; min-width: 0 !important; }
+  .st-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+  .st-kpi { padding: .65rem .7rem; }
+  .st-kpi-n { font-size: 1.28rem; }
+  .st-grid, .pv-docs-grid, .grid2 { grid-template-columns: minmax(0, 1fr); }
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  .sw-table td, .sw-table th { padding: .48rem .42rem; font-size: .76rem; }
+  .pv-matrix th:first-child, .pv-matrix td:first-child { min-width: 7rem; max-width: 8.5rem; font-size: .74rem; }
+  .pv-cell { min-width: 7rem; }
+  dialog { width: calc(100vw - 1.2rem) !important; max-width: calc(100vw - 1.2rem) !important; margin: auto; }
+}
 </style>
 </head>
 <body>
@@ -690,7 +751,7 @@ body.side-off .brand .wordmark { width: auto; }
     <div class="lp-item"><span class="lp-n">2</span><div><b>Planificación mensual</b><span class="d">Carga del Excel con versiones y días pasados intactos</span></div></div>
     <div class="lp-item"><span class="lp-n">3</span><div><b>Cambios de guardia</b><span class="d">Registro directo con control de 72 h continuas</span></div></div>
     <div class="lp-item"><span class="lp-n">4</span><div><b>Trazabilidad</b><span class="d">Historial, matriz mensual y exportación a Excel</span></div></div>
-    <p class="lp-foot">USO INTERNO · VENEMERGENCIA · SIEMPRE PRESENTES · v2.0.5</p>
+    <p class="lp-foot">USO INTERNO · VENEMERGENCIA · SIEMPRE PRESENTES · v2.0.7</p>
   </aside>
   </div>
 </section>
@@ -763,6 +824,13 @@ body.side-off .brand .wordmark { width: auto; }
     <div id="chNotice" class="notice" hidden>
       <span>Configure su <b>pregunta de desafío</b>: es la forma de recuperar su clave si la olvida.</span>
       <button type="button" class="btn" id="btnChNotice">Configurar ahora</button>
+    </div>
+    <div id="alert72Notice" class="notice alert72-notice" role="alert" hidden>
+      <span id="alert72NoticeText"></span>
+      <div class="bar-group" style="flex-wrap:wrap">
+        <button type="button" class="btn btn-sm" id="btnNotify72" hidden>Activar avisos</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btnAlert72Detail">Ver detalle</button>
+      </div>
     </div>
     <div id="realNotice" class="notice" hidden>
       <span id="realNoticeText"></span>
@@ -1079,14 +1147,26 @@ body.side-off .brand .wordmark { width: auto; }
         <div class="card stack">
           <div class="df-head">
             <div>
-              <h3 class="title"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Ficha mensual por médico</h3>
-              <p class="muted" id="dfSub">Seleccione un médico para ver exactamente cuántas guardias lleva en el mes y qué días trabajó.</p>
+              <h3 class="title"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Ficha por médico</h3>
+              <p class="muted" id="dfSub">Seleccione un médico y el rango de fechas para ver cuántas guardias lleva y qué días trabajó.</p>
             </div>
             <div class="df-picker">
               <input type="text" id="dfSearch" class="input" style="min-width:14rem" list="dfDocList" placeholder="Buscar o elegir médico…" autocomplete="off" aria-label="Buscar médico">
               <datalist id="dfDocList"></datalist>
               <button type="button" class="btn btn-sm" id="dfBack" hidden>Ver todos</button>
               <button type="button" class="btn btn-sm btn-primary" id="dfExport"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Exportar Excel</button>
+            </div>
+          </div>
+          <div class="sw-filter-row" id="dfRangeBar">
+            <div class="bar-group" style="flex-wrap:wrap">
+              <div class="sw-quick" role="group" aria-label="Rango rápido de fechas">
+                <button type="button" class="sw-qbtn" data-dfrange="month" aria-pressed="true">Mes completo</button>
+                <button type="button" class="sw-qbtn" data-dfrange="week" aria-pressed="false">Esta semana</button>
+                <button type="button" class="sw-qbtn" data-dfrange="q1" aria-pressed="false">1.ª quincena</button>
+                <button type="button" class="sw-qbtn" data-dfrange="q2" aria-pressed="false">2.ª quincena</button>
+              </div>
+              <label for="dfFrom" class="muted">Desde</label><input type="date" id="dfFrom" class="date-input">
+              <label for="dfTo" class="muted">Hasta</label><input type="date" id="dfTo" class="date-input">
             </div>
           </div>
         </div>
@@ -4009,6 +4089,18 @@ function medirHash() {
   </form>
 </dialog>
 
+<!-- Detalle de alertas > 72 horas continuas -->
+<dialog id="alert72Dialog" class="wide" aria-labelledby="alert72Title">
+  <form method="dialog" class="dlg">
+    <h3 id="alert72Title">Alerta: médicos con más de 72 horas continuas</h3>
+    <p class="muted" id="alert72Sub">Se detectaron médicos cuya asistencia acumula más de 72 horas seguidas entre planificación, suplencias y guardias compartidas.</p>
+    <div id="alert72List" class="a72-list"></div>
+    <div class="dlg-actions">
+      <button type="submit" class="btn btn-primary">Cerrar</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- Confirmación -->
 <dialog id="confirmDialog" aria-labelledby="confirmTitle">
   <form method="dialog" class="dlg" id="confirmForm">
@@ -5330,6 +5422,8 @@ function medirHash() {
     swapIdxCache = null; swOrphanCache = null;
     storage.write(CONFIG.KEYS.swaps, { swaps: state.swaps, svcSwaps: state.svcSwaps, extra: state.extraDocs, blocks: state.swapBlocks });
     updateRealNotice();
+    alert72Cache.clear();
+    updateAlert72Notice({ notify: true });
   }
   async function refreshSwaps() {
     if (!state.session || state.session.local) return;
@@ -5947,6 +6041,7 @@ function medirHash() {
     updatePwNotice();
     $('resetCard').hidden = !isRootUser();
     updateRealNotice();
+    updateAlert72Notice();
   }
 
   /* =====================================================================
@@ -6647,9 +6742,162 @@ function medirHash() {
   function renderActiveTab() {
     if (!state.session) return;
     state.renderPending = false;
+    alert72Cache.clear();
     updatePlanHeader();
     if (state.tab === 'asistencia' || state.tab === 'amdEmd') fillDocList(); // la lista de médicos del turno compartido debe existir sin pasar antes por «Cambios de guardia»
     ({ asistencia: renderAttendance, consultar: renderConsult, amdEmd: renderDomiciliary, telefonos: renderPhones, vacantes: renderVacancies, mapa: renderMap, cambios: renderSwaps, suplentes: renderSubstitutes, historico: renderHistory, planificacion: renderPlanTab, admin: renderAdmin })[state.tab]();
+    updateAlert72Notice({ notify: true });
+  }
+
+  /* =====================================================================
+     ALERTAS EN TIEMPO REAL > 72 HORAS CONTINUAS
+     ===================================================================== */
+  const alert72Cache = new Map();
+  const alert72Notified = new Set();
+
+  function computeOver72ForDate(date) {
+    if (!date) return { list: [], byNorm: new Map() };
+    if (alert72Cache.has(date)) return alert72Cache.get(date);
+    const ctx = swapCtx(), list = [], byNorm = new Map(), seen = new Set();
+    const checkWorker = (name, svc, slot, iv) => {
+      const clean = String(name || '').trim();
+      if (!clean || /^NADIE$/i.test(clean) || isVacKey(clean)) return;
+      const norm = normalize(clean);
+      if (seen.has(norm + '|' + iv[0])) return;
+      seen.add(norm + '|' + iv[0]);
+      const tl = swTimeline(ctx, norm, date, 'auth', null, 10);
+      if (!tl.length) return;
+      const ch = swChain(tl, iv[0], iv[1]);
+      if (ch.hours > SW_LIMIT_H) {
+        const prev = byNorm.get(norm);
+        const rec = {
+          name: clean, norm, date, svc, hours: ch.hours,
+          from: swStamp(ch.start), to: swStamp(ch.end),
+          items: (ch.items || []).slice().sort((a, b) => a.start - b.start)
+        };
+        if (!prev || rec.hours > prev.hours) {
+          byNorm.set(norm, rec);
+          const idx = list.findIndex((x) => x.norm === norm);
+          if (idx >= 0) list[idx] = rec; else list.push(rec);
+        }
+      }
+    };
+
+    const plan = planFor(date), vac = vacFor(date);
+    for (const svc of servicesFor(date)) {
+      for (const doc of plan[svc] || []) {
+        const rec = getRec(date, svc, doc), st = statusOf(date, svc, doc), sw = authSwap(date, svc, doc, 'full');
+        if (sw) {
+          if (st === 'present' || st === 'substitute') checkWorker(sw.receptor, svc, 'full', swInterval(date, svc, 'full'));
+        } else if (st === 'present') {
+          checkWorker(doc, svc, 'full', swInterval(date, svc, 'full'));
+        } else if (st === 'shared') {
+          const raw = (rec && rec.shared) || '';
+          const parts = String(raw).includes('/') ? String(raw).split('/').map((x) => x.trim()) : sharedNames(raw);
+          if (parts[0]) checkWorker(parts[0], svc, 'day', swInterval(date, svc, 'day'));
+          if (parts[1]) checkWorker(parts[1], svc, 'night', swInterval(date, svc, 'night'));
+        } else if (st === 'substitute') {
+          const sub = subNameOf(date, svc, doc);
+          if (sub) checkWorker(sub, svc, 'full', swInterval(date, svc, 'full'));
+        }
+      }
+      const nVac = Number(vac[svc]) || 0;
+      for (let i = 1; i <= nVac; i++) {
+        const key = VAC_PREFIX + i, sw = authSwap(date, svc, key, 'full');
+        if (sw) {
+          const st = statusOf(date, svc, key);
+          if (st === 'present' || st === 'substitute') checkWorker(sw.receptor, svc, 'full', swInterval(date, svc, 'full'));
+        } else {
+          const sub = vacSubOf(date, svc, i);
+          if (sub) checkWorker(sub, svc, 'full', swInterval(date, svc, 'full'));
+        }
+      }
+    }
+    list.sort((a, b) => b.hours - a.hours || a.name.localeCompare(b.name, 'es'));
+    const out = { list, byNorm };
+    alert72Cache.set(date, out);
+    return out;
+  }
+
+  function alert72ChipFor(date, names) {
+    const res = computeOver72ForDate(date);
+    if (!res.byNorm.size) return '';
+    const hits = [];
+    for (const nm of names) {
+      const a = nm ? res.byNorm.get(normalize(nm)) : null;
+      if (a && !hits.some((h) => h.norm === a.norm)) hits.push(a);
+    }
+    if (!hits.length) return '';
+    return hits.map((a) => `<button type="button" class="chip-72" data-act="alert72" title="${esc(a.name)}: ${a.hours} h continuas (${esc(a.from)} a ${esc(a.to)})">⚠ ${a.hours} h seguidas</button>`).join(' ');
+  }
+
+  function currentAlert72List() {
+    const today = caracasToday();
+    const dates = state.date && state.date !== today ? [state.date, today] : [state.date || today];
+    const merged = [], seen = new Set();
+    for (const d of dates) {
+      for (const a of computeOver72ForDate(d).list) {
+        const k = a.norm + '|' + a.from + '|' + a.to;
+        if (seen.has(k)) continue;
+        seen.add(k);
+        merged.push(a);
+      }
+    }
+    return merged.sort((a, b) => b.hours - a.hours || a.name.localeCompare(b.name, 'es'));
+  }
+
+  function updateAlert72Notice({ notify = false } = {}) {
+    const box = $('alert72Notice'); if (!box || !state.session || isKiosk()) return;
+    const list = currentAlert72List();
+    box.hidden = !list.length;
+    const nb = $('btnNotify72');
+    if (nb) nb.hidden = !('Notification' in window) || Notification.permission !== 'default';
+    if (!list.length) return;
+    const names = list.slice(0, 3).map((a) => `${esc(a.name)} (${a.hours} h)`).join(', ');
+    const more = list.length > 3 ? ` y ${list.length - 3} más` : '';
+    $('alert72NoticeText').innerHTML = `<b>⚠ Alerta &gt; 72 h continuas:</b> ${list.length} médico${list.length > 1 ? 's superan' : ' supera'} el límite — ${names}${more}.`;
+
+    if (notify && 'Notification' in window && Notification.permission === 'granted') {
+      for (const a of list) {
+        const sig = `${a.norm}|${a.from}|${a.hours}`;
+        if (alert72Notified.has(sig)) continue;
+        alert72Notified.add(sig);
+        try {
+          new Notification('⚠ Alerta > 72 h continuas · Venemergencia', {
+            body: `${a.name} acumula ${a.hours} h seguidas (${a.from} a ${a.to}).`,
+            tag: 'ven-72h-' + a.norm
+          });
+        } catch (_) {}
+      }
+    }
+  }
+
+  function openAlert72Dialog() {
+    const list = currentAlert72List();
+    const box = $('alert72List');
+    $('alert72Sub').textContent = list.length
+      ? `${list.length} médico${list.length > 1 ? 's acumulan' : ' acumula'} más de 72 horas seguidas en su cadena actual. Puede abrir su ficha para revisar sus días y tomar correctivos.`
+      : 'No hay médicos por encima de 72 horas continuas en la fecha activa ni hoy.';
+    box.innerHTML = list.length ? list.map((a) => `
+      <div class="a72-item">
+        <div class="a72-top">
+          <div><b>${esc(a.name)}</b> <span class="chip-72" style="cursor:default">${a.hours} h seguidas</span></div>
+          <button type="button" class="btn btn-sm" data-a72-doc="${esc(a.norm)}" data-a72-name="${esc(a.name)}" data-a72-date="${esc(a.date)}">Ver ficha del mes</button>
+        </div>
+        <div class="sw-meta">Cadena continua: <b>${esc(a.from)}</b> hasta <b>${esc(a.to)}</b></div>
+        <div class="a72-chain">${a.items.map((it) => `<span class="a72-step"><b>${esc(fmtDay(it.date))}</b> ${esc(it.svc)}</span>`).join('')}</div>
+      </div>`).join('') : '<p class="empty">Sin alertas activas.</p>';
+    openDialog($('alert72Dialog'));
+  }
+
+  function checkRowAlert72Toast(date, names) {
+    alert72Cache.delete(date);
+    const res = computeOver72ForDate(date);
+    for (const nm of names) {
+      const a = nm ? res.byNorm.get(normalize(nm)) : null;
+      if (a) toast(`⚠ ALERTA > 72 h: ${a.name} acumula ${a.hours} h continuas (${a.from} a ${a.to}). Informe a Coordinación.`, 'error', 11000);
+    }
+    updateAlert72Notice({ notify: true });
   }
 
   /* =====================================================================
@@ -6706,9 +6954,11 @@ function medirHash() {
     }
     if (pw) extra += `<div class="swap-note pend" data-role="swapnote">Cambio pendiente de autorización: ${esc(pw.receptor)} (solicitó ${esc(pw.reqName)}). Mientras tanto el puesto sigue sin cubrir.</div>`;
     const cst = countSt(state.date, svc, doc);
+    const shNames = st === 'shared' ? sharedNames((rec && rec.shared) || '') : [];
+    const chip72 = alert72ChipFor(state.date, st === 'shared' ? shNames : [worker]);
     return `<div class="row st-${sw && st === 'substitute' ? 'pending' : st}${sw && cst === 'pending' ? ' need-val' : ''}" data-svc="${esc(svc)}" data-doc="${esc(doc)}" data-cnt="${cst}"${sw || st === 'substitute' ? ' data-sub="1"' : ''} data-q="${esc(normalize(doc + ' ' + (sw ? sw.receptor : '')))}">
       <div class="row-main">
-        <span class="doc-name">${esc(doc)}</span>${fromChip(svc, disp)}
+        <span class="doc-name">${esc(doc)}</span>${fromChip(svc, disp)}${chip72}
         <div class="seg" role="group" aria-label="Asistencia de ${esc(doc)}">${buttons}</div>
       </div>
       <div class="row-meta"><span>${sw ? (st === 'substitute' ? `Suplente ${esc(sw.receptor)}: <b class="t-pend">falta validar si asistió</b>` : `Suplente ${esc(sw.receptor)}: ${STATUS_LABEL[st]}`) : STATUS_LABEL[st]}${sw ? (sw.real && sw.aprob === 'pendiente' ? ' (sin autorizar)' : ' (cambio registrado)') : ''}${arrival ? ' · ' + arrival : ''}${stamp !== '—' ? ' · marcado ' + stamp : ''}${who}</span>${lateBtn}${svcBtn}${handBtn}</div>
@@ -6745,8 +6995,9 @@ function medirHash() {
       const svcBtn = !csw && editable ? `<button type="button" class="btn btn-sm" data-act="svcswap" data-worker="${esc(sw.receptor)}" title="Cambio de servicio solo por esta guardia">⇄ Cambio de servicio</button>` : '';
       const handBtn = coord ? `<button type="button" class="btn btn-sm" data-act="handover" title="El suplente entrega esta guardia a otro médico">↪ Entregar a otro médico</button>` : '';
       const svcNote = csw ? `<div class="swap-note ${csw.state === 'autorizada' ? 'ok' : 'pend'}" data-role="swapnote">${csw.state === 'autorizada' ? 'Cambio de servicio: hoy trabaja en' : 'Cambio de servicio pendiente de autorización: pasaría a'} <b>${esc(csw.to)}</b> · intercambia con ${esc(csw.other)}</div>` : '';
+      const chip72 = alert72ChipFor(date, [sw.receptor]);
       return `<div class="row st-${st === 'substitute' ? 'pending' : st} vac-cov${cst === 'pending' ? ' need-val' : ''}" data-svc="${esc(svc)}" data-doc="${esc(key)}" data-vac="${i}" data-cnt="${cst}" data-sub="1" data-q="${esc(normalize(sw.receptor + ' vacante'))}">
-        <div class="row-main"><span class="doc-name">${esc(sw.receptor)}</span><span class="chips"><span class="chip vac">Cubre vacante · puesto ${i}${disp && disp !== svc ? ' de ' + esc(svc) : ''}</span>${fromChip(svc, disp)}</span>
+        <div class="row-main"><span class="doc-name">${esc(sw.receptor)}</span><span class="chips"><span class="chip vac">Cubre vacante · puesto ${i}${disp && disp !== svc ? ' de ' + esc(svc) : ''}</span>${fromChip(svc, disp)}${chip72}</span>
           <div class="seg" role="group" aria-label="Asistencia de ${esc(sw.receptor)}">${buttons}</div></div>
         <div class="row-meta"><span>${st === 'substitute' ? '<b class="t-pend">Falta validar si asistió</b>' : STATUS_LABEL[st]}${arrival ? ' · ' + arrival : ''}${stamp ? ' · marcado ' + stamp : ''}${rec && rec.by && rec.cov ? ' · ' + esc(rec.by) : ''}</span>${lateBtn}${svcBtn}${handBtn}</div>${svcNote}
         <div class="swap-note ${unauth ? 'warn' : 'ok'}" data-role="swapnote">${unauth ? 'Presencia SIN AUTORIZAR' : 'Suplente del día'} (cambio registrado por ${esc(sw.reqName)}). La vacante sigue <b>por contratar</b>.</div>${st === 'absent' ? absentHint(sw) : ''}
@@ -7130,6 +7381,8 @@ function medirHash() {
     if (sb) { const r0 = sb.closest('.row'); if (!can('asistencia')) { toast('Su rol no permite solicitar cambios de servicio.', 'error'); return; } openSvcDialog(r0.dataset.svc, sb.dataset.worker || r0.dataset.doc); return; }
     const hb = ev.target.closest('[data-act="handover"]');
     if (hb) { const r0 = hb.closest('.row'), sw0 = authSwap(state.date, r0.dataset.svc, r0.dataset.doc, 'full'); if (sw0) openSubDialog({ date: state.date, svc: r0.dataset.svc, titular: r0.dataset.doc, replace: sw0 }); return; }
+    const a72b = ev.target.closest('[data-act="alert72"]');
+    if (a72b) { openAlert72Dialog(); return; }
     const lb = ev.target.closest('[data-act="late"]');
     if (lb) { openLateDialog(lb.closest('.row')); return; }
     const btn = ev.target.closest('[data-act="status"]');
@@ -7156,9 +7409,12 @@ function medirHash() {
     if (next !== 'shared') patch.shared = '';
     if (next !== 'present') patch.late = '';
     commitRecord(state.date, svc, doc, patch);
+    alert72Cache.delete(state.date);
     const fresh = refreshRow(row, mode);
     updateGroupCount(fresh.closest('.group'));
     updateCounters(mode);
+    if (next === 'present') checkRowAlert72Toast(state.date, [swC ? swC.receptor : doc]);
+    else updateAlert72Notice();
     if (next === 'substitute') fresh.querySelector('.sub-input')?.focus();
     if (next === 'shared') { fillDocList(); fresh.querySelector('.share-input')?.focus(); }
   }
@@ -7181,6 +7437,7 @@ function medirHash() {
       if (field === 'shared') {
         const pr = sharedProblem(state.date, row.dataset.svc, row.dataset.doc, value);
         hint.hidden = !pr; hint.textContent = pr ? pr + ' Mientras tanto no se envía al equipo.' : '';
+        if (!pr) checkRowAlert72Toast(state.date, sharedNames(value));
       } else hint.hidden = !!input.value.trim();
     }
   }
@@ -9230,7 +9487,7 @@ function medirHash() {
   /* =====================================================================
      TRAZABILIDAD MENSUAL + FICHA POR MÉDICO
      ===================================================================== */
-  const histUi = { tab: 'dias', docKey: '' };
+  const histUi = { tab: 'dias', docKey: '', range: 'month', from: '', to: '' };
   function setHistSubTab(tab) {
     histUi.tab = tab;
     document.querySelectorAll('#histSubnav [data-histtab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.histtab === tab)));
@@ -9239,11 +9496,50 @@ function medirHash() {
     if (tab === 'medico') renderDoctorSheet();
   }
   const fmtNum = (n) => (Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10));
+  function monthBounds(month) {
+    const y = Number(month.slice(0, 4)), m = Number(month.slice(5, 7));
+    const last = String(new Date(y, m, 0).getDate()).padStart(2, '0');
+    return { start: `${month}-01`, end: `${month}-${last}` };
+  }
+  function weekBounds(dateStr) {
+    const dt = parseLocalDate(dateStr) || parseLocalDate(caracasToday());
+    const dow = (dt.getDay() + 6) % 7; // 0 = lunes .. 6 = domingo
+    const mon = shiftDate(localDateStr(dt), -dow);
+    const sun = shiftDate(mon, 6);
+    return { start: mon, end: sun };
+  }
+  function applyDfRange(mode, { render = true } = {}) {
+    const month = state.month || state.date.slice(0, 7);
+    const mb = monthBounds(month);
+    histUi.range = mode;
+    if (mode === 'month') { histUi.from = mb.start; histUi.to = mb.end; }
+    else if (mode === 'week') { const wb = weekBounds(caracasToday()); histUi.from = wb.start; histUi.to = wb.end; }
+    else if (mode === 'q1') { histUi.from = `${month}-01`; histUi.to = `${month}-15`; }
+    else if (mode === 'q2') { histUi.from = `${month}-16`; histUi.to = mb.end; }
+    if ($('dfFrom')) $('dfFrom').value = histUi.from;
+    if ($('dfTo')) $('dfTo').value = histUi.to;
+    document.querySelectorAll('#dfRangeBar [data-dfrange]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dfrange === mode)));
+    if (render) renderDoctorSheet();
+  }
+  function dfActiveRange() {
+    const month = state.month || state.date.slice(0, 7);
+    if (!histUi.from || !histUi.to) applyDfRange(histUi.range || 'month', { render: false });
+    let from = ($('dfFrom') && $('dfFrom').value) || histUi.from;
+    let to = ($('dfTo') && $('dfTo').value) || histUi.to;
+    if (from && to && from > to) { const t = from; from = to; to = t; }
+    const mb = monthBounds(month);
+    const isFullMonth = from === mb.start && to === mb.end;
+    const label = isFullMonth ? monthTitle(month) : `${fmtDay(from)} (${from}) al ${fmtDay(to)} (${to})`;
+    const shortLabel = isFullMonth ? monthTitle(month) : `${from} al ${to}`;
+    const fileTag = isFullMonth ? month : `${from}_a_${to}`;
+    return { from, to, label, shortLabel, fileTag };
+  }
 
-  function buildMonthDoctorLedger(month) {
-    const withSwap = new Set((state.swaps || []).filter((x) => x.state === 'autorizada' && String(x.date || '').startsWith(month)).map((x) => x.date));
+  function buildMonthDoctorLedger(fromDate, toDate) {
+    const inRange = (d) => (!fromDate || d >= fromDate) && (!toDate || d <= toDate);
+    const withSwap = new Set((state.swaps || []).filter((x) => x.state === 'autorizada' && x.date && inRange(x.date)).map((x) => x.date));
     const dates = [...new Set([
-      ...Object.keys(state.attendance || {}).filter((d) => d.startsWith(month) && Object.values(state.attendance[d] || {}).some((g) => Object.keys(g).length)),
+      ...Object.keys(state.attendance || {}).filter((d) => inRange(d) && Object.values(state.attendance[d] || {}).some((g) => Object.keys(g).length)),
       ...withSwap
     ])].sort();
 
@@ -9356,12 +9652,12 @@ function medirHash() {
     }
 
     const list = [...map.values()].sort((a, b) => b.guards - a.guards || b.hours - a.hours || a.name.localeCompare(b.name, 'es'));
-    return { month, dates, map, list };
+    return { fromDate, toDate, dates, map, list };
   }
 
   function renderDoctorSheet() {
-    const month = state.month || state.date.slice(0, 7);
-    const ledger = buildMonthDoctorLedger(month);
+    const rng = dfActiveRange();
+    const ledger = buildMonthDoctorLedger(rng.from, rng.to);
     const cnt = $('histDocCnt'); if (cnt) cnt.textContent = String(ledger.list.length);
     const dl = $('dfDocList');
     if (dl) dl.innerHTML = ledger.list.slice().sort((a, b) => a.name.localeCompare(b.name, 'es')).map((d) => `<option value="${esc(d.name)}"></option>`).join('');
@@ -9369,8 +9665,8 @@ function medirHash() {
     const box = $('dfBody'), sub = $('dfSub'), backBtn = $('dfBack');
     if (!ledger.list.length) {
       backBtn.hidden = true;
-      sub.textContent = `Sin registros de asistencia guardados en ${monthTitle(month)}.`;
-      box.innerHTML = `<div class="card"><p class="empty">No hay registros en ${esc(monthTitle(month))} para mostrar fichas de médicos.</p></div>`;
+      sub.textContent = `Sin registros de asistencia guardados del ${rng.shortLabel}.`;
+      box.innerHTML = `<div class="card"><p class="empty">No hay registros en el periodo ${esc(rng.shortLabel)} para mostrar fichas de médicos.</p></div>`;
       return;
     }
 
@@ -9383,7 +9679,7 @@ function medirHash() {
     const doc = histUi.docKey ? ledger.map.get(histUi.docKey) : null;
     if (doc) {
       backBtn.hidden = false;
-      sub.textContent = `Detalle real de ${doc.name} en ${monthTitle(month)} (${ledger.dates.length} días registrados en el mes). Media guardia compartida = 0.5 guardia.`;
+      sub.textContent = `Detalle real de ${doc.name} · ${rng.label} (${ledger.dates.length} día${ledger.dates.length === 1 ? '' : 's'} con registro). Media guardia compartida = 0.5 guardia.`;
       const chipCls = { present: 'df-chip-ok', cover: 'df-chip-cov', shared: 'df-chip-sh', ceded: 'df-chip-mut', absent: 'df-chip-bad', absent_cover: 'df-chip-bad', pending: 'df-chip-mut', pending_cover: 'df-chip-mut' };
       const rows = doc.items.map((it) => `<tr>
         <td class="sw-date"><b>${esc(fmtDay(it.date))}</b><div class="sw-meta">${esc(it.date)}</div></td>
@@ -9397,26 +9693,26 @@ function medirHash() {
       box.innerHTML = `
         <div class="st-kpis">
           <div class="st-kpi accent"><span class="st-kpi-l">Guardias trabajadas</span><span class="st-kpi-n">${fmtNum(doc.guards)}</span><span class="st-kpi-s">${doc.present} tit. · ${doc.cover} supl. · ${doc.shared} comp.</span></div>
-          <div class="st-kpi"><span class="st-kpi-l">Horas trabajadas</span><span class="st-kpi-n">${fmtNum(doc.hours)} h</span><span class="st-kpi-s">${esc(monthTitle(month))}</span></div>
+          <div class="st-kpi"><span class="st-kpi-l">Horas trabajadas</span><span class="st-kpi-n">${fmtNum(doc.hours)} h</span><span class="st-kpi-s">${esc(rng.shortLabel)}</span></div>
           <div class="st-kpi"><span class="st-kpi-l">Guardias cedidas</span><span class="st-kpi-n">${doc.ceded}</span><span class="st-kpi-s">Entregadas a otro médico</span></div>
           <div class="st-kpi ${doc.absent ? 'accent' : ''}"><span class="st-kpi-l">Ausencias</span><span class="st-kpi-n">${doc.absent}</span><span class="st-kpi-s">${doc.pending ? `${doc.pending} día(s) sin validar` : 'Sin días pendientes'}</span></div>
           <div class="st-kpi ${doc.lateCnt ? 'warn' : ''}"><span class="st-kpi-l">Llegadas tarde</span><span class="st-kpi-n">${doc.lateCnt}</span><span class="st-kpi-s">${doc.lateMin ? `Acumulado: ${doc.lateMin} min` : 'Puntual en sus guardias'}</span></div>
           <div class="st-kpi"><span class="st-kpi-l">Cambios de servicio</span><span class="st-kpi-n">${doc.svcSwapCnt}</span><span class="st-kpi-s">Intercambios autorizados</span></div>
         </div>
         <div class="card stack">
-          <h3 class="title">${esc(doc.name)} · Cronología de ${esc(monthTitle(month))} <span class="chip num">${doc.items.length} registro${doc.items.length === 1 ? '' : 's'}</span></h3>
+          <h3 class="title">${esc(doc.name)} · ${esc(rng.shortLabel)} <span class="chip num">${doc.items.length} registro${doc.items.length === 1 ? '' : 's'}</span></h3>
           <div class="table-wrap"><table class="sw-table">
             <thead><tr><th>Fecha</th><th>Servicio trabajado</th><th>Participación</th><th class="r">Guardia / Horas</th><th>Observaciones</th><th class="r"></th></tr></thead>
-            <tbody>${rows || '<tr><td colspan="6" class="empty">Sin registros para este médico en el mes.</td></tr>'}</tbody>
+            <tbody>${rows || '<tr><td colspan="6" class="empty">Sin registros para este médico en este rango.</td></tr>'}</tbody>
           </table></div>
         </div>`;
       return;
     }
 
-    // Vista resumen de todos los médicos del mes (filtrable por búsqueda parcial)
+    // Vista resumen de todos los médicos del periodo (filtrable por búsqueda parcial)
     backBtn.hidden = true;
     const filtered = qNorm ? ledger.list.filter((d) => d.key.includes(qNorm)) : ledger.list;
-    sub.textContent = `Resumen de ${filtered.length} médico(s) en ${monthTitle(month)}. Haga clic en cualquier médico para ver exactamente qué días trabajó.`;
+    sub.textContent = `Resumen de ${filtered.length} médico(s) · ${rng.label}. Haga clic en cualquier médico para ver exactamente qué días trabajó.`;
     box.innerHTML = `<div class="card table-wrap"><table class="sw-table">
       <thead><tr><th>Médico</th><th class="r">Guardias</th><th class="r">Horas</th><th class="r">Titulares</th><th class="r">Suplencias</th><th class="r">Compartidas</th><th class="r">Cedidas</th><th class="r">Ausencias</th><th class="r">Tardanzas</th><th class="r"></th></tr></thead>
       <tbody>${filtered.length ? filtered.map((d) => `<tr class="df-row-click" data-pick-doc="${esc(d.key)}">
@@ -9430,19 +9726,21 @@ function medirHash() {
         <td class="r num ${d.absent ? 't-bad' : 'muted'}">${d.absent}</td>
         <td class="r num ${d.lateCnt ? 't-warn' : 'muted'}">${d.lateCnt ? `${d.lateCnt} (${d.lateMin}m)` : '0'}</td>
         <td class="r"><button type="button" class="btn btn-sm" data-pick-doc="${esc(d.key)}">Ver ficha</button></td>
-      </tr>`).join('') : '<tr><td colspan="10" class="empty">Ningún médico coincide con esa búsqueda en este mes.</td></tr>'}</tbody>
+      </tr>`).join('') : '<tr><td colspan="10" class="empty">Ningún médico coincide con esa búsqueda en este periodo.</td></tr>'}</tbody>
     </table></div>`;
   }
 
   function exportDoctorSheet() {
-    const month = state.month || state.date.slice(0, 7);
-    const ledger = buildMonthDoctorLedger(month);
+    const rng = dfActiveRange();
+    const ledger = buildMonthDoctorLedger(rng.from, rng.to);
     const doc = histUi.docKey ? ledger.map.get(histUi.docKey) : null;
     if (doc) {
       const kpis = [
         ['Campo', 'Valor'],
         ['Médico', doc.name],
-        ['Mes', monthTitle(month)],
+        ['Periodo', rng.shortLabel],
+        ['Desde', rng.from],
+        ['Hasta', rng.to],
         ['Total guardias trabajadas (compartida = 0.5)', Number(fmtNum(doc.guards))],
         ['Total horas trabajadas', Number(fmtNum(doc.hours))],
         ['Guardias titulares asistidas', doc.present],
@@ -9458,16 +9756,16 @@ function medirHash() {
       const det = [['Fecha', 'Día', 'Servicio trabajado', 'Servicio planificado', 'Participación', 'Guardias', 'Horas', 'Observaciones']];
       doc.items.forEach((it) => det.push([it.date, DAY_LABEL[dayName(it.date)] || '', it.work, it.svc, it.label, it.g, it.h, it.obs || '']));
       const safeName = doc.name.replace(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ ]+/g, '').trim().replace(/\s+/g, '_').slice(0, 35) || 'Medico';
-      download(`Ficha_${safeName}_${month}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buildXlsx([
+      download(`Ficha_${safeName}_${rng.fileTag}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buildXlsx([
         { name: 'Resumen', rows: kpis },
         { name: 'Detalle diario', rows: det }
       ]));
       return;
     }
-    if (!ledger.list.length) { toast(`No hay registros guardados en ${monthTitle(month)}.`, 'warn'); return; }
-    const rows = [['Médico', 'Total guardias', 'Total horas', 'Titulares asistidas', 'Suplencias', 'Compartidas (medias)', 'Cedidas', 'Ausencias', 'Sin validar', 'Llegadas tarde', 'Minutos retraso', 'Cambios servicio']];
-    ledger.list.forEach((d) => rows.push([d.name, Number(fmtNum(d.guards)), Number(fmtNum(d.hours)), d.present, d.cover, d.shared, d.ceded, d.absent, d.pending, d.lateCnt, d.lateMin, d.svcSwapCnt]));
-    download(`Resumen_Medicos_${month}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buildXlsx([
+    if (!ledger.list.length) { toast(`No hay registros guardados en ${rng.shortLabel}.`, 'warn'); return; }
+    const rows = [['Médico', 'Periodo', 'Total guardias', 'Total horas', 'Titulares asistidas', 'Suplencias', 'Compartidas (medias)', 'Cedidas', 'Ausencias', 'Sin validar', 'Llegadas tarde', 'Minutos retraso', 'Cambios servicio']];
+    ledger.list.forEach((d) => rows.push([d.name, rng.shortLabel, Number(fmtNum(d.guards)), Number(fmtNum(d.hours)), d.present, d.cover, d.shared, d.ceded, d.absent, d.pending, d.lateCnt, d.lateMin, d.svcSwapCnt]));
+    download(`Resumen_Medicos_${rng.fileTag}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buildXlsx([
       { name: 'Guardias por médico', rows }
     ]));
   }
@@ -9620,6 +9918,26 @@ function medirHash() {
     for (const id of ['realClose', 'realCancel']) $(id).addEventListener('click', () => closeDialog($('realDialog')));
     $('realCard').addEventListener('click', onRealAction);
     $('realMots').addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (!b) return; $('realNota').value = b.dataset.rm; $('realNota').focus(); });
+    $('btnAlert72Detail').addEventListener('click', openAlert72Dialog);
+    $('btnNotify72').addEventListener('click', async () => {
+      if (!('Notification' in window)) return;
+      try {
+        const perm = await Notification.requestPermission();
+        $('btnNotify72').hidden = perm !== 'default';
+        toast(perm === 'granted' ? 'Avisos activados: recibirá notificación en este dispositivo si un médico supera 72 h.' : 'Los avisos del navegador no fueron permitidos.', perm === 'granted' ? 'ok' : 'warn');
+      } catch (_) {}
+    });
+    $('alert72List').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-a72-doc]'); if (!b) return;
+      closeDialog($('alert72Dialog'));
+      state.month = (b.dataset.a72Date || state.date).slice(0, 7);
+      $('monthSelect').value = state.month;
+      histUi.docKey = b.dataset.a72Doc;
+      $('dfSearch').value = b.dataset.a72Name || '';
+      applyDfRange('month', { render: false });
+      switchTab('historico');
+      setHistSubTab('medico');
+    });
     $('btnRealNotice').addEventListener('click', () => switchTab('cambios'));
     $('resetForm').addEventListener('submit', submitReset);
     for (const id of ['rsClose', 'rsCancel']) $(id).addEventListener('click', () => closeDialog($('resetDialog')));
@@ -9749,6 +10067,16 @@ function medirHash() {
 
     $('subDateSelect').addEventListener('change', renderSubstitutes);
     $('histSubnav').addEventListener('click', (e) => { const b = e.target.closest('[data-histtab]'); if (b) setHistSubTab(b.dataset.histtab); });
+    $('dfRangeBar').addEventListener('click', (e) => { const b = e.target.closest('[data-dfrange]'); if (b) applyDfRange(b.dataset.dfrange); });
+    const onDfCustomDate = () => {
+      histUi.range = 'custom';
+      histUi.from = $('dfFrom').value;
+      histUi.to = $('dfTo').value;
+      document.querySelectorAll('#dfRangeBar [data-dfrange]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      renderDoctorSheet();
+    };
+    $('dfFrom').addEventListener('change', onDfCustomDate);
+    $('dfTo').addEventListener('change', onDfCustomDate);
     $('dfSearch').addEventListener('input', () => { if (!$('dfSearch').value.trim()) histUi.docKey = ''; renderDoctorSheet(); });
     $('dfSearch').addEventListener('change', () => { const q = normalize($('dfSearch').value); if (q) histUi.docKey = q; renderDoctorSheet(); });
     $('dfBack').addEventListener('click', () => { histUi.docKey = ''; $('dfSearch').value = ''; renderDoctorSheet(); });
@@ -9759,13 +10087,13 @@ function medirHash() {
       const pick = e.target.closest('[data-pick-doc]');
       if (pick) {
         histUi.docKey = pick.dataset.pickDoc;
-        const m = state.month || state.date.slice(0, 7);
-        const found = buildMonthDoctorLedger(m).map.get(histUi.docKey);
+        const rng = dfActiveRange();
+        const found = buildMonthDoctorLedger(rng.from, rng.to).map.get(histUi.docKey);
         if (found) $('dfSearch').value = found.name;
         renderDoctorSheet();
       }
     });
-    $('monthSelect').addEventListener('change', (e) => { if (/^\d{4}-\d{2}$/.test(e.target.value)) { state.month = e.target.value; renderHistory(); } });
+    $('monthSelect').addEventListener('change', (e) => { if (/^\d{4}-\d{2}$/.test(e.target.value)) { state.month = e.target.value; if (histUi.range !== 'custom' && histUi.range !== 'week') applyDfRange(histUi.range, { render: false }); renderHistory(); } });
     $('histTable').addEventListener('click', (e) => {
       const b = e.target.closest('[data-open-date]');
       if (b) { setDate(b.dataset.openDate); switchTab('asistencia'); }
@@ -9850,7 +10178,7 @@ function medirHash() {
   /* =====================================================================
      PWA: INSTALACIÓN Y ACTUALIZACIÓN AUTOMÁTICA (ESCRITORIO + TABLET APK)
      ===================================================================== */
-  const APP_VERSION = '2.0.5';
+  const APP_VERSION = '2.0.7';
   const pwa = { prompt: null, reg: null, lastCheck: 0, remoteVer: '' };
   const isHttpApp = () => location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 

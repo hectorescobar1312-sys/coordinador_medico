@@ -1,5 +1,5 @@
 {
-  "version": "2.0.5",
+  "version": "2.0.7",
   "updated": "2026-12-26",
-  "notes": "Ficha mensual por médico en Trazabilidad mensual (guardias, horas, días exactos y exporte Excel), Planificación para todos y Estadísticas/Top."
+  "notes": "Alerta en vivo > 72 h continuas al pasar asistencia, optimización para teléfonos (<= 640 px), Planificación para todos, Estadísticas/Top y Ficha por médico con rango libre."
 }
