@@ -272,6 +272,52 @@ dialog::backdrop { background: rgba(5, 12, 22, .55); }
 .sw-arrow { color: var(--red); font-weight: 700; }
 .sw-pill-svc { display: inline-block; padding: .08rem .45rem; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); font-size: .74rem; font-weight: 600; color: var(--ink); }
 .sw-meta { font-size: .76rem; color: var(--muted); }
+/* Visor de Planificación (todos los usuarios) */
+.pv-controls { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; justify-content: space-between; }
+.pv-matrix { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .82rem; }
+.pv-matrix th, .pv-matrix td { padding: .6rem .55rem; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); vertical-align: top; text-align: left; }
+.pv-matrix thead th { position: sticky; top: 0; background: var(--surface-2); font-weight: 700; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; z-index: 2; white-space: nowrap; }
+.pv-matrix th:first-child, .pv-matrix td:first-child { position: sticky; left: 0; background: var(--surface); z-index: 1; font-weight: 700; min-width: 10.5rem; border-left: 1px solid var(--line); }
+.pv-matrix thead th:first-child { z-index: 3; background: var(--surface-2); }
+.pv-matrix th.is-today { background: rgba(217, 15, 30, .10); color: var(--red); border-bottom: 2px solid var(--red); }
+.pv-matrix td.is-today { background: rgba(217, 15, 30, .03); }
+.pv-cell { display: flex; flex-direction: column; gap: .28rem; min-width: 8.5rem; }
+.pv-doc { display: inline-flex; align-items: center; padding: .2rem .48rem; border-radius: 7px; background: var(--surface-2); border: 1px solid var(--line); font-weight: 500; font-size: .78rem; line-height: 1.25; }
+.pv-doc.hit { background: var(--red); color: #fff; border-color: var(--red); font-weight: 700; }
+.pv-vac { display: inline-flex; align-items: center; padding: .2rem .48rem; border-radius: 7px; background: var(--vac-bg, #fff3cd); color: var(--vac-ink, #7a5200); border: 1px solid #f0c36d; font-weight: 700; font-size: .75rem; }
+.pv-docs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr)); gap: .75rem; }
+.pv-dcard { border: 1px solid var(--line); border-radius: 12px; padding: .8rem .9rem; background: var(--surface); display: grid; gap: .45rem; align-content: start; }
+.pv-dhead { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.pv-dlist { display: flex; flex-wrap: wrap; gap: .32rem; }
+.pv-dtag { display: inline-flex; align-items: center; gap: .28rem; padding: .2rem .5rem; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); font-size: .76rem; }
+.pv-dtag b { color: var(--red); }
+/* Estadísticas y Top (Coordinación y Gerencia) */
+.st-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: .7rem; }
+.st-kpi { border: 1px solid var(--line); border-radius: 12px; padding: .85rem .95rem; background: var(--surface); display: grid; gap: .2rem; }
+.st-kpi-n { font-size: 1.55rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; color: var(--ink); }
+.st-kpi.accent .st-kpi-n { color: var(--red); }
+.st-kpi.warn .st-kpi-n { color: #b45309; }
+.st-kpi-l { font-size: .78rem; font-weight: 600; color: var(--muted); }
+.st-kpi-s { font-size: .73rem; color: var(--muted); }
+.st-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(21rem, 1fr)); gap: 1rem; }
+.st-top-list { display: grid; gap: .55rem; }
+.st-bar-item { display: grid; gap: .22rem; }
+.st-bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; font-size: .83rem; }
+.st-bar-track { height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.st-bar-fill { height: 100%; border-radius: 999px; background: var(--red); }
+.st-bar-fill.teal { background: var(--teal); }
+.st-bar-fill.amber { background: #d97706; }
+.st-bar-fill.slate { background: #475569; }
+/* Ficha por médico (Trazabilidad mensual) */
+.df-head { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; justify-content: space-between; }
+.df-picker { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.df-row-click { cursor: pointer; }
+.df-row-click:hover { background: rgba(217, 15, 30, .04); }
+.df-chip-ok { background: #e3f2d6; color: #1b4d12; }
+.df-chip-cov { background: #dceaf7; color: #0f3d6e; }
+.df-chip-sh { background: #fff3cd; color: #7a5200; }
+.df-chip-bad { background: #fbdadc; color: #8c121b; }
+.df-chip-mut { background: var(--surface-2); color: var(--muted); }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem; }
 .pv-box { padding: .7rem .85rem; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); font-size: .85rem; display: grid; gap: .35rem; }
 .pv-box.err { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
@@ -644,7 +690,7 @@ body.side-off .brand .wordmark { width: auto; }
     <div class="lp-item"><span class="lp-n">2</span><div><b>Planificación mensual</b><span class="d">Carga del Excel con versiones y días pasados intactos</span></div></div>
     <div class="lp-item"><span class="lp-n">3</span><div><b>Cambios de guardia</b><span class="d">Registro directo con control de 72 h continuas</span></div></div>
     <div class="lp-item"><span class="lp-n">4</span><div><b>Trazabilidad</b><span class="d">Historial, matriz mensual y exportación a Excel</span></div></div>
-    <p class="lp-foot">USO INTERNO · VENEMERGENCIA · SIEMPRE PRESENTES · v2.0.3</p>
+    <p class="lp-foot">USO INTERNO · VENEMERGENCIA · SIEMPRE PRESENTES · v2.0.5</p>
   </aside>
   </div>
 </section>
@@ -891,6 +937,7 @@ body.side-off .brand .wordmark { width: auto; }
         <button type="button" class="sw-subbtn" role="tab" data-swtab="servicio" aria-selected="false">Cambios de servicio <span class="cnt" id="swCntServicio">0</span></button>
         <button type="button" class="sw-subbtn" role="tab" data-swtab="nuevo" aria-selected="false">+ Registrar cambio</button>
         <button type="button" class="sw-subbtn" role="tab" data-swtab="resumen" aria-selected="false">Matriz e incidencias <span class="cnt" id="swCntInc" hidden>0</span></button>
+        <button type="button" class="sw-subbtn" role="tab" id="swBtnStats" data-swtab="stats" aria-selected="false" hidden>Estadísticas y Top</button>
       </div>
 
       <div class="card sw-filter-bar" id="swFilterCard">
@@ -962,6 +1009,24 @@ body.side-off .brand .wordmark { width: auto; }
         <div class="card table-wrap" id="swMatrix" aria-label="Matriz mensual de cambios"></div>
         <div class="card" style="display:grid;gap:.5rem" id="swPanel" aria-label="Panel de incidencias"></div>
       </div>
+
+      <div id="swPane-stats" style="display:grid;gap:1rem" hidden>
+        <div class="card bar">
+          <div>
+            <h2 class="title"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>Estadísticas y patrones de cambios</h2>
+            <p class="muted">Indicadores y rankings para Coordinación y Gerencia: detecte médicos con más cambios, guardias compartidas y días/servicios críticos.</p>
+          </div>
+          <div class="bar-group" style="flex-wrap:wrap">
+            <div class="sw-quick" role="group" aria-label="Periodo de estadísticas">
+              <button type="button" class="sw-qbtn" data-stscope="month" aria-pressed="true">Mes seleccionado</button>
+              <button type="button" class="sw-qbtn" data-stscope="all" aria-pressed="false">Todo el histórico</button>
+            </div>
+            <input type="month" id="stMonth" class="date-input" aria-label="Mes de estadísticas">
+            <button type="button" class="btn btn-sm btn-primary" id="stExport"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Exportar Excel</button>
+          </div>
+        </div>
+        <div id="stBody" style="display:grid;gap:1rem"></div>
+      </div>
     </section>
 
     <!-- 5. Suplentes y compartidos -->
@@ -985,21 +1050,47 @@ body.side-off .brand .wordmark { width: auto; }
     <section id="tab-historico" role="tabpanel" aria-labelledby="tabbtn-historico" tabindex="0" style="display:grid;gap:1rem" hidden>
       <div class="card bar">
         <h2 class="title"><svg class="i" aria-hidden="true"><use href="#i-db"/></svg>Historial y trazabilidad mensual</h2>
-        <div class="bar-group">
+        <div class="bar-group" style="flex-wrap:wrap">
           <label for="monthSelect" class="muted">Mes</label>
           <input type="month" id="monthSelect" class="date-input">
           <button type="button" class="btn" id="btnCloud"><svg class="i" aria-hidden="true"><use href="#i-cloud"/></svg>Reporte del mes en la nube</button>
           <button type="button" class="btn btn-primary" id="btnJson"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Respaldo total (.json)</button>
         </div>
       </div>
-      <div class="card table-wrap">
-        <table id="histTable">
-          <thead><tr>
-            <th>Fecha</th><th>Día</th><th class="r">Con médico</th><th class="r" title="Puestos sin médico fijo de cada día (por contratar); el total del mes los suma día por día">Vacantes por contratar (puestos-día)</th><th class="r">Presentes</th><th class="r">Ausentes</th><th class="r">Con suplente</th><th class="r">Compartidos</th><th class="r">Sin validar</th><th class="r">% validado</th><th></th>
-          </tr></thead>
-          <tbody></tbody>
-          <tfoot></tfoot>
-        </table>
+
+      <div class="card sw-subnav" id="histSubnav" role="tablist" aria-label="Vistas de trazabilidad mensual">
+        <button type="button" class="sw-subbtn" role="tab" data-histtab="dias" aria-selected="true">Resumen diario del mes</button>
+        <button type="button" class="sw-subbtn" role="tab" data-histtab="medico" aria-selected="false">Ficha por médico <span class="cnt" id="histDocCnt">0</span></button>
+      </div>
+
+      <div id="histPane-dias" style="display:grid;gap:1rem">
+        <div class="card table-wrap">
+          <table id="histTable">
+            <thead><tr>
+              <th>Fecha</th><th>Día</th><th class="r">Con médico</th><th class="r" title="Puestos sin médico fijo de cada día (por contratar); el total del mes los suma día por día">Vacantes por contratar (puestos-día)</th><th class="r">Presentes</th><th class="r">Ausentes</th><th class="r">Con suplente</th><th class="r">Compartidos</th><th class="r">Sin validar</th><th class="r">% validado</th><th></th>
+            </tr></thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div id="histPane-medico" style="display:grid;gap:1rem" hidden>
+        <div class="card stack">
+          <div class="df-head">
+            <div>
+              <h3 class="title"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Ficha mensual por médico</h3>
+              <p class="muted" id="dfSub">Seleccione un médico para ver exactamente cuántas guardias lleva en el mes y qué días trabajó.</p>
+            </div>
+            <div class="df-picker">
+              <input type="text" id="dfSearch" class="input" style="min-width:14rem" list="dfDocList" placeholder="Buscar o elegir médico…" autocomplete="off" aria-label="Buscar médico">
+              <datalist id="dfDocList"></datalist>
+              <button type="button" class="btn btn-sm" id="dfBack" hidden>Ver todos</button>
+              <button type="button" class="btn btn-sm btn-primary" id="dfExport"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Exportar Excel</button>
+            </div>
+          </div>
+        </div>
+        <div id="dfBody" style="display:grid;gap:1rem"></div>
       </div>
       <details class="card help">
         <summary>Instalar o actualizar el servidor de Google (una sola vez)</summary>
@@ -3620,7 +3711,41 @@ function medirHash() {
 
     <!-- 7. Planificación -->
     <section id="tab-planificacion" role="tabpanel" aria-labelledby="tabbtn-planificacion" tabindex="0" style="display:grid;gap:1rem" hidden>
-      <div class="card stack">
+      <div class="card stack" id="planViewerCard">
+        <div class="pv-controls">
+          <div>
+            <h2 class="title"><svg class="i" aria-hidden="true"><use href="#i-cal"/></svg>Planificación mensual</h2>
+            <p class="muted" id="pvMeta">Consulta de la planificación original vigente (semana tipo de lunes a domingo).</p>
+          </div>
+          <div class="bar-group" style="flex-wrap:wrap">
+            <div class="sw-quick" role="group" aria-label="Vista de planificación">
+              <button type="button" class="sw-qbtn" data-pvview="matrix" aria-pressed="true">Matriz semanal</button>
+              <button type="button" class="sw-qbtn" data-pvview="doctors" aria-pressed="false">Por médico</button>
+            </div>
+          </div>
+        </div>
+        <div class="pv-controls">
+          <div class="bar-group" style="flex-wrap:wrap">
+            <label for="pvMonth" class="muted">Mes</label>
+            <select id="pvMonth" class="input" style="min-width:11rem"></select>
+            <label for="pvSvc" class="muted">Servicio</label>
+            <select id="pvSvc" class="input" style="min-width:11rem"><option value="">Todos los servicios</option></select>
+            <label for="pvDay" class="muted">Día</label>
+            <select id="pvDay" class="input" style="min-width:8.5rem">
+              <option value="">Toda la semana</option>
+              <option value="LUNES">Lunes</option><option value="MARTES">Martes</option><option value="MIERCOLES">Miércoles</option>
+              <option value="JUEVES">Jueves</option><option value="VIERNES">Viernes</option><option value="SABADO">Sábado</option><option value="DOMINGO">Domingo</option>
+            </select>
+          </div>
+          <div class="bar-group" style="flex-wrap:wrap">
+            <input type="text" id="pvSearch" class="input" style="min-width:14rem" placeholder="Buscar médico…" autocomplete="off" aria-label="Buscar médico en la planificación">
+            <button type="button" class="btn btn-sm" id="pvClear">Limpiar</button>
+          </div>
+        </div>
+        <div id="pvContent" class="table-wrap"></div>
+      </div>
+
+      <div class="card stack" id="plansLoadedCard">
         <h2 class="title"><svg class="i" aria-hidden="true"><use href="#i-cal"/></svg>Planificaciones cargadas</h2>
         <p class="muted">Cada mes es una semana tipo (lunes a domingo) que se aplica a todas las fechas del mes.</p>
         <div class="table-wrap"><table id="plansTable"><thead><tr><th>Mes</th><th class="r">Turnos</th><th class="r">Vacantes</th><th class="r">Servicios</th><th>Versión</th><th>Publicó</th></tr></thead><tbody></tbody></table></div>
@@ -5462,7 +5587,7 @@ function medirHash() {
     if (isKiosk()) return t === 'mapa' && can('mapa');   // usuario de pantalla: solo el mapa
     if (t === 'admin') return canAdminTab();
     if (t === 'mapa') return can('mapa');
-    if (t === 'planificacion') return can('cargarPlan') || local;
+    if (t === 'planificacion') return true;
     if (t === 'cambios') return can('ver_cambios') || can('autorizar_cambios') || local;
     if (t === 'consultar') return can('consultar_asistencia') || local;
     if (t === 'telefonos') return can('asistencia') || can('consultar_asistencia') || local;
@@ -6185,17 +6310,99 @@ function medirHash() {
     } finally { up.busy = false; if (state.session) renderUpload(); }
   }
 
+  const pvState = { month: '', view: 'matrix' };
+  function renderPlanViewer() {
+    const keys = Object.keys(state.plans).sort().reverse();
+    const selM = $('pvMonth'), selS = $('pvSvc'), box = $('pvContent'), metaEl = $('pvMeta');
+    if (!keys.length) {
+      selM.innerHTML = '<option value="">Sin planificaciones</option>';
+      selS.innerHTML = '<option value="">Todos los servicios</option>';
+      metaEl.textContent = 'Aún no hay una planificación mensual cargada en el sistema.';
+      box.innerHTML = '<p class="empty">No hay planificaciones disponibles para mostrar.</p>';
+      return;
+    }
+    const defMonth = state.plans[monthKeyOf(state.date)] ? monthKeyOf(state.date) : keys[0];
+    if (!pvState.month || !state.plans[pvState.month]) pvState.month = defMonth;
+    selM.innerHTML = keys.map((k) => `<option value="${esc(k)}"${k === pvState.month ? ' selected' : ''}>${esc(monthTitle(k))}</option>`).join('');
+    const plan = state.plans[pvState.month];
+    const m = plan.meta || {};
+    metaEl.textContent = `Planificación original de ${monthTitle(pvState.month)} · ${m.doctors ?? 0} turnos semanales · ${m.vacancies ?? 0} vacantes · ${m.services ?? 0} servicios (solo lectura).`;
+
+    // Servicios del mes en orden natural
+    const svcSet = new Set();
+    for (const d of DAYS) {
+      for (const s of Object.keys((plan.schedule && plan.schedule[d]) || {})) svcSet.add(s);
+      for (const s of Object.keys((plan.vacancies && plan.vacancies[d]) || {})) if (Number(plan.vacancies[d][s]) > 0) svcSet.add(s);
+    }
+    const allSvcs = [...svcSet].sort((a, b) => a.localeCompare(b, 'es'));
+    const curSvc = selS.value && svcSet.has(selS.value) ? selS.value : '';
+    selS.innerHTML = '<option value="">Todos los servicios</option>' + allSvcs.map((s) => `<option value="${esc(s)}"${s === curSvc ? ' selected' : ''}>${esc(s)}</option>`).join('');
+
+    const dayFilter = $('pvDay').value || '';
+    const q = normalize($('pvSearch').value);
+    const showDays = dayFilter ? [dayFilter] : DAYS;
+    const todayDay = dayName(caracasToday());
+    const showSvcs = curSvc ? [curSvc] : allSvcs;
+
+    document.querySelectorAll('#planViewerCard [data-pvview]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pvview === pvState.view)));
+
+    if (pvState.view === 'matrix') {
+      const rows = [];
+      for (const svc of showSvcs) {
+        let rowMatches = !q;
+        const cells = showDays.map((d) => {
+          const docs = ((plan.schedule && plan.schedule[d] && plan.schedule[d][svc]) || []).slice();
+          const vacs = Number((plan.vacancies && plan.vacancies[d] && plan.vacancies[d][svc]) || 0);
+          if (q && docs.some((doc) => normalize(doc).includes(q))) rowMatches = true;
+          const items = docs.map((doc) => {
+            const hit = q && normalize(doc).includes(q);
+            return `<span class="pv-doc${hit ? ' hit' : ''}">${esc(doc)}</span>`;
+          });
+          if (vacs > 0) items.push(`<span class="pv-vac">${vacs === 1 ? '1 vacante' : vacs + ' vacantes'}</span>`);
+          return `<td class="${d === todayDay ? 'is-today' : ''}"><div class="pv-cell">${items.length ? items.join('') : '<span class="muted">—</span>'}</div></td>`;
+        });
+        if (!rowMatches) continue;
+        rows.push(`<tr><td>${esc(svc)}</td>${cells.join('')}</tr>`);
+      }
+      box.innerHTML = rows.length
+        ? `<table class="pv-matrix"><thead><tr><th>Servicio</th>${showDays.map((d) => `<th class="${d === todayDay ? 'is-today' : ''}">${esc(DAY_LABEL[d])}${d === todayDay ? ' · Hoy' : ''}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
+        : '<p class="empty">Ningún médico o servicio coincide con el filtro aplicado.</p>';
+      return;
+    }
+
+    // Vista "Por médico"
+    const docMap = new Map();
+    for (const d of showDays) {
+      for (const svc of showSvcs) {
+        const docs = (plan.schedule && plan.schedule[d] && plan.schedule[d][svc]) || [];
+        for (const doc of docs) {
+          if (q && !normalize(doc).includes(q)) continue;
+          if (!docMap.has(doc)) docMap.set(doc, []);
+          docMap.get(doc).push({ day: d, svc });
+        }
+      }
+    }
+    const sortedDocs = [...docMap.keys()].sort((a, b) => a.localeCompare(b, 'es'));
+    box.innerHTML = sortedDocs.length
+      ? `<div class="pv-docs-grid">${sortedDocs.map((doc) => {
+        const shifts = docMap.get(doc);
+        return `<div class="pv-dcard"><div class="pv-dhead"><b>${esc(doc)}</b><span class="chip num">${shifts.length} guardia${shifts.length > 1 ? 's' : ''}/sem</span></div><div class="pv-dlist">${shifts.map((s) => `<span class="pv-dtag"><b>${esc(DAY_LABEL[s.day])}</b> ${esc(s.svc)}</span>`).join('')}</div></div>`;
+      }).join('')}</div>`
+      : '<p class="empty">Ningún médico coincide con la búsqueda en este mes.</p>';
+  }
+
   function renderPlanTab() {
+    renderPlanViewer();
     const local = !!(state.session && state.session.local), allowed = can('cargarPlan') && !local;
     const body = $('plansTable').querySelector('tbody');
     const keys = Object.keys(state.plans).sort().reverse();
     body.innerHTML = keys.length ? keys.map((k) => { const m = state.plans[k].meta || {}; return `<tr><td><b>${esc(monthTitle(k))}</b></td><td class="r">${m.doctors ?? '—'}</td><td class="r">${m.vacancies ?? '—'}</td><td class="r">${m.services ?? '—'}</td><td>${m.version ? 'v' + esc(m.version) : 'pegada en el Sheet'}</td><td class="muted">${esc(m.by || '—')}${m.publishedAt ? ' · ' + esc(String(m.publishedAt).slice(0, 10)) : ''}</td></tr>`; }).join('') : '<tr><td colspan="6" class="empty">Aún no hay planificaciones cargadas.</td></tr>';
+    $('plansLoadedCard').hidden = !allowed && !local;
     $('uploadCard').hidden = !allowed && !local;
     $('versionsCard').hidden = !allowed;
     $('dropZone').hidden = !allowed;
     $('uploadHint').textContent = local ? 'Su equipo está en Modo local: el script de Google es antiguo. Actualícelo (Trazabilidad > Instalar o actualizar) para cargar el Excel desde aquí. Mientras tanto puede pegar la pestaña «PLANIFICACIÓN <MES> <AÑO>» en el Sheet y pulsar Sincronizar.'
-      : (allowed ? 'Suba el Excel tal como lo hace cada mes; no hace falta cambiarle nada. Verá una vista previa y nada se guarda hasta que confirme.' : 'Su rol no incluye cargar planificaciones. Puede consultar las cargadas arriba.');
-    if (!allowed && !local) $('uploadCard').hidden = false;
+      : 'Suba el Excel tal como lo hace cada mes; no hace falta cambiarle nada. Verá una vista previa y nada se guarda hasta que confirme.';
     renderUpload();
     renderVersions();
   }
@@ -8694,17 +8901,19 @@ function medirHash() {
     box.innerHTML = `<h3 class="title">Matriz de ${esc(monthLabel(month))} <span class="muted">C = cubre la guardia · X = cede su guardia</span></h3><table class="sw-table"><thead><tr><th scope="col">Médico</th>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
 
-  const swUi = { tab: 'guardia', range: 'month' };
+  const swUi = { tab: 'guardia', range: 'month', stScope: 'month' };
   const SW_STATE_LABEL = { pendiente: 'Pendiente', autorizada: 'Registrado', rechazada: 'Rechazado', anulada: 'Anulado' };
   function setSwSubTab(tab) {
+    if (tab === 'stats' && !can('autorizar_cambios')) tab = 'guardia';
     swUi.tab = tab;
     document.querySelectorAll('#swSubnav [data-swtab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.swtab === tab)));
-    for (const k of ['guardia', 'servicio', 'nuevo', 'resumen']) {
+    for (const k of ['guardia', 'servicio', 'nuevo', 'resumen', 'stats']) {
       const p = $('swPane-' + k);
       if (p) p.hidden = k !== tab;
     }
     const fc = $('swFilterCard');
-    if (fc) fc.hidden = tab === 'nuevo';
+    if (fc) fc.hidden = tab === 'nuevo' || tab === 'stats';
+    if (tab === 'stats') renderSwapStats();
   }
   function setSwRange(range) {
     swUi.range = range;
@@ -8790,8 +8999,160 @@ function medirHash() {
         <div><b>Nombres sospechosos de duplicado (${inc.dups.length})</b>${li(inc.dups, (d) => `<li>${esc(d[0])} ≈ ${esc(d[1])}</li>`)}</div>
       </div>`;
   }
+  function computeSwapStats() {
+    const scope = swUi.stScope;
+    const month = ($('stMonth') && $('stMonth').value) || state.date.slice(0, 7);
+    const inPeriod = (d) => scope === 'all' || String(d || '').startsWith(month);
+
+    const swaps = (state.swaps || []).filter((x) => x.state === 'autorizada' && inPeriod(x.date));
+    const svcSwaps = (state.svcSwaps || []).filter((x) => x.state === 'autorizada' && inPeriod(x.date));
+    const unauthReal = swaps.filter((x) => x.real && x.aprob === 'pendiente');
+    const excList = swaps.filter((x) => x.exc);
+
+    // Guardias compartidas desde state.attendance
+    const sharedEvents = [];
+    for (const [date, svcs] of Object.entries(state.attendance || {})) {
+      if (!inPeriod(date)) continue;
+      for (const [svc, docs] of Object.entries(svcs || {})) {
+        for (const [doc, rec] of Object.entries(docs || {})) {
+          if (rec && rec.status === 'shared' && !isVacKey(doc)) {
+            const parts = sharedNames(rec.shared || '');
+            sharedEvents.push({ date, svc, titular: doc, parts });
+          }
+        }
+      }
+    }
+
+    const docs = new Map();
+    const getDoc = (name) => {
+      const clean = String(name || '').trim();
+      if (!clean || /^NADIE$/i.test(clean)) return null;
+      const key = normalize(clean);
+      if (!docs.has(key)) docs.set(key, { name: clean, cede: 0, hCede: 0, cubre: 0, hCubre: 0, maxCh: 0, sharedTit: 0, sharedPart: 0, svcSwap: 0, unauth: 0 });
+      return docs.get(key);
+    };
+
+    const byDay = Object.fromEntries(DAYS.map((d) => [d, { sw: 0, svc: 0, sh: 0 }]));
+    const bySvc = new Map();
+    const getSvc = (s) => { if (!bySvc.has(s)) bySvc.set(s, { svc: s, sw: 0, svcSw: 0, sh: 0 }); return bySvc.get(s); };
+
+    let totalHours = 0;
+    for (const x of swaps) {
+      const h = swShiftHours(x); totalHours += h;
+      if (!isVacKey(x.titular)) { const t = getDoc(x.titular); if (t) { t.cede++; t.hCede += h; } }
+      const r = getDoc(x.receptor);
+      if (r) { r.cubre++; r.hCubre += h; r.maxCh = Math.max(r.maxCh, x.hours || 0); if (x.real && x.aprob === 'pendiente') r.unauth++; }
+      const dn = dayName(x.date); if (byDay[dn]) byDay[dn].sw++;
+      getSvc(x.svc).sw++;
+    }
+    for (const x of svcSwaps) {
+      const a = getDoc(x.docA), b = getDoc(x.docB);
+      if (a) a.svcSwap++; if (b) b.svcSwap++;
+      const dn = dayName(x.date); if (byDay[dn]) byDay[dn].svc++;
+      getSvc(x.svcA).svcSw++; getSvc(x.svcB).svcSw++;
+    }
+    for (const sh of sharedEvents) {
+      const t = getDoc(sh.titular); if (t) t.sharedTit++;
+      const seenP = new Set();
+      for (const p of sh.parts) {
+        const pn = normalize(p); if (!pn || seenP.has(pn)) continue; seenP.add(pn);
+        const pd = getDoc(p); if (pd) pd.sharedPart++;
+      }
+      const dn = dayName(sh.date); if (byDay[dn]) byDay[dn].sh++;
+      getSvc(sh.svc).sh++;
+    }
+
+    const allDocs = [...docs.values()];
+    const topCede = allDocs.filter((d) => d.cede > 0).sort((a, b) => b.cede - a.cede || b.hCede - a.hCede || a.name.localeCompare(b.name, 'es'));
+    const topShared = allDocs.filter((d) => d.sharedTit > 0 || d.sharedPart > 0).sort((a, b) => b.sharedTit - a.sharedTit || b.sharedPart - a.sharedPart || a.name.localeCompare(b.name, 'es'));
+    const topCubre = allDocs.filter((d) => d.cubre > 0).sort((a, b) => b.cubre - a.cubre || b.hCubre - a.hCubre || a.name.localeCompare(b.name, 'es'));
+    const topSvc = allDocs.filter((d) => d.svcSwap > 0).sort((a, b) => b.svcSwap - a.svcSwap || a.name.localeCompare(b.name, 'es'));
+    const svcRows = [...bySvc.values()].sort((a, b) => (b.sw + b.svcSw + b.sh) - (a.sw + a.svcSw + a.sh) || a.svc.localeCompare(b.svc, 'es'));
+
+    return { scope, month, label: scope === 'all' ? 'Todo el histórico' : monthTitle(month), swaps, svcSwaps, sharedEvents, unauthReal, excList, totalHours, allDocs, topCede, topShared, topCubre, topSvc, byDay, svcRows };
+  }
+  function renderTopCard(title, sub, list, valFn, metaFn, barClass) {
+    const top = list.slice(0, 12);
+    const max = top.length ? Math.max(1, valFn(top[0])) : 1;
+    return `<div class="card stack">
+      <div><h3 class="title">${title} <span class="chip num">${list.length}</span></h3><p class="muted">${sub}</p></div>
+      ${top.length ? `<div class="st-top-list">${top.map((d, i) => {
+        const v = valFn(d), pct = Math.max(6, Math.round((v / max) * 100));
+        return `<div class="st-bar-item"><div class="st-bar-head"><span><b>#${i + 1}</b> ${esc(d.name)}</span><span class="num muted">${metaFn(d)}</span></div><div class="st-bar-track"><div class="st-bar-fill ${barClass}" style="width:${pct}%"></div></div></div>`;
+      }).join('')}</div>` : '<p class="muted">Sin movimientos en este periodo.</p>'}
+    </div>`;
+  }
+  function renderSwapStats() {
+    const box = $('stBody'); if (!box || !can('autorizar_cambios')) return;
+    if ($('stMonth') && !$('stMonth').value) $('stMonth').value = state.date.slice(0, 7);
+    document.querySelectorAll('#swPane-stats [data-stscope]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.stscope === swUi.stScope)));
+    if ($('stMonth')) $('stMonth').disabled = swUi.stScope === 'all';
+    const st = computeSwapStats();
+
+    const dayTotals = DAYS.map((d) => ({ d, ...st.byDay[d], tot: st.byDay[d].sw + st.byDay[d].svc + st.byDay[d].sh }));
+    const peakDay = Math.max(0, ...dayTotals.map((x) => x.tot));
+
+    box.innerHTML = `
+      <div class="st-kpis">
+        <div class="st-kpi accent"><span class="st-kpi-l">Cambios de guardia</span><span class="st-kpi-n">${st.swaps.length}</span><span class="st-kpi-s">${st.totalHours} h movidas · ${esc(st.label)}</span></div>
+        <div class="st-kpi"><span class="st-kpi-l">Cambios de servicio</span><span class="st-kpi-n">${st.svcSwaps.length}</span><span class="st-kpi-s">Intercambios autorizados</span></div>
+        <div class="st-kpi warn"><span class="st-kpi-l">Guardias compartidas</span><span class="st-kpi-n">${st.sharedEvents.length}</span><span class="st-kpi-s">Medias guardias registradas</span></div>
+        <div class="st-kpi ${st.unauthReal.length ? 'accent' : ''}"><span class="st-kpi-l">Sin autorizar (piso)</span><span class="st-kpi-n">${st.unauthReal.length}</span><span class="st-kpi-s">Reportes pendientes de revisión</span></div>
+        <div class="st-kpi ${st.excList.length ? 'warn' : ''}"><span class="st-kpi-l">Excepciones de 72 h</span><span class="st-kpi-n">${st.excList.length}</span><span class="st-kpi-s">Turnos continuos > 72 h</span></div>
+        <div class="st-kpi"><span class="st-kpi-l">Médicos con movimiento</span><span class="st-kpi-n">${st.allDocs.length}</span><span class="st-kpi-s">Titulares, suplentes o compartidos</span></div>
+      </div>
+
+      <div class="st-grid">
+        ${renderTopCard('Top · Más ceden guardia', 'Médicos titulares que más veces entregaron su guardia.', st.topCede, (d) => d.cede, (d) => `<b>${d.cede}</b> veces · ${d.hCede} h`, '')}
+        ${renderTopCard('Top · Más guardias compartidas', 'Médicos con más medias guardias (como titular o participante).', st.topShared, (d) => d.sharedTit || d.sharedPart, (d) => `<b>${d.sharedTit}</b> titular · ${d.sharedPart} partic.`, 'amber')}
+        ${renderTopCard('Top · Más cubren guardias', 'Médicos que más coberturas realizaron en el periodo.', st.topCubre, (d) => d.cubre, (d) => `<b>${d.cubre}</b> veces · ${d.hCubre} h${d.maxCh ? ` · máx ${d.maxCh} h` : ''}`, 'teal')}
+        ${renderTopCard('Top · Más cambios de servicio', 'Médicos que más intercambiaron de servicio.', st.topSvc, (d) => d.svcSwap, (d) => `<b>${d.svcSwap}</b> intercambio${d.svcSwap > 1 ? 's' : ''}`, 'slate')}
+      </div>
+
+      <div class="st-grid">
+        <div class="card stack">
+          <h3 class="title">Patrón por día de la semana</h3>
+          <div class="table-wrap"><table class="sw-table"><thead><tr><th>Día</th><th class="r">Cambios guardia</th><th class="r">Cambios servicio</th><th class="r">Compartidas</th><th class="r">Total</th></tr></thead><tbody>${dayTotals.map((x) => `<tr${peakDay && x.tot === peakDay ? ' style="background:rgba(217,15,30,.05);font-weight:700"' : ''}><td>${esc(DAY_LABEL[x.d])}${peakDay && x.tot === peakDay ? ' <span class="chip pendsw">Pico</span>' : ''}</td><td class="r num">${x.sw}</td><td class="r num">${x.svc}</td><td class="r num">${x.sh}</td><td class="r num"><b>${x.tot}</b></td></tr>`).join('')}</tbody></table></div>
+        </div>
+        <div class="card stack">
+          <h3 class="title">Patrón por servicio</h3>
+          <div class="table-wrap"><table class="sw-table"><thead><tr><th>Servicio</th><th class="r">Cambios guardia</th><th class="r">Cambios servicio</th><th class="r">Compartidas</th><th class="r">Total</th></tr></thead><tbody>${st.svcRows.length ? st.svcRows.map((x) => `<tr><td><b>${esc(x.svc)}</b></td><td class="r num">${x.sw}</td><td class="r num">${x.svcSw}</td><td class="r num">${x.sh}</td><td class="r num"><b>${x.sw + x.svcSw + x.sh}</b></td></tr>`).join('') : '<tr><td colspan="5" class="empty">Sin movimientos en este periodo.</td></tr>'}</tbody></table></div>
+        </div>
+      </div>`;
+  }
+  function exportSwapStats() {
+    if (!can('autorizar_cambios')) return;
+    const st = computeSwapStats();
+    const kpis = [
+      ['Indicador', 'Valor', 'Periodo'],
+      ['Cambios de guardia registrados', st.swaps.length, st.label],
+      ['Horas totales en cambios de guardia', st.totalHours, st.label],
+      ['Cambios de servicio autorizados', st.svcSwaps.length, st.label],
+      ['Guardias compartidas (medias guardias)', st.sharedEvents.length, st.label],
+      ['Presencias sin autorizar pendientes', st.unauthReal.length, st.label],
+      ['Excepciones de 72 horas', st.excList.length, st.label],
+      ['Médicos con movimiento', st.allDocs.length, st.label]
+    ];
+    const ranking = [['Médico', 'Guardias cedidas', 'Horas cedidas', 'Guardias cubiertas', 'Horas cubiertas', 'Cadena máx. (h)', 'Compartidas (titular)', 'Compartidas (participación)', 'Cambios de servicio', 'Presencias sin autorizar']];
+    st.allDocs.slice().sort((a, b) => (b.cede + b.sharedTit + b.svcSwap) - (a.cede + a.sharedTit + a.svcSwap) || a.name.localeCompare(b.name, 'es')).forEach((d) => {
+      ranking.push([d.name, d.cede, d.hCede, d.cubre, d.hCubre, d.maxCh, d.sharedTit, d.sharedPart, d.svcSwap, d.unauth]);
+    });
+    const days = [['Día', 'Cambios de guardia', 'Cambios de servicio', 'Guardias compartidas', 'Total']];
+    DAYS.forEach((d) => { const x = st.byDay[d]; days.push([DAY_LABEL[d], x.sw, x.svc, x.sh, x.sw + x.svc + x.sh]); });
+    const svcs = [['Servicio', 'Cambios de guardia', 'Cambios de servicio', 'Guardias compartidas', 'Total']];
+    st.svcRows.forEach((x) => svcs.push([x.svc, x.sw, x.svcSw, x.sh, x.sw + x.svcSw + x.sh]));
+    const tag = st.scope === 'all' ? 'Historico' : st.month;
+    download(`Estadisticas_Cambios_${tag}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buildXlsx([
+      { name: 'Resumen KPIs', rows: kpis },
+      { name: 'Ranking por médico', rows: ranking },
+      { name: 'Patrón por día', rows: days },
+      { name: 'Patrón por servicio', rows: svcs }
+    ]));
+  }
+
   function renderSwaps() {
     swOrphanCache = null; wz.cache = null;
+    const bs = $('swBtnStats'); if (bs) bs.hidden = !can('autorizar_cambios');
     if (swUi.range === 'day') $('swFDay').value = state.date;
     else if (swUi.range === 'month' && !$('swFMonth').value) $('swFMonth').value = state.date.slice(0, 7);
     renderRealCard(); renderSvcCard();
@@ -8857,6 +9218,9 @@ function medirHash() {
     $('swFState').addEventListener('change', renderSwaps);
     $('swFClear').addEventListener('click', () => { $('swFDoc').value = ''; $('swFState').value = 'active'; setSwRange('month'); });
     $('swXDay').addEventListener('click', () => exportSwaps('day')); $('swXMonth').addEventListener('click', () => exportSwaps('month')); $('swFDoc').addEventListener('input', renderSwaps);
+    $('swPane-stats').addEventListener('click', (e) => { const b = e.target.closest('[data-stscope]'); if (b) { swUi.stScope = b.dataset.stscope; renderSwapStats(); } });
+    $('stMonth').addEventListener('change', () => { swUi.stScope = 'month'; renderSwapStats(); });
+    $('stExport').addEventListener('click', exportSwapStats);
     $('swTables').addEventListener('click', onSwapAction);
     $('textForm').addEventListener('submit', (e) => { e.preventDefault(); const v = $('textInput').value.trim(); if (textRequired && !v) { $('textMsg').textContent = 'Este motivo es obligatorio.'; $('textMsg').hidden = false; return; } finishText(v); });
     $('textNo').addEventListener('click', () => finishText(null));
@@ -8864,8 +9228,250 @@ function medirHash() {
   }
 
   /* =====================================================================
-     TRAZABILIDAD MENSUAL
+     TRAZABILIDAD MENSUAL + FICHA POR MÉDICO
      ===================================================================== */
+  const histUi = { tab: 'dias', docKey: '' };
+  function setHistSubTab(tab) {
+    histUi.tab = tab;
+    document.querySelectorAll('#histSubnav [data-histtab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.histtab === tab)));
+    $('histPane-dias').hidden = tab !== 'dias';
+    $('histPane-medico').hidden = tab !== 'medico';
+    if (tab === 'medico') renderDoctorSheet();
+  }
+  const fmtNum = (n) => (Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10));
+
+  function buildMonthDoctorLedger(month) {
+    const withSwap = new Set((state.swaps || []).filter((x) => x.state === 'autorizada' && String(x.date || '').startsWith(month)).map((x) => x.date));
+    const dates = [...new Set([
+      ...Object.keys(state.attendance || {}).filter((d) => d.startsWith(month) && Object.values(state.attendance[d] || {}).some((g) => Object.keys(g).length)),
+      ...withSwap
+    ])].sort();
+
+    const map = new Map();
+    const getD = (name) => {
+      const clean = String(name || '').trim();
+      if (!clean || /^NADIE$/i.test(clean) || isVacKey(clean)) return null;
+      const key = normalize(clean);
+      if (!map.has(key)) {
+        map.set(key, {
+          key, name: clean, guards: 0, hours: 0,
+          present: 0, cover: 0, shared: 0, ceded: 0, absent: 0, pending: 0,
+          lateCnt: 0, lateMin: 0, svcSwapCnt: 0, items: []
+        });
+      }
+      return map.get(key);
+    };
+    const pushItem = (dObj, item) => {
+      if (!dObj) return;
+      dObj.items.push(item);
+      dObj.guards += item.g;
+      dObj.hours += item.h;
+      if (item.kind === 'present') dObj.present++;
+      else if (item.kind === 'cover') dObj.cover++;
+      else if (item.kind === 'shared') dObj.shared++;
+      else if (item.kind === 'ceded') dObj.ceded++;
+      else if (item.kind === 'absent' || item.kind === 'absent_cover') dObj.absent++;
+      else if (item.kind === 'pending' || item.kind === 'pending_cover') dObj.pending++;
+      if (item.late) { dObj.lateCnt++; dObj.lateMin += item.late.min; }
+      if (item.csw) dObj.svcSwapCnt++;
+    };
+
+    for (const date of dates) {
+      const plan = planFor(date), vac = vacFor(date);
+      for (const svc of servicesFor(date)) {
+        const hFull = swHours(svc).h;
+        for (const doc of plan[svc] || []) {
+          const rec = getRec(date, svc, doc), st = statusOf(date, svc, doc), sw = authSwap(date, svc, doc, 'full');
+          if (sw) {
+            pushItem(getD(doc), { date, svc, work: svc, kind: 'ceded', label: 'Cedió guardia', g: 0, h: 0, obs: `Cubrió: ${sw.receptor}${sw.motivo ? ' · ' + sw.motivo : ''}` });
+            const wSvc = workSvc(date, svc, sw.receptor), csw = svcSwapOf(date, svc, sw.receptor);
+            const cswTxt = csw && csw.state === 'autorizada' ? `Cambio de servicio: ${svc} → ${csw.to} (con ${csw.other})` : '';
+            if (st === 'present') {
+              const li = lateInfo(rec);
+              const obs = [`Cubrió a ${doc}`, sw.real && sw.aprob === 'pendiente' ? 'Presencia sin autorizar' : '', li ? `Llegó tarde ${li.time} (+${lateText(li)})` : '', cswTxt].filter(Boolean).join(' · ');
+              pushItem(getD(sw.receptor), { date, svc, work: wSvc, kind: 'cover', label: 'Suplencia', g: 1, h: hFull, late: li, csw: csw && csw.state === 'autorizada' ? csw : null, obs });
+            } else if (st === 'absent') {
+              pushItem(getD(sw.receptor), { date, svc, work: wSvc, kind: 'absent_cover', label: 'Ausente (suplencia)', g: 0, h: 0, obs: `No asistió a cubrir a ${doc}` });
+            } else {
+              pushItem(getD(sw.receptor), { date, svc, work: wSvc, kind: 'pending_cover', label: 'Suplencia por validar', g: 0, h: 0, obs: `Cobertura de ${doc} pendiente de validar` });
+            }
+          } else if (st === 'present') {
+            const wSvc = workSvc(date, svc, doc), csw = svcSwapOf(date, svc, doc), li = lateInfo(rec);
+            const cswTxt = csw && csw.state === 'autorizada' ? `Cambio de servicio: ${svc} → ${csw.to} (con ${csw.other})` : '';
+            const obs = [li ? `Llegó tarde ${li.time} (+${lateText(li)})` : '', cswTxt].filter(Boolean).join(' · ');
+            pushItem(getD(doc), { date, svc, work: wSvc, kind: 'present', label: 'Titular', g: 1, h: hFull, late: li, csw: csw && csw.state === 'autorizada' ? csw : null, obs });
+          } else if (st === 'shared') {
+            const raw = (rec && rec.shared) || '';
+            const parts = String(raw).includes('/') ? String(raw).split('/').map((x) => x.trim()) : sharedNames(raw);
+            const half12 = hFull === 12;
+            const slots = half12 ? ['07:00-13:00', '13:00-19:00'] : ['07:00-19:00', '19:00-07:00'];
+            let titWorked = false;
+            parts.slice(0, 2).forEach((p, idx) => {
+              if (!p || /^NADIE$/i.test(p)) return;
+              if (normalize(p) === normalize(doc)) titWorked = true;
+              const other = parts[1 - idx] && !/^NADIE$/i.test(parts[1 - idx]) ? parts[1 - idx] : '';
+              const wSvc = workSvc(date, svc, p), csw = svcSwapOf(date, svc, p);
+              const cswTxt = csw && csw.state === 'autorizada' ? `Cambio de servicio: ${svc} → ${csw.to} (con ${csw.other})` : '';
+              const obs = [`Franja ${slots[idx]}`, normalize(p) !== normalize(doc) ? `Puesto de ${doc}` : '', other ? `Comparte con ${other}` : 'Otra mitad sin cubrir', cswTxt].filter(Boolean).join(' · ');
+              pushItem(getD(p), { date, svc, work: wSvc, kind: 'shared', label: `Compartido (${slots[idx]})`, g: 0.5, h: hFull / 2, csw: csw && csw.state === 'autorizada' ? csw : null, obs });
+            });
+            if (!titWorked) {
+              pushItem(getD(doc), { date, svc, work: svc, kind: 'ceded', label: 'Cedió (compartido)', g: 0, h: 0, obs: `Cubrieron: ${parts.filter((x) => x && !/^NADIE$/i.test(x)).join(' / ') || '—'}` });
+            }
+          } else if (st === 'substitute') {
+            const sub = subNameOf(date, svc, doc);
+            pushItem(getD(doc), { date, svc, work: svc, kind: 'ceded', label: 'Cedió guardia', g: 0, h: 0, obs: `Suplente: ${sub || '—'}` });
+            if (sub) {
+              const wSvc = workSvc(date, svc, sub), csw = svcSwapOf(date, svc, sub);
+              pushItem(getD(sub), { date, svc, work: wSvc, kind: 'cover', label: 'Suplencia', g: 1, h: hFull, csw: csw && csw.state === 'autorizada' ? csw : null, obs: `Cubrió a ${doc}` });
+            }
+          } else if (st === 'absent') {
+            pushItem(getD(doc), { date, svc, work: svc, kind: 'absent', label: 'No asistió', g: 0, h: 0, obs: 'Ausencia registrada' });
+          } else {
+            pushItem(getD(doc), { date, svc, work: svc, kind: 'pending', label: 'Sin validar', g: 0, h: 0, obs: 'Pendiente de validación' });
+          }
+        }
+        const nVac = Number(vac[svc]) || 0;
+        for (let i = 1; i <= nVac; i++) {
+          const key = VAC_PREFIX + i, sw = authSwap(date, svc, key, 'full');
+          if (sw) {
+            const rec = getRec(date, svc, key), st = statusOf(date, svc, key);
+            const wSvc = workSvc(date, svc, sw.receptor), csw = svcSwapOf(date, svc, sw.receptor);
+            const cswTxt = csw && csw.state === 'autorizada' ? `Cambio de servicio: ${svc} → ${csw.to} (con ${csw.other})` : '';
+            if (st === 'present') {
+              const li = lateInfo(rec);
+              const obs = [`Cubrió vacante #${i}`, sw.real && sw.aprob === 'pendiente' ? 'Presencia sin autorizar' : '', li ? `Llegó tarde ${li.time} (+${lateText(li)})` : '', cswTxt].filter(Boolean).join(' · ');
+              pushItem(getD(sw.receptor), { date, svc, work: wSvc, kind: 'cover', label: 'Cubre vacante', g: 1, h: hFull, late: li, csw: csw && csw.state === 'autorizada' ? csw : null, obs });
+            } else if (st === 'absent') {
+              pushItem(getD(sw.receptor), { date, svc, work: wSvc, kind: 'absent_cover', label: 'Ausente (vacante)', g: 0, h: 0, obs: `No asistió a vacante #${i}` });
+            } else {
+              pushItem(getD(sw.receptor), { date, svc, work: wSvc, kind: 'pending_cover', label: 'Vacante por validar', g: 0, h: 0, obs: `Cobertura vacante #${i} sin validar` });
+            }
+          } else {
+            const sub = vacSubOf(date, svc, i);
+            if (sub) pushItem(getD(sub), { date, svc, work: svc, kind: 'cover', label: 'Cubre vacante', g: 1, h: hFull, obs: `Cubrió vacante #${i}` });
+          }
+        }
+      }
+    }
+
+    const list = [...map.values()].sort((a, b) => b.guards - a.guards || b.hours - a.hours || a.name.localeCompare(b.name, 'es'));
+    return { month, dates, map, list };
+  }
+
+  function renderDoctorSheet() {
+    const month = state.month || state.date.slice(0, 7);
+    const ledger = buildMonthDoctorLedger(month);
+    const cnt = $('histDocCnt'); if (cnt) cnt.textContent = String(ledger.list.length);
+    const dl = $('dfDocList');
+    if (dl) dl.innerHTML = ledger.list.slice().sort((a, b) => a.name.localeCompare(b.name, 'es')).map((d) => `<option value="${esc(d.name)}"></option>`).join('');
+
+    const box = $('dfBody'), sub = $('dfSub'), backBtn = $('dfBack');
+    if (!ledger.list.length) {
+      backBtn.hidden = true;
+      sub.textContent = `Sin registros de asistencia guardados en ${monthTitle(month)}.`;
+      box.innerHTML = `<div class="card"><p class="empty">No hay registros en ${esc(monthTitle(month))} para mostrar fichas de médicos.</p></div>`;
+      return;
+    }
+
+    // Si hay texto escrito que coincide exactamente con un médico, seleccionarlo
+    const qRaw = ($('dfSearch') && $('dfSearch').value.trim()) || '';
+    const qNorm = normalize(qRaw);
+    if (qNorm && ledger.map.has(qNorm)) histUi.docKey = qNorm;
+    else if (!qNorm && histUi.docKey && !ledger.map.has(histUi.docKey)) histUi.docKey = '';
+
+    const doc = histUi.docKey ? ledger.map.get(histUi.docKey) : null;
+    if (doc) {
+      backBtn.hidden = false;
+      sub.textContent = `Detalle real de ${doc.name} en ${monthTitle(month)} (${ledger.dates.length} días registrados en el mes). Media guardia compartida = 0.5 guardia.`;
+      const chipCls = { present: 'df-chip-ok', cover: 'df-chip-cov', shared: 'df-chip-sh', ceded: 'df-chip-mut', absent: 'df-chip-bad', absent_cover: 'df-chip-bad', pending: 'df-chip-mut', pending_cover: 'df-chip-mut' };
+      const rows = doc.items.map((it) => `<tr>
+        <td class="sw-date"><b>${esc(fmtDay(it.date))}</b><div class="sw-meta">${esc(it.date)}</div></td>
+        <td><b>${esc(it.work)}</b>${it.work !== it.svc ? `<div class="sw-meta">Plan: ${esc(it.svc)}</div>` : ''}</td>
+        <td><span class="chip ${chipCls[it.kind] || ''}">${esc(it.label)}</span></td>
+        <td class="r num">${it.g ? `<b>${fmtNum(it.g)}</b> · ${fmtNum(it.h)} h` : '<span class="muted">—</span>'}</td>
+        <td>${esc(it.obs || '—')}</td>
+        <td class="r"><button type="button" class="btn btn-sm" data-open-date="${esc(it.date)}">Ir al día</button></td>
+      </tr>`).join('');
+
+      box.innerHTML = `
+        <div class="st-kpis">
+          <div class="st-kpi accent"><span class="st-kpi-l">Guardias trabajadas</span><span class="st-kpi-n">${fmtNum(doc.guards)}</span><span class="st-kpi-s">${doc.present} tit. · ${doc.cover} supl. · ${doc.shared} comp.</span></div>
+          <div class="st-kpi"><span class="st-kpi-l">Horas trabajadas</span><span class="st-kpi-n">${fmtNum(doc.hours)} h</span><span class="st-kpi-s">${esc(monthTitle(month))}</span></div>
+          <div class="st-kpi"><span class="st-kpi-l">Guardias cedidas</span><span class="st-kpi-n">${doc.ceded}</span><span class="st-kpi-s">Entregadas a otro médico</span></div>
+          <div class="st-kpi ${doc.absent ? 'accent' : ''}"><span class="st-kpi-l">Ausencias</span><span class="st-kpi-n">${doc.absent}</span><span class="st-kpi-s">${doc.pending ? `${doc.pending} día(s) sin validar` : 'Sin días pendientes'}</span></div>
+          <div class="st-kpi ${doc.lateCnt ? 'warn' : ''}"><span class="st-kpi-l">Llegadas tarde</span><span class="st-kpi-n">${doc.lateCnt}</span><span class="st-kpi-s">${doc.lateMin ? `Acumulado: ${doc.lateMin} min` : 'Puntual en sus guardias'}</span></div>
+          <div class="st-kpi"><span class="st-kpi-l">Cambios de servicio</span><span class="st-kpi-n">${doc.svcSwapCnt}</span><span class="st-kpi-s">Intercambios autorizados</span></div>
+        </div>
+        <div class="card stack">
+          <h3 class="title">${esc(doc.name)} · Cronología de ${esc(monthTitle(month))} <span class="chip num">${doc.items.length} registro${doc.items.length === 1 ? '' : 's'}</span></h3>
+          <div class="table-wrap"><table class="sw-table">
+            <thead><tr><th>Fecha</th><th>Servicio trabajado</th><th>Participación</th><th class="r">Guardia / Horas</th><th>Observaciones</th><th class="r"></th></tr></thead>
+            <tbody>${rows || '<tr><td colspan="6" class="empty">Sin registros para este médico en el mes.</td></tr>'}</tbody>
+          </table></div>
+        </div>`;
+      return;
+    }
+
+    // Vista resumen de todos los médicos del mes (filtrable por búsqueda parcial)
+    backBtn.hidden = true;
+    const filtered = qNorm ? ledger.list.filter((d) => d.key.includes(qNorm)) : ledger.list;
+    sub.textContent = `Resumen de ${filtered.length} médico(s) en ${monthTitle(month)}. Haga clic en cualquier médico para ver exactamente qué días trabajó.`;
+    box.innerHTML = `<div class="card table-wrap"><table class="sw-table">
+      <thead><tr><th>Médico</th><th class="r">Guardias</th><th class="r">Horas</th><th class="r">Titulares</th><th class="r">Suplencias</th><th class="r">Compartidas</th><th class="r">Cedidas</th><th class="r">Ausencias</th><th class="r">Tardanzas</th><th class="r"></th></tr></thead>
+      <tbody>${filtered.length ? filtered.map((d) => `<tr class="df-row-click" data-pick-doc="${esc(d.key)}">
+        <td><b>${esc(d.name)}</b></td>
+        <td class="r num"><b>${fmtNum(d.guards)}</b></td>
+        <td class="r num">${fmtNum(d.hours)} h</td>
+        <td class="r num t-ok">${d.present}</td>
+        <td class="r num">${d.cover}</td>
+        <td class="r num t-sh">${d.shared}</td>
+        <td class="r num muted">${d.ceded}</td>
+        <td class="r num ${d.absent ? 't-bad' : 'muted'}">${d.absent}</td>
+        <td class="r num ${d.lateCnt ? 't-warn' : 'muted'}">${d.lateCnt ? `${d.lateCnt} (${d.lateMin}m)` : '0'}</td>
+        <td class="r"><button type="button" class="btn btn-sm" data-pick-doc="${esc(d.key)}">Ver ficha</button></td>
+      </tr>`).join('') : '<tr><td colspan="10" class="empty">Ningún médico coincide con esa búsqueda en este mes.</td></tr>'}</tbody>
+    </table></div>`;
+  }
+
+  function exportDoctorSheet() {
+    const month = state.month || state.date.slice(0, 7);
+    const ledger = buildMonthDoctorLedger(month);
+    const doc = histUi.docKey ? ledger.map.get(histUi.docKey) : null;
+    if (doc) {
+      const kpis = [
+        ['Campo', 'Valor'],
+        ['Médico', doc.name],
+        ['Mes', monthTitle(month)],
+        ['Total guardias trabajadas (compartida = 0.5)', Number(fmtNum(doc.guards))],
+        ['Total horas trabajadas', Number(fmtNum(doc.hours))],
+        ['Guardias titulares asistidas', doc.present],
+        ['Suplencias / vacantes cubiertas', doc.cover],
+        ['Medias guardias compartidas', doc.shared],
+        ['Guardias cedidas', doc.ceded],
+        ['Ausencias', doc.absent],
+        ['Días sin validar', doc.pending],
+        ['Llegadas tarde (veces)', doc.lateCnt],
+        ['Minutos acumulados de retraso', doc.lateMin],
+        ['Cambios de servicio', doc.svcSwapCnt]
+      ];
+      const det = [['Fecha', 'Día', 'Servicio trabajado', 'Servicio planificado', 'Participación', 'Guardias', 'Horas', 'Observaciones']];
+      doc.items.forEach((it) => det.push([it.date, DAY_LABEL[dayName(it.date)] || '', it.work, it.svc, it.label, it.g, it.h, it.obs || '']));
+      const safeName = doc.name.replace(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ ]+/g, '').trim().replace(/\s+/g, '_').slice(0, 35) || 'Medico';
+      download(`Ficha_${safeName}_${month}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buildXlsx([
+        { name: 'Resumen', rows: kpis },
+        { name: 'Detalle diario', rows: det }
+      ]));
+      return;
+    }
+    if (!ledger.list.length) { toast(`No hay registros guardados en ${monthTitle(month)}.`, 'warn'); return; }
+    const rows = [['Médico', 'Total guardias', 'Total horas', 'Titulares asistidas', 'Suplencias', 'Compartidas (medias)', 'Cedidas', 'Ausencias', 'Sin validar', 'Llegadas tarde', 'Minutos retraso', 'Cambios servicio']];
+    ledger.list.forEach((d) => rows.push([d.name, Number(fmtNum(d.guards)), Number(fmtNum(d.hours)), d.present, d.cover, d.shared, d.ceded, d.absent, d.pending, d.lateCnt, d.lateMin, d.svcSwapCnt]));
+    download(`Resumen_Medicos_${month}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buildXlsx([
+      { name: 'Guardias por médico', rows }
+    ]));
+  }
+
   function renderHistory() {
     const month = state.month || state.date.slice(0, 7);
     const withSwap = new Set((state.swaps || []).filter((x) => x.state === 'autorizada' && x.date.startsWith(month)).map((x) => x.date));
@@ -8875,21 +9481,22 @@ function medirHash() {
     if (!dates.length) {
       body.innerHTML = `<tr><td colspan="11" class="empty">Sin registros guardados en ${esc(month)}.</td></tr>`;
       foot.innerHTML = '';
-      return;
+    } else {
+      const sum = { total: 0, vacancy: 0, vacCovered: 0, vacOpen: 0, present: 0, absent: 0, substitute: 0, shared: 0, pending: 0 };
+      body.innerHTML = dates.map((date) => {
+        const t = tally(date);
+        for (const k of Object.keys(sum)) sum[k] += t[k];
+        const pct = t.total ? Math.round(((t.total - t.pending) / t.total) * 100) : 0;
+        return `<tr>
+          <td class="num"><b>${esc(date)}</b></td><td>${DAY_LABEL[dayName(date)]}</td>
+          <td class="r">${t.total}</td><td class="r t-vac">${t.vacancy}</td><td class="r t-ok">${t.present}</td><td class="r t-bad">${t.absent}</td>
+          <td class="r t-warn">${t.substitute}</td><td class="r t-sh">${t.shared}</td><td class="r t-pend">${t.pending}</td><td class="r">${pct}%</td>
+          <td><button type="button" class="btn" data-open-date="${esc(date)}">Ver / editar</button></td></tr>`;
+      }).join('');
+      const pctAll = sum.total ? Math.round(((sum.total - sum.pending) / sum.total) * 100) : 0;
+      foot.innerHTML = `<tr><td colspan="2">Total del mes (${dates.length} días con registro; vacantes = puestos-día sumados)</td><td class="r">${sum.total}</td><td class="r t-vac">${sum.vacancy}</td><td class="r t-ok">${sum.present}</td><td class="r t-bad">${sum.absent}</td><td class="r t-warn">${sum.substitute}</td><td class="r t-sh">${sum.shared}</td><td class="r t-pend">${sum.pending}</td><td class="r">${pctAll}%</td><td></td></tr>`;
     }
-    const sum = { total: 0, vacancy: 0, vacCovered: 0, vacOpen: 0, present: 0, absent: 0, substitute: 0, shared: 0, pending: 0 };
-    body.innerHTML = dates.map((date) => {
-      const t = tally(date);
-      for (const k of Object.keys(sum)) sum[k] += t[k];
-      const pct = t.total ? Math.round(((t.total - t.pending) / t.total) * 100) : 0;
-      return `<tr>
-        <td class="num"><b>${esc(date)}</b></td><td>${DAY_LABEL[dayName(date)]}</td>
-        <td class="r">${t.total}</td><td class="r t-vac">${t.vacancy}</td><td class="r t-ok">${t.present}</td><td class="r t-bad">${t.absent}</td>
-        <td class="r t-warn">${t.substitute}</td><td class="r t-sh">${t.shared}</td><td class="r t-pend">${t.pending}</td><td class="r">${pct}%</td>
-        <td><button type="button" class="btn" data-open-date="${esc(date)}">Ver / editar</button></td></tr>`;
-    }).join('');
-    const pctAll = sum.total ? Math.round(((sum.total - sum.pending) / sum.total) * 100) : 0;
-    foot.innerHTML = `<tr><td colspan="2">Total del mes (${dates.length} días con registro; vacantes = puestos-día sumados)</td><td class="r">${sum.total}</td><td class="r t-vac">${sum.vacancy}</td><td class="r t-ok">${sum.present}</td><td class="r t-bad">${sum.absent}</td><td class="r t-warn">${sum.substitute}</td><td class="r t-sh">${sum.shared}</td><td class="r t-pend">${sum.pending}</td><td class="r">${pctAll}%</td><td></td></tr>`;
+    renderDoctorSheet();
   }
 
   /* =====================================================================
@@ -8989,6 +9596,12 @@ function medirHash() {
     $('pwCancel').addEventListener('click', () => { if (pwState.forced) { logout(); } else closeDialog($('pwDialog')); });
     $('pwDialog').addEventListener('cancel', (e) => { if (pwState.forced) e.preventDefault(); });
     $('btnCloseLegacy').addEventListener('click', closeLegacyAccess);
+    $('planViewerCard').addEventListener('click', (e) => { const b = e.target.closest('[data-pvview]'); if (b) { pvState.view = b.dataset.pvview; renderPlanViewer(); } });
+    $('pvMonth').addEventListener('change', () => { pvState.month = $('pvMonth').value; renderPlanViewer(); });
+    $('pvSvc').addEventListener('change', renderPlanViewer);
+    $('pvDay').addEventListener('change', renderPlanViewer);
+    $('pvSearch').addEventListener('input', renderPlanViewer);
+    $('pvClear').addEventListener('click', () => { $('pvSvc').value = ''; $('pvDay').value = ''; $('pvSearch').value = ''; renderPlanViewer(); });
     $('planFile').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) onPlanFile(f); });
     const dz = $('dropZone');
     ['dragenter', 'dragover'].forEach((n) => dz.addEventListener(n, (e) => { e.preventDefault(); dz.classList.add('over'); }));
@@ -9135,6 +9748,23 @@ function medirHash() {
     $('monthDialog').addEventListener('close', () => finishMonth(null));
 
     $('subDateSelect').addEventListener('change', renderSubstitutes);
+    $('histSubnav').addEventListener('click', (e) => { const b = e.target.closest('[data-histtab]'); if (b) setHistSubTab(b.dataset.histtab); });
+    $('dfSearch').addEventListener('input', () => { if (!$('dfSearch').value.trim()) histUi.docKey = ''; renderDoctorSheet(); });
+    $('dfSearch').addEventListener('change', () => { const q = normalize($('dfSearch').value); if (q) histUi.docKey = q; renderDoctorSheet(); });
+    $('dfBack').addEventListener('click', () => { histUi.docKey = ''; $('dfSearch').value = ''; renderDoctorSheet(); });
+    $('dfExport').addEventListener('click', exportDoctorSheet);
+    $('dfBody').addEventListener('click', (e) => {
+      const openBtn = e.target.closest('[data-open-date]');
+      if (openBtn) { setDate(openBtn.dataset.openDate); switchTab('asistencia'); return; }
+      const pick = e.target.closest('[data-pick-doc]');
+      if (pick) {
+        histUi.docKey = pick.dataset.pickDoc;
+        const m = state.month || state.date.slice(0, 7);
+        const found = buildMonthDoctorLedger(m).map.get(histUi.docKey);
+        if (found) $('dfSearch').value = found.name;
+        renderDoctorSheet();
+      }
+    });
     $('monthSelect').addEventListener('change', (e) => { if (/^\d{4}-\d{2}$/.test(e.target.value)) { state.month = e.target.value; renderHistory(); } });
     $('histTable').addEventListener('click', (e) => {
       const b = e.target.closest('[data-open-date]');
@@ -9220,7 +9850,7 @@ function medirHash() {
   /* =====================================================================
      PWA: INSTALACIÓN Y ACTUALIZACIÓN AUTOMÁTICA (ESCRITORIO + TABLET APK)
      ===================================================================== */
-  const APP_VERSION = '2.0.3';
+  const APP_VERSION = '2.0.5';
   const pwa = { prompt: null, reg: null, lastCheck: 0, remoteVer: '' };
   const isHttpApp = () => location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 

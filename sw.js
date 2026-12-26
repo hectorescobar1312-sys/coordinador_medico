@@ -1,7 +1,7 @@
 /* Service Worker de Control Operativo Venemergencia
  * Estrategia: Network-First para la app (siempre busca la última versión con internet)
  * y Network-Only para Google Apps Script (nunca cachea datos de asistencia). */
-const APP_VERSION = '2.0.3';
+const APP_VERSION = '2.0.5';
 const CACHE_NAME = 'venemergencia-pwa-v' + APP_VERSION;
 const CORE_ASSETS = [
   './',

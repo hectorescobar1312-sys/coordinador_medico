@@ -1,5 +1,5 @@
 {
-  "version": "2.0.3",
-  "updated": "2026-12-23",
-  "notes": "Retirada etiqueta DEMO y rediseño del módulo Cambios de guardia con sub-pestañas y filtros unificados por fecha, mes, médico y estado."
+  "version": "2.0.5",
+  "updated": "2026-12-26",
+  "notes": "Ficha mensual por médico en Trazabilidad mensual (guardias, horas, días exactos y exporte Excel), Planificación para todos y Estadísticas/Top."
 }
