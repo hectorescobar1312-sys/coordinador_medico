@@ -1,5 +1,5 @@
 {
-  "version": "2.0.7",
+  "version": "2.0.8",
   "updated": "2026-12-26",
-  "notes": "Alerta en vivo > 72 h continuas al pasar asistencia, optimización para teléfonos (<= 640 px), Planificación para todos, Estadísticas/Top y Ficha por médico con rango libre."
+  "notes": "Campanita de notificaciones y centro de alertas en barra superior, alertas > 72 h en vivo, optimización móvil, Planificación para todos, Estadísticas/Top y Ficha por médico."
 }

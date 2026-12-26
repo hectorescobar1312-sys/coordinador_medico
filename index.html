@@ -633,6 +633,12 @@ body.side-off .brand .wordmark { width: auto; }
 .a72-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; }
 .a72-chain { display: flex; flex-wrap: wrap; gap: .3rem; }
 .a72-step { display: inline-flex; align-items: center; gap: .25rem; padding: .18rem .48rem; border-radius: 7px; background: #fff; border: 1px solid #e9c4c8; font-size: .75rem; color: #33363b; }
+/* Campanita de notificaciones en barra superior */
+#btnBell { position: relative; }
+.bell-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--red); color: #fff; font-size: .68rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; line-height: 1; box-shadow: 0 0 0 2px var(--brand); }
+.bell-badge[hidden] { display: none; }
+.bell-sec { border: 1px solid var(--line); border-radius: 12px; padding: .75rem .85rem; background: var(--surface-2); display: grid; gap: .45rem; }
+.bell-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 @media (prefers-color-scheme: dark) {
   .a72-item { background: #2d1417; border-color: #7c242c; }
   .a72-step { background: #1d1f22; border-color: #5a262c; color: #ecedef; }
@@ -714,6 +720,7 @@ body.side-off .brand .wordmark { width: auto; }
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
     <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
     <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
   </defs>
 </svg>
 
@@ -751,7 +758,7 @@ body.side-off .brand .wordmark { width: auto; }
     <div class="lp-item"><span class="lp-n">2</span><div><b>Planificación mensual</b><span class="d">Carga del Excel con versiones y días pasados intactos</span></div></div>
     <div class="lp-item"><span class="lp-n">3</span><div><b>Cambios de guardia</b><span class="d">Registro directo con control de 72 h continuas</span></div></div>
     <div class="lp-item"><span class="lp-n">4</span><div><b>Trazabilidad</b><span class="d">Historial, matriz mensual y exportación a Excel</span></div></div>
-    <p class="lp-foot">USO INTERNO · VENEMERGENCIA · SIEMPRE PRESENTES · v2.0.7</p>
+    <p class="lp-foot">USO INTERNO · VENEMERGENCIA · SIEMPRE PRESENTES · v2.0.8</p>
   </aside>
   </div>
 </section>
@@ -772,6 +779,7 @@ body.side-off .brand .wordmark { width: auto; }
         <button id="btnInstallApp" type="button" class="btn btn-top" hidden title="Instalar aplicación en este equipo"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span class="lbl">Instalar app</span></button>
         <span class="pill" id="syncPill" title="Estado de la sincronización con el equipo"><span class="dot" id="syncDot"></span><span id="syncText">Conectando…</span></span>
         <button id="btnSync" type="button" class="btn btn-top"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span class="lbl">Sincronizar</span></button>
+        <button id="btnBell" type="button" class="btn btn-top" title="Alertas y notificaciones" aria-label="Alertas y notificaciones"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span class="bell-badge" id="bellBadge" hidden>0</span></button>
         <span class="pill"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span id="userName">—</span><span class="role-chip" id="roleChip"></span></span>
         <button id="btnMyPass" type="button" class="btn btn-top" title="Cambiar mi contraseña"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span class="lbl">Mi clave</span></button>
         <button id="btnLogout" type="button" class="btn btn-top"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg><span class="lbl">Salir</span></button>
@@ -4089,6 +4097,33 @@ function medirHash() {
   </form>
 </dialog>
 
+<!-- Centro de alertas y notificaciones (campanita) -->
+<dialog id="bellDialog" class="wide" aria-labelledby="bellTitle">
+  <form method="dialog" class="dlg">
+    <h3 id="bellTitle">Centro de alertas y notificaciones</h3>
+    <div class="bell-sec">
+      <div class="bell-row">
+        <div>
+          <b>Notificaciones de este dispositivo</b>
+          <div class="sw-meta" id="bellPermText">Verificando estado…</div>
+        </div>
+        <div class="bar-group">
+          <button type="button" class="btn btn-sm btn-primary" id="btnBellEnable" hidden>Activar avisos</button>
+          <button type="button" class="btn btn-sm" id="btnBellTest" hidden>Probar aviso</button>
+        </div>
+      </div>
+    </div>
+    <div id="bellPendBox" class="bell-sec" hidden></div>
+    <div style="display:grid;gap:.45rem">
+      <h4 class="title" style="font-size:.9rem">Alertas activas &gt; 72 horas continuas <span class="chip num" id="bell72Cnt">0</span></h4>
+      <div id="bell72List" class="a72-list"></div>
+    </div>
+    <div class="dlg-actions">
+      <button type="submit" class="btn btn-primary">Cerrar</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- Detalle de alertas > 72 horas continuas -->
 <dialog id="alert72Dialog" class="wide" aria-labelledby="alert72Title">
   <form method="dialog" class="dlg">
@@ -6852,6 +6887,7 @@ function medirHash() {
     box.hidden = !list.length;
     const nb = $('btnNotify72');
     if (nb) nb.hidden = !('Notification' in window) || Notification.permission !== 'default';
+    updateBellBadge();
     if (!list.length) return;
     const names = list.slice(0, 3).map((a) => `${esc(a.name)} (${a.hours} h)`).join(', ');
     const more = list.length > 3 ? ` y ${list.length - 3} más` : '';
@@ -6870,6 +6906,71 @@ function medirHash() {
         } catch (_) {}
       }
     }
+  }
+
+  function updateBellBadge() {
+    const b = $('bellBadge'); if (!b) return;
+    if (!state.session || isKiosk()) { b.hidden = true; return; }
+    const n72 = currentAlert72List().length;
+    const coord = !state.session.local && can('autorizar_cambios');
+    const nReal = coord ? pendingReal().length : 0;
+    const nSvc = coord ? (state.svcSwaps || []).filter((x) => x.state === 'pendiente').length : 0;
+    const tot = n72 + nReal + nSvc;
+    b.textContent = tot > 99 ? '99+' : String(tot);
+    b.hidden = !tot;
+  }
+
+  function renderBellPermStatus() {
+    const txt = $('bellPermText'), en = $('btnBellEnable'), tst = $('btnBellTest');
+    if (!txt) return;
+    if (!('Notification' in window)) {
+      txt.textContent = 'Este navegador no soporta notificaciones del sistema; igual verá las alertas dentro de la app.';
+      en.hidden = true; tst.hidden = true;
+      return;
+    }
+    const p = Notification.permission;
+    if (p === 'granted') {
+      txt.textContent = 'Activadas: recibirá alertas en Windows / Android mientras la app esté abierta o minimizada.';
+      en.hidden = true; tst.hidden = false;
+    } else if (p === 'denied') {
+      txt.textContent = 'Bloqueadas en el navegador. Puede habilitarlas en los permisos del sitio (candado en la barra de dirección).';
+      en.hidden = true; tst.hidden = true;
+    } else {
+      txt.textContent = 'Sin activar todavía. Pulse «Activar avisos» para recibir alertas del sistema cuando alguien supere 72 h.';
+      en.hidden = false; tst.hidden = true;
+    }
+  }
+
+  function openBellDialog() {
+    renderBellPermStatus();
+    const list = currentAlert72List();
+    $('bell72Cnt').textContent = String(list.length);
+    $('bell72List').innerHTML = list.length ? list.map((a) => `
+      <div class="a72-item">
+        <div class="a72-top">
+          <div><b>${esc(a.name)}</b> <span class="chip-72" style="cursor:default">${a.hours} h seguidas</span></div>
+          <button type="button" class="btn btn-sm" data-a72-doc="${esc(a.norm)}" data-a72-name="${esc(a.name)}" data-a72-date="${esc(a.date)}">Ver ficha del mes</button>
+        </div>
+        <div class="sw-meta">Cadena continua: <b>${esc(a.from)}</b> hasta <b>${esc(a.to)}</b></div>
+        <div class="a72-chain">${a.items.map((it) => `<span class="a72-step"><b>${esc(fmtDay(it.date))}</b> ${esc(it.svc)}</span>`).join('')}</div>
+      </div>`).join('') : '<p class="muted">Sin médicos por encima de 72 horas continuas hoy ni en la fecha activa.</p>';
+
+    const pb = $('bellPendBox');
+    const coord = state.session && !state.session.local && can('autorizar_cambios');
+    const nReal = coord ? pendingReal().length : 0;
+    const nSvc = coord ? (state.svcSwaps || []).filter((x) => x.state === 'pendiente').length : 0;
+    if (coord && (nReal || nSvc)) {
+      pb.hidden = false;
+      const parts = [];
+      if (nReal) parts.push(`<b>${nReal}</b> presencia${nReal > 1 ? 's' : ''} sin autorizar`);
+      if (nSvc) parts.push(`<b>${nSvc}</b> cambio${nSvc > 1 ? 's' : ''} de servicio pendiente${nSvc > 1 ? 's' : ''}`);
+      pb.innerHTML = `<div class="bell-row"><div><b>Pendientes por revisar</b><div class="sw-meta">${parts.join(' · ')}</div></div><button type="button" class="btn btn-sm btn-primary" id="btnBellGoSwaps">Revisar en Cambios</button></div>`;
+    } else {
+      pb.hidden = true;
+      pb.innerHTML = '';
+    }
+    updateBellBadge();
+    openDialog($('bellDialog'));
   }
 
   function openAlert72Dialog() {
@@ -7626,6 +7727,7 @@ function medirHash() {
     const n = state.session && !state.session.local && can('autorizar_cambios') ? pendingReal().length : 0;
     const b = $('realBadge'); if (b) { b.textContent = String(n); b.hidden = !n; }
     const nn = $('realNotice'); if (nn) { nn.hidden = !n; $('realNoticeText').textContent = `Hay ${n} presencia(s) sin autorizar: un médico se presentó por otro sin aviso previo.`; }
+    if (typeof updateBellBadge === 'function') updateBellBadge();
   }
   function renderRealCard() {
     const box = $('realCard'); if (!box) return;
@@ -9918,18 +10020,18 @@ function medirHash() {
     for (const id of ['realClose', 'realCancel']) $(id).addEventListener('click', () => closeDialog($('realDialog')));
     $('realCard').addEventListener('click', onRealAction);
     $('realMots').addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (!b) return; $('realNota').value = b.dataset.rm; $('realNota').focus(); });
-    $('btnAlert72Detail').addEventListener('click', openAlert72Dialog);
-    $('btnNotify72').addEventListener('click', async () => {
+    const requestSystemNotifications = async () => {
       if (!('Notification' in window)) return;
       try {
         const perm = await Notification.requestPermission();
-        $('btnNotify72').hidden = perm !== 'default';
+        if ($('btnNotify72')) $('btnNotify72').hidden = perm !== 'default';
+        renderBellPermStatus();
         toast(perm === 'granted' ? 'Avisos activados: recibirá notificación en este dispositivo si un médico supera 72 h.' : 'Los avisos del navegador no fueron permitidos.', perm === 'granted' ? 'ok' : 'warn');
       } catch (_) {}
-    });
-    $('alert72List').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-a72-doc]'); if (!b) return;
+    };
+    const openDocFromAlert = (b) => {
       closeDialog($('alert72Dialog'));
+      closeDialog($('bellDialog'));
       state.month = (b.dataset.a72Date || state.date).slice(0, 7);
       $('monthSelect').value = state.month;
       histUi.docKey = b.dataset.a72Doc;
@@ -9937,7 +10039,22 @@ function medirHash() {
       applyDfRange('month', { render: false });
       switchTab('historico');
       setHistSubTab('medico');
+    };
+    $('btnBell').addEventListener('click', openBellDialog);
+    $('btnBellEnable').addEventListener('click', requestSystemNotifications);
+    $('btnBellTest').addEventListener('click', () => {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('Control Operativo Venemergencia', { body: 'Notificaciones activas correctamente en este dispositivo.' });
+          toast('Notificación de prueba enviada.', 'ok');
+        } catch (e) { toast('No se pudo mostrar la notificación de prueba.', 'warn'); }
+      }
     });
+    $('bell72List').addEventListener('click', (e) => { const b = e.target.closest('[data-a72-doc]'); if (b) openDocFromAlert(b); });
+    $('bellPendBox').addEventListener('click', (e) => { if (e.target.closest('#btnBellGoSwaps')) { closeDialog($('bellDialog')); switchTab('cambios'); } });
+    $('btnAlert72Detail').addEventListener('click', openAlert72Dialog);
+    $('btnNotify72').addEventListener('click', requestSystemNotifications);
+    $('alert72List').addEventListener('click', (e) => { const b = e.target.closest('[data-a72-doc]'); if (b) openDocFromAlert(b); });
     $('btnRealNotice').addEventListener('click', () => switchTab('cambios'));
     $('resetForm').addEventListener('submit', submitReset);
     for (const id of ['rsClose', 'rsCancel']) $(id).addEventListener('click', () => closeDialog($('resetDialog')));
@@ -10178,7 +10295,7 @@ function medirHash() {
   /* =====================================================================
      PWA: INSTALACIÓN Y ACTUALIZACIÓN AUTOMÁTICA (ESCRITORIO + TABLET APK)
      ===================================================================== */
-  const APP_VERSION = '2.0.7';
+  const APP_VERSION = '2.0.8';
   const pwa = { prompt: null, reg: null, lastCheck: 0, remoteVer: '' };
   const isHttpApp = () => location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 
