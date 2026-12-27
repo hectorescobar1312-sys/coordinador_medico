@@ -758,7 +758,7 @@ body.side-off .brand .wordmark { width: auto; }
     <div class="lp-item"><span class="lp-n">2</span><div><b>Planificación mensual</b><span class="d">Carga del Excel con versiones y días pasados intactos</span></div></div>
     <div class="lp-item"><span class="lp-n">3</span><div><b>Cambios de guardia</b><span class="d">Registro directo con control de 72 h continuas</span></div></div>
     <div class="lp-item"><span class="lp-n">4</span><div><b>Trazabilidad</b><span class="d">Historial, matriz mensual y exportación a Excel</span></div></div>
-    <p class="lp-foot">USO INTERNO · VENEMERGENCIA · SIEMPRE PRESENTES · v2.0.8</p>
+    <p class="lp-foot">USO INTERNO · VENEMERGENCIA · SIEMPRE PRESENTES · v2.0.9</p>
   </aside>
   </div>
 </section>
@@ -6789,6 +6789,21 @@ function medirHash() {
      ===================================================================== */
   const alert72Cache = new Map();
   const alert72Notified = new Set();
+  const ACK72_KEY = 'ven_ack72';
+  const alert72Sig = (a) => `${a.norm}|${a.from}|${a.to}|${a.hours}`;
+  function readAck72() {
+    const raw = storage.read(ACK72_KEY, {});
+    const now = Date.now(), clean = {};
+    for (const [k, ts] of Object.entries(raw || {})) if (now - Number(ts || 0) < 14 * 86400 * 1000) clean[k] = ts;
+    return clean;
+  }
+  function isAck72(a) { return !!readAck72()[alert72Sig(a)]; }
+  function setAck72(sig, acked) {
+    const m = readAck72();
+    if (acked) m[sig] = Date.now(); else delete m[sig];
+    storage.write(ACK72_KEY, m);
+    updateAlert72Notice();
+  }
 
   function computeOver72ForDate(date) {
     if (!date) return { list: [], byNorm: new Map() };
@@ -6860,21 +6875,22 @@ function medirHash() {
     const hits = [];
     for (const nm of names) {
       const a = nm ? res.byNorm.get(normalize(nm)) : null;
-      if (a && !hits.some((h) => h.norm === a.norm)) hits.push(a);
+      if (a && !isAck72(a) && !hits.some((h) => h.norm === a.norm)) hits.push(a);
     }
     if (!hits.length) return '';
     return hits.map((a) => `<button type="button" class="chip-72" data-act="alert72" title="${esc(a.name)}: ${a.hours} h continuas (${esc(a.from)} a ${esc(a.to)})">⚠ ${a.hours} h seguidas</button>`).join(' ');
   }
 
-  function currentAlert72List() {
+  function currentAlert72List({ includeAck = false } = {}) {
     const today = caracasToday();
     const dates = state.date && state.date !== today ? [state.date, today] : [state.date || today];
     const merged = [], seen = new Set();
     for (const d of dates) {
       for (const a of computeOver72ForDate(d).list) {
-        const k = a.norm + '|' + a.from + '|' + a.to;
+        const k = alert72Sig(a);
         if (seen.has(k)) continue;
         seen.add(k);
+        if (!includeAck && isAck72(a)) continue;
         merged.push(a);
       }
     }
@@ -6941,19 +6957,51 @@ function medirHash() {
     }
   }
 
-  function openBellDialog() {
-    renderBellPermStatus();
-    const list = currentAlert72List();
-    $('bell72Cnt').textContent = String(list.length);
-    $('bell72List').innerHTML = list.length ? list.map((a) => `
-      <div class="a72-item">
+  function renderAlert72ItemsHtml(activeList, ackList) {
+    const rowHtmlA = (a, acked) => {
+      const sig = alert72Sig(a);
+      return `
+      <div class="a72-item" style="${acked ? 'opacity:.72;background:var(--surface-2);border-color:var(--line)' : ''}">
         <div class="a72-top">
-          <div><b>${esc(a.name)}</b> <span class="chip-72" style="cursor:default">${a.hours} h seguidas</span></div>
-          <button type="button" class="btn btn-sm" data-a72-doc="${esc(a.norm)}" data-a72-name="${esc(a.name)}" data-a72-date="${esc(a.date)}">Ver ficha del mes</button>
+          <div><b>${esc(a.name)}</b> <span class="chip-72" style="cursor:default${acked ? ';background:#64748b' : ''}">${a.hours} h seguidas</span>${acked ? ' <span class="chip">Atendida</span>' : ''}</div>
+          <div class="bar-group" style="flex-wrap:wrap">
+            <button type="button" class="btn btn-sm" data-a72-doc="${esc(a.norm)}" data-a72-name="${esc(a.name)}" data-a72-date="${esc(a.date)}">Ver ficha</button>
+            ${acked
+              ? `<button type="button" class="btn btn-sm" data-a72-unack="${esc(sig)}">Restaurar</button>`
+              : `<button type="button" class="btn btn-sm btn-primary" data-a72-ack="${esc(sig)}">✓ Atendida</button>`}
+          </div>
         </div>
         <div class="sw-meta">Cadena continua: <b>${esc(a.from)}</b> hasta <b>${esc(a.to)}</b></div>
         <div class="a72-chain">${a.items.map((it) => `<span class="a72-step"><b>${esc(fmtDay(it.date))}</b> ${esc(it.svc)}</span>`).join('')}</div>
-      </div>`).join('') : '<p class="muted">Sin médicos por encima de 72 horas continuas hoy ni en la fecha activa.</p>';
+      </div>`;
+    };
+    let html = activeList.length
+      ? activeList.map((a) => rowHtmlA(a, false)).join('')
+      : '<p class="muted">Sin alertas activas por encima de 72 horas continuas.</p>';
+    if (ackList.length) {
+      html += `<details style="margin-top:.35rem"><summary class="muted" style="cursor:pointer;font-size:.82rem;font-weight:600">Ver ${ackList.length} alerta${ackList.length > 1 ? 's' : ''} marcada${ackList.length > 1 ? 's' : ''} como atendida${ackList.length > 1 ? 's' : ''}</summary><div class="a72-list" style="margin-top:.45rem">${ackList.map((a) => rowHtmlA(a, true)).join('')}</div></details>`;
+    }
+    return html;
+  }
+
+  function refreshOpenAlertDialogs() {
+    const all = currentAlert72List({ includeAck: true });
+    const active = all.filter((a) => !isAck72(a));
+    const acked = all.filter((a) => isAck72(a));
+    const html = renderAlert72ItemsHtml(active, acked);
+    if ($('bell72Cnt')) $('bell72Cnt').textContent = String(active.length);
+    if ($('bell72List')) $('bell72List').innerHTML = html;
+    if ($('alert72List')) $('alert72List').innerHTML = html;
+    if ($('alert72Sub')) {
+      $('alert72Sub').textContent = active.length
+        ? `${active.length} médico${active.length > 1 ? 's acumulan' : ' acumula'} más de 72 horas seguidas. Pulse «✓ Atendida» cuando ya haya gestionado el caso.`
+        : 'Todas las alertas > 72 horas están atendidas.';
+    }
+  }
+
+  function openBellDialog() {
+    renderBellPermStatus();
+    refreshOpenAlertDialogs();
 
     const pb = $('bellPendBox');
     const coord = state.session && !state.session.local && can('autorizar_cambios');
@@ -6974,20 +7022,7 @@ function medirHash() {
   }
 
   function openAlert72Dialog() {
-    const list = currentAlert72List();
-    const box = $('alert72List');
-    $('alert72Sub').textContent = list.length
-      ? `${list.length} médico${list.length > 1 ? 's acumulan' : ' acumula'} más de 72 horas seguidas en su cadena actual. Puede abrir su ficha para revisar sus días y tomar correctivos.`
-      : 'No hay médicos por encima de 72 horas continuas en la fecha activa ni hoy.';
-    box.innerHTML = list.length ? list.map((a) => `
-      <div class="a72-item">
-        <div class="a72-top">
-          <div><b>${esc(a.name)}</b> <span class="chip-72" style="cursor:default">${a.hours} h seguidas</span></div>
-          <button type="button" class="btn btn-sm" data-a72-doc="${esc(a.norm)}" data-a72-name="${esc(a.name)}" data-a72-date="${esc(a.date)}">Ver ficha del mes</button>
-        </div>
-        <div class="sw-meta">Cadena continua: <b>${esc(a.from)}</b> hasta <b>${esc(a.to)}</b></div>
-        <div class="a72-chain">${a.items.map((it) => `<span class="a72-step"><b>${esc(fmtDay(it.date))}</b> ${esc(it.svc)}</span>`).join('')}</div>
-      </div>`).join('') : '<p class="empty">Sin alertas activas.</p>';
+    refreshOpenAlertDialogs();
     openDialog($('alert72Dialog'));
   }
 
@@ -10050,11 +10085,19 @@ function medirHash() {
         } catch (e) { toast('No se pudo mostrar la notificación de prueba.', 'warn'); }
       }
     });
-    $('bell72List').addEventListener('click', (e) => { const b = e.target.closest('[data-a72-doc]'); if (b) openDocFromAlert(b); });
+    const onAlertListClick = (e) => {
+      const ack = e.target.closest('[data-a72-ack]');
+      if (ack) { setAck72(ack.dataset.a72Ack, true); refreshOpenAlertDialogs(); if (state.tab === 'asistencia' || state.tab === 'amdEmd') renderActiveTab(); toast('Alerta marcada como atendida.', 'ok'); return; }
+      const unack = e.target.closest('[data-a72-unack]');
+      if (unack) { setAck72(unack.dataset.a72Unack, false); refreshOpenAlertDialogs(); if (state.tab === 'asistencia' || state.tab === 'amdEmd') renderActiveTab(); toast('Alerta restaurada.', 'info'); return; }
+      const b = e.target.closest('[data-a72-doc]');
+      if (b) openDocFromAlert(b);
+    };
+    $('bell72List').addEventListener('click', onAlertListClick);
     $('bellPendBox').addEventListener('click', (e) => { if (e.target.closest('#btnBellGoSwaps')) { closeDialog($('bellDialog')); switchTab('cambios'); } });
     $('btnAlert72Detail').addEventListener('click', openAlert72Dialog);
     $('btnNotify72').addEventListener('click', requestSystemNotifications);
-    $('alert72List').addEventListener('click', (e) => { const b = e.target.closest('[data-a72-doc]'); if (b) openDocFromAlert(b); });
+    $('alert72List').addEventListener('click', onAlertListClick);
     $('btnRealNotice').addEventListener('click', () => switchTab('cambios'));
     $('resetForm').addEventListener('submit', submitReset);
     for (const id of ['rsClose', 'rsCancel']) $(id).addEventListener('click', () => closeDialog($('resetDialog')));
@@ -10295,7 +10338,7 @@ function medirHash() {
   /* =====================================================================
      PWA: INSTALACIÓN Y ACTUALIZACIÓN AUTOMÁTICA (ESCRITORIO + TABLET APK)
      ===================================================================== */
-  const APP_VERSION = '2.0.8';
+  const APP_VERSION = '2.0.9';
   const pwa = { prompt: null, reg: null, lastCheck: 0, remoteVer: '' };
   const isHttpApp = () => location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 

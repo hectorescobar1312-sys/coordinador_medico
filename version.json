@@ -1,5 +1,5 @@
 {
-  "version": "2.0.8",
-  "updated": "2026-12-26",
-  "notes": "Campanita de notificaciones y centro de alertas en barra superior, alertas > 72 h en vivo, optimización móvil, Planificación para todos, Estadísticas/Top y Ficha por médico."
+  "version": "2.0.9",
+  "updated": "2026-12-27",
+  "notes": "Botón «✓ Atendida» (y restaurar) para descartar alertas > 72 h ya gestionadas en el banner superior y la campanita."
 }
