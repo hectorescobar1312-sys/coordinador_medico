@@ -639,9 +639,109 @@ body.side-off .brand .wordmark { width: auto; }
 .bell-badge[hidden] { display: none; }
 .bell-sec { border: 1px solid var(--line); border-radius: 12px; padding: .75rem .85rem; background: var(--surface-2); display: grid; gap: .45rem; }
 .bell-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+/* Módulo de firmas digitales de relevo (guardias compartidas) */
+.rel-bar { margin-top: .5rem; padding: .5rem .65rem; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem .65rem; font-size: .82rem; }
+.rel-bar.pend { border-color: #f0c36d; background: #fffaf0; }
+.rel-bar.ok { border-color: #a3d9b1; background: #f2fbf4; }
+.rel-bar.warn { border-color: #f0b95b; background: #fff8ea; }
+.rel-bar.bad { border-color: #ef9a9a; background: #fff3f4; }
+.rel-bar-info { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .55rem; min-width: 0; }
+.rel-bar-act { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.rel-pill { display: inline-flex; align-items: center; gap: .25rem; padding: .16rem .55rem; border-radius: 999px; font-size: .74rem; font-weight: 700; white-space: nowrap; }
+.rel-pill.pend { background: #fef3c7; color: #92400e; }
+.rel-pill.ok { background: #dcfce7; color: #166534; }
+.rel-pill.warn { background: #ffedd5; color: #9a3412; }
+.rel-pill.bad { background: #fee2e2; color: #991b1b; }
+.rel-dlg { width: min(860px, calc(100vw - 1.5rem)); max-width: 860px; }
+.rel-dlg .dlg { gap: .85rem; }
+.rel-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .5rem; border-bottom: 1px solid var(--line); padding-bottom: .65rem; }
+.rel-head h3 { margin: 0; font-size: 1.08rem; }
+.rel-sub { font-size: .82rem; color: var(--muted); margin-top: .18rem; }
+.rel-meta-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem .8rem; padding: .55rem .75rem; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); font-size: .82rem; }
+.rel-clock { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--red); }
+.rel-banner { border-radius: 10px; padding: .65rem .85rem; font-size: .86rem; font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; }
+.rel-banner.ok { background: #ecfdf5; border: 1px solid #86efac; color: #166534; }
+.rel-banner.warn { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; }
+.rel-banner.bad { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+.rel-banner.pend { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
+.rel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+.rel-card { border: 1px solid var(--line); border-radius: 12px; padding: .75rem .8rem; background: var(--surface); display: grid; gap: .5rem; align-content: start; }
+.rel-card.locked-bad { border-color: #fca5a5; background: #fff5f5; }
+.rel-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .4rem; }
+.rel-role { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+.rel-doc { font-size: .95rem; font-weight: 800; line-height: 1.2; margin-top: .1rem; }
+.rel-pad-wrap { position: relative; border: 1.5px dashed #cbd5e1; border-radius: 10px; background: #fff; overflow: hidden; height: 150px; }
+.rel-pad-wrap.signed { border-style: solid; border-color: #16a34a; }
+.rel-pad-guide { position: absolute; left: 14px; right: 14px; bottom: 26px; border-bottom: 1px dashed #cbd5e1; pointer-events: none; }
+.rel-pad-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: .8rem; color: #94a3b8; pointer-events: none; text-align: center; padding: .5rem; }
+.rel-pad-wrap.signed .rel-pad-ph { display: none; }
+.rel-canvas { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.rel-svg-box { border: 1px solid var(--line); border-radius: 10px; background: #fff; height: 132px; display: flex; align-items: center; justify-content: center; padding: .35rem; overflow: hidden; }
+.rel-svg { width: 100%; height: 100%; display: block; }
+.rel-card-foot { display: flex; align-items: center; justify-content: space-between; gap: .4rem; font-size: .76rem; color: var(--muted); }
+.rel-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; padding-top: .35rem; border-top: 1px solid var(--line); }
+.rel-actions-r { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin-left: auto; }
+.btn-danger-soft { background: #fff1f2; color: #b91c1c; border: 1px solid #fda4af; }
+.btn-danger-soft:hover { background: #ffe4e6; border-color: #f43f5e; }
+.pc-chg.norel { background: #d90f1e; border-color: #d90f1e; color: #fff; }
+.pc-chg.relok { background: #15803d; border-color: #15803d; color: #fff; }
+.pc-chg.soon-rel { background: #fef3c7; border-color: #d97706; color: #92400e; }
+.pcell.shr.norel-cell { --st: #d90f1e; background: #fff1f2; box-shadow: 0 0 0 2px #d90f1e inset; }
+.pcell.shr.norel-cell .pc-name { color: #b91c1c; }
+.pcell.shr.norel-cell .pc-shr .norel-txt { color: #b91c1c; font-weight: 700; }
+.map-rel-bar { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 14px; padding: .75em 1.05em; display: grid; gap: .55em; box-shadow: 0 2px 8px rgba(245,158,11,.12); color: #1d1e20; }
+.map-rel-bar.urgent { background: #fff5f5; border-color: #d90f1e; box-shadow: 0 2px 10px rgba(217,15,30,.15); }
+.map-rel-head { display: flex; align-items: center; justify-content: space-between; gap: .6em 1em; flex-wrap: wrap; }
+.map-rel-title { font-size: 1.02em; font-weight: 800; color: #92400e; display: flex; align-items: center; gap: .45em; flex-wrap: wrap; }
+.map-rel-bar.urgent .map-rel-title { color: #b91c1c; }
+.map-rel-title i { font-style: normal; padding: .12em .62em; border-radius: 999px; background: #f59e0b; color: #fff; font-size: .82em; font-weight: 800; }
+.map-rel-bar.urgent .map-rel-title i { background: #d90f1e; }
+.map-rel-sub { font-size: .88em; color: #55667c; font-weight: 500; }
+.map-rel-items { display: flex; flex-wrap: wrap; gap: .55em; }
+.map-rel-item { display: flex; flex-wrap: wrap; align-items: center; gap: .45em .55em; padding: .44em .78em; border-radius: 10px; background: #fff; border: 1.5px solid #f59e0b; font-size: .92em; color: #1d1e20; }
+.map-rel-item.bad { border-color: #d90f1e; background: #fef2f2; }
+.map-rel-item b { font-weight: 800; color: #111827; }
+.map-rel-tag { font-size: .8em; font-weight: 800; padding: .15em .58em; border-radius: 999px; background: #fef3c7; color: #92400e; white-space: nowrap; }
+.map-rel-item.bad .map-rel-tag { background: #d90f1e; color: #fff; }
+.rel-tray { background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 14px; padding: .9rem 1.05rem; display: grid; gap: .65rem; box-shadow: var(--shadow); color: #1d1e20; }
+.rel-tray.urgent { background: #fff5f5; border-color: #d90f1e; }
+.rel-tray-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem .8rem; }
+.rel-tray-head h3 { margin: 0; font-size: .96rem; display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; color: #92400e; }
+.rel-tray.urgent .rel-tray-head h3 { color: #b91c1c; }
+.rel-tray-list { display: grid; gap: .5rem; }
+.rel-tray-row { background: #fff; border: 1px solid #d5dce5; border-radius: 10px; padding: .6rem .82rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem; color: #1d1e20; }
+.rel-tray-row.bad { border-color: #fca5a5; background: #fff8f8; }
+.rel-tray-main { display: grid; gap: .16rem; min-width: 0; }
+.rel-tray-line { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .48rem; }
+.rel-lock-chip { display: inline-flex; align-items: center; gap: .25rem; font-size: .74rem; font-weight: 700; padding: .14rem .52rem; border-radius: 999px; background: #e2e8f0; color: #334155; white-space: nowrap; }
+@media (max-width: 720px) {
+  .rel-grid { grid-template-columns: minmax(0, 1fr); }
+  .rel-pad-wrap { height: 138px; }
+}
 @media (prefers-color-scheme: dark) {
   .a72-item { background: #2d1417; border-color: #7c242c; }
   .a72-step { background: #1d1f22; border-color: #5a262c; color: #ecedef; }
+  .rel-bar.pend { background: #2a2212; border-color: #78551a; }
+  .rel-bar.ok { background: #12261a; border-color: #21613a; }
+  .rel-bar.warn { background: #2c1e10; border-color: #804815; }
+  .rel-bar.bad, .rel-card.locked-bad { background: #2d1417; border-color: #7c242c; }
+  .rel-banner.ok { background: #12261a; border-color: #21613a; color: #86efac; }
+  .rel-banner.warn { background: #2c1e10; border-color: #804815; color: #fdba74; }
+  .rel-banner.bad { background: #2d1417; border-color: #7c242c; color: #fca5a5; }
+  .rel-banner.pend { background: #2a2212; border-color: #78551a; color: #fde68a; }
+  .rel-pad-wrap, .rel-svg-box { background: #fafafa; }
+  .btn-danger-soft { background: #3b1318; color: #fda4af; border-color: #881337; }
+  .pcell.shr.norel-cell { background: #361518; }
+  .pcell.shr.norel-cell .pc-name, .pcell.shr.norel-cell .pc-shr .norel-txt { color: #fca5a5; }
+  .map-rel-bar, .rel-tray { background: #2b2110; border-color: #b45309; color: #f3f4f6; }
+  .map-rel-bar.urgent, .rel-tray.urgent { background: #2f1417; border-color: #d90f1e; color: #f3f4f6; }
+  .map-rel-title, .rel-tray-head h3 { color: #fcd34d; }
+  .map-rel-bar.urgent .map-rel-title, .rel-tray.urgent .rel-tray-head h3 { color: #fca5a5; }
+  .map-rel-sub { color: #cbd5e1; }
+  .map-rel-item, .rel-tray-row { background: #1b2230; border-color: #475569; color: #f3f4f6; }
+  .map-rel-item.bad, .rel-tray-row.bad { background: #38171c; border-color: #b91c1c; }
+  .map-rel-item b { color: #fff; }
+  .rel-lock-chip { background: #334155; color: #e2e8f0; }
 }
 
 /* Optimización exclusiva para teléfonos (<= 640 px) — no altera PC ni tablets */
@@ -689,6 +789,9 @@ body.side-off .brand .wordmark { width: auto; }
   .sw-table td, .sw-table th { padding: .48rem .42rem; font-size: .76rem; }
   .pv-matrix th:first-child, .pv-matrix td:first-child { min-width: 7rem; max-width: 8.5rem; font-size: .74rem; }
   .pv-cell { min-width: 7rem; }
+  .rel-actions { flex-direction: column; align-items: stretch; }
+  .rel-actions .btn, .rel-actions-r { width: 100%; margin-left: 0; }
+  .rel-actions-r .btn { flex: 1; }
   dialog { width: calc(100vw - 1.2rem) !important; max-width: calc(100vw - 1.2rem) !important; margin: auto; }
 }
 </style>
@@ -840,6 +943,7 @@ body.side-off .brand .wordmark { width: auto; }
         <button type="button" class="btn btn-sm btn-primary" id="btnAlert72Detail">Ver detalle</button>
       </div>
     </div>
+    <div id="relevoTray" class="rel-tray" aria-live="polite" hidden></div>
     <div id="realNotice" class="notice" hidden>
       <span id="realNoticeText"></span>
       <button type="button" class="btn" id="btnRealNotice">Revisar</button>
@@ -997,6 +1101,7 @@ body.side-off .brand .wordmark { width: auto; }
         <input id="mapSearch" class="input" type="search" placeholder="Buscar médico o puesto (por ejemplo OMT12)..." autocomplete="off">
       </div>
       <div id="tvHead" class="tv-head" hidden><div><b id="tvTitle"></b><small id="tvClock"></small></div><button type="button" class="btn" id="btnMapTvExit">Salir</button></div>
+      <div id="mapRelevos" class="map-rel-bar" aria-live="polite" hidden></div>
       <div id="mapEmpty" class="card empty" hidden></div>
       <div class="map-body"><div id="mapZones" class="map-zones"></div>
       <aside id="mapBreaks" class="breaks" aria-live="polite"></aside></div>
@@ -1116,7 +1221,7 @@ body.side-off .brand .wordmark { width: auto; }
       </div>
       <div class="card table-wrap">
         <table id="subsTable">
-          <thead><tr><th>Fecha</th><th>Tipo</th><th>Servicio</th><th>Titular</th><th>Cubren</th><th>Hora</th><th>Registró</th></tr></thead>
+          <thead><tr><th>Fecha</th><th>Tipo</th><th>Servicio</th><th>Titular</th><th>Cubren</th><th>Hora</th><th>Registró</th><th>Relevo</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -1245,7 +1350,7 @@ var TZ_FIX = 5 * 60 * 1000;
 var USER_COLS = ['usuario', 'nombre', 'rol', 'activo', 'salt', 'hash', 'tv', 'cambiar_clave', 'plazo_clave', 'intentos', 'bloqueado_hasta', 'nivel', 'creado', 'modificado', 'modificado_por'];
 var C = {}; USER_COLS.forEach(function (n, i) { C[n] = i; });
 
-var SERVER_BUILD = 15;   // sube cuando el cliente necesita funciones nuevas del servidor
+var SERVER_BUILD = 17;   // sube cuando el cliente necesita funciones nuevas del servidor
 var ROLES = {
   admin:       { label: 'Administrador',            perms: { cargarPlan: 1, asistencia: 1, mapa: 1, exportar: 1, administrar: 1, autorizar_cambios: 1, restablecer_claves: 1, ver_cambios: 1, consultar_asistencia: 1 } },
   gerente:     { label: 'Gerente (todo menos administrar)', perms: { cargarPlan: 1, asistencia: 1, mapa: 1, exportar: 1, autorizar_cambios: 1, restablecer_claves: 1, ver_cambios: 1, consultar_asistencia: 1 } },
@@ -2671,6 +2776,8 @@ function doGet(e) {
     var bad = ready_();
     if (bad) return json_(bad);
     var action = p.action || 'ping';
+    if (action === 'publicPlan') return json_(publicPlan_());
+    if (action === 'ics') return publicIcs_(p.month, p.doc);
     var head = { ok: true, version: VERSION, build: SERVER_BUILD, auth: true, modo: modo_() };
     if (modo_() === 'compat' &amp;&amp; (action === 'plans' || action === 'log')) {
       if (!authorizedKey_(p.k)) return json_({ ok: false, error: 'clave invalida' });
@@ -2682,8 +2789,8 @@ function doGet(e) {
   }
 }
 
-var WRITES = { 'svcswap.request': 1, 'svcswap.decide': 1, 'svcswap.cancel': 1, 'puestos.save': 1, 'swaps.reset': 1, 'swapReport': 1, 'swapDecide': 1, 'swapRequest': 1, 'swapResolve': 1, 'swapCancel': 1, 'doctorAdd': 1, 'login': 1, 'changePassword': 1, 'challengeSet': 1, 'recover.approve': 1, 'recover.dismiss': 1, 'push': 1, 'uploadPlan': 1, 'backupMonth': 1, 'setModo': 1, 'users.create': 1, 'users.update': 1, 'users.revoke': 1, 'users.setPassword': 1, 'users.setPerms': 1, 'users.resetPerms': 1, 'users.delete': 1 };
-var NEEDS = { 'svcswap.request': 'asistencia', 'svcswap.decide': 'autorizar_cambios', 'svcswap.cancel': 'asistencia', 'swaps.list': null, 'swapRequest': 'autorizar_cambios', 'swapResolve': 'autorizar_cambios', 'swapCancel': 'autorizar_cambios', 'swapReport': 'asistencia', 'swaps.reset': 'administrar', 'puestos.get': null, 'puestos.save': 'cargarPlan', 'swapDecide': 'autorizar_cambios', 'doctorAdd': 'autorizar_cambios', 'plans': null, 'log': null, 'me': null, 'changePassword': null, 'challengeStatus': null, 'challengeSet': null, 'recover.list': 'restablecer_claves', 'recover.approve': 'restablecer_claves', 'recover.dismiss': 'restablecer_claves', 'push': null, 'listVersions': 'cargarPlan', 'getVersion': 'cargarPlan', 'uploadPlan': 'cargarPlan', 'backupMonth': 'exportar', 'setModo': 'administrar', 'users.list': 'administrar', 'users.create': 'administrar', 'users.update': 'administrar', 'users.revoke': 'administrar', 'users.setPassword': 'administrar', 'users.setPerms': 'administrar', 'users.resetPerms': 'administrar', 'users.delete': 'administrar' };
+var WRITES = { 'relevo.signBoth': 1, 'relevo.noRelay': 1, 'relevo.signIn': 1, 'relevo.reset': 1, 'svcswap.request': 1, 'svcswap.decide': 1, 'svcswap.cancel': 1, 'puestos.save': 1, 'swaps.reset': 1, 'swapReport': 1, 'swapDecide': 1, 'swapRequest': 1, 'swapResolve': 1, 'swapCancel': 1, 'doctorAdd': 1, 'login': 1, 'changePassword': 1, 'challengeSet': 1, 'recover.approve': 1, 'recover.dismiss': 1, 'push': 1, 'uploadPlan': 1, 'backupMonth': 1, 'setModo': 1, 'users.create': 1, 'users.update': 1, 'users.revoke': 1, 'users.setPassword': 1, 'users.setPerms': 1, 'users.resetPerms': 1, 'users.delete': 1 };
+var NEEDS = { 'relevo.signBoth': 'asistencia', 'relevo.noRelay': 'asistencia', 'relevo.signIn': 'asistencia', 'relevo.sig': null, 'relevo.reset': 'autorizar_cambios', 'svcswap.request': 'asistencia', 'svcswap.decide': 'autorizar_cambios', 'svcswap.cancel': 'asistencia', 'swaps.list': null, 'swapRequest': 'autorizar_cambios', 'swapResolve': 'autorizar_cambios', 'swapCancel': 'autorizar_cambios', 'swapReport': 'asistencia', 'swaps.reset': 'administrar', 'puestos.get': null, 'puestos.save': 'cargarPlan', 'swapDecide': 'autorizar_cambios', 'doctorAdd': 'autorizar_cambios', 'plans': null, 'log': null, 'me': null, 'changePassword': null, 'challengeStatus': null, 'challengeSet': null, 'recover.list': 'restablecer_claves', 'recover.approve': 'restablecer_claves', 'recover.dismiss': 'restablecer_claves', 'push': null, 'listVersions': 'cargarPlan', 'getVersion': 'cargarPlan', 'uploadPlan': 'cargarPlan', 'backupMonth': 'exportar', 'setModo': 'administrar', 'users.list': 'administrar', 'users.create': 'administrar', 'users.update': 'administrar', 'users.revoke': 'administrar', 'users.setPassword': 'administrar', 'users.setPerms': 'administrar', 'users.resetPerms': 'administrar', 'users.delete': 'administrar' };
 
 function doPost(e) {
   PERM_CACHE = null;
@@ -2739,6 +2846,11 @@ function doPost(e) {
         case 'svcswap.request': return svcSwapRequest_(a, body);
         case 'svcswap.decide': return svcSwapDecide_(a, body);
         case 'svcswap.cancel': return svcSwapCancel_(a, body);
+        case 'relevo.signBoth': return relevoSignBoth_(a, body);
+        case 'relevo.noRelay': return relevoNoRelay_(a, body);
+        case 'relevo.signIn': return relevoSignIn_(a, body);
+        case 'relevo.sig': return relevoSig_(a, body);
+        case 'relevo.reset': return relevoReset_(a, body);
         case 'swaps.reset': return swapsReset_(a, body);
         case 'puestos.get': return puestosGet_();
         case 'puestos.save': return puestosSave_(a, body);
@@ -2969,6 +3081,7 @@ function uploadPlan_(a, b) {
   audit_(a.u.usuario, 'uploadPlan', month, true, 'versión ' + version + '; congelados ' + toWrite.length + '; archivadas ' + archived.length + '; archivo ' + String(b.fileName || '').slice(0, 60));
   var orphanN = 0;
   try { var oc = buildCtx_(), ov = swOrphans(oc), ids = Object.keys(ov); orphanN = ids.length; if (ids.length) { audit_(a.u.usuario, 'uploadPlan', month, true, ids.length + ' cambio(s) autorizado(s) quedaron sin efecto porque el titular ya no está en el plan: ' + ids.slice(0, 8).join(', ')); bumpSwapRev_(); } } catch (eo) { /* la carga del plan nunca falla por esto */ }
+  try { CacheService.getScriptCache().remove('PUBLIC_PLAN_V1'); } catch (ec) {}
   return { ok: true, month: month, version: version, frozen: toWrite.length, last: last, sheet: canon, archived: archived, orphans: orphanN };
 }
 function dropVersionsAbove_(month, ver) {
@@ -3314,7 +3427,7 @@ function swapsList_() {
   var warn = '';
   if (all.length &lt; (Number(props_().getProperty('SWAP_COUNT')) || 0)) warn = 'La hoja CAMBIOS_GUARDIA tiene menos filas que las registradas (se borraron cambios a mano). Revise el historial de la hoja.';
   var svcs = readSvcSwaps_(); if (svcs.length &gt; 1500) svcs = svcs.slice(svcs.length - 1500);
-  return { ok: true, swaps: out, svcSwaps: svcs.map(svcSwapOut_), extra: readExtraDoctors_(), blocks: blocks, swapRev: swapRev_(), warn: warn };
+  return { ok: true, swaps: out, svcSwaps: svcs.map(svcSwapOut_), relevos: readRelevosMeta_(), extra: readExtraDoctors_(), blocks: blocks, swapRev: swapRev_(), warn: warn };
 }
 function findDoctor_(ctx, name) {
   var n = normalize(name), list = swDoctorNames(ctx);
@@ -3690,6 +3803,7 @@ function puestosSave_(a, b) {
   ver++;
   sh.getRange(sh.getLastRow() + 1, 1, 1, 5).setValues([[month, ver, safe_(a.u.nombre, 80), new Date().toISOString(), json]]);
   audit_(a.u.usuario, 'puestos.save', month, true, 'versión ' + ver + ': ' + c.ok.p.length + ' puestos');
+  try { CacheService.getScriptCache().remove('PUBLIC_PLAN_V1'); } catch (ec) {}
   return { ok: true, month: month, version: ver, puestos: c.ok.p.length };
 }
 function puestosGet_() {
@@ -3738,6 +3852,375 @@ function doctorAdd_(a, b) {
   bumpSwapRev_();
   audit_(a.u.usuario, 'doctorAdd', name, true, similar.length ? 'confirmado pese a parecido con: ' + similar.join('; ') : '');
   return { ok: true, name: name, added: true, similar: similar };
+}
+
+/* ------------------------------ relevos con firma digital (guardias compartidas) ------------------------------ */
+var RELEVO_SHEET = 'RELEVOS_FIRMAS';
+var RELEVO_COLS = ['id', 'fecha', 'servicio', 'titular', 'saliente', 'entrante', 'hora_corte', 'salida_iso', 'salida_modo', 'salida_por', 'entrada_iso', 'entrada_por', 'tardanza_min', 'descubierto_min', 'estado', 'nota', 'firma_salida_svg', 'firma_entrada_svg', 'actualizado_iso'];
+
+function relevoSheet_() { return sheetOf_(RELEVO_SHEET, RELEVO_COLS, false, ['A2:S']); }
+function relevoKey_(date, svc, titular) { return String(date || '') + '|' + normalize(svc) + '|' + normalize(titular); }
+function relevoRowToObj_(r, rowNum) {
+  return {
+    row: rowNum,
+    id: String(r[0] || ''),
+    date: String(r[1] || ''),
+    svc: unsafe_(r[2]),
+    titular: unsafe_(r[3]),
+    docOut: unsafe_(r[4]),
+    docIn: unsafe_(r[5]),
+    cutTime: String(r[6] || '19:00'),
+    outAt: iso_(r[7]),
+    outMode: String(r[8] || ''),
+    byOut: unsafe_(r[9]),
+    inAt: iso_(r[10]),
+    byIn: unsafe_(r[11]),
+    lateMin: Number(r[12]) || 0,
+    gapMin: Number(r[13]) || 0,
+    status: String(r[14] || ''),
+    note: unsafe_(r[15]),
+    sigOut: String(r[16] || ''),
+    sigIn: String(r[17] || ''),
+    updatedAt: iso_(r[18])
+  };
+}
+function relevoObjToRow_(o) {
+  return [
+    o.id, o.date, safe_(o.svc, 120), safe_(o.titular, 120), safe_(o.docOut, 120), safe_(o.docIn, 120),
+    String(o.cutTime || '19:00'), String(o.outAt || ''), String(o.outMode || ''), safe_(o.byOut, 80),
+    String(o.inAt || ''), safe_(o.byIn, 80), Math.max(0, Math.floor(Number(o.lateMin) || 0)),
+    Math.max(0, Math.floor(Number(o.gapMin) || 0)), String(o.status || ''), safe_(o.note, 300),
+    String(o.sigOut || ''), String(o.sigIn || ''), String(o.updatedAt || new Date().toISOString())
+  ];
+}
+function relevoMeta_(o) {
+  // Nunca envía los trazos vectoriales en la lista diaria: solo metadatos livianos (~180 bytes).
+  return {
+    id: o.id, date: o.date, svc: o.svc, titular: o.titular, docOut: o.docOut, docIn: o.docIn,
+    cutTime: o.cutTime, outAt: o.outAt, outMode: o.outMode, byOut: o.byOut,
+    inAt: o.inAt, byIn: o.byIn, lateMin: o.lateMin, gapMin: o.gapMin,
+    status: o.status, note: o.note, hasSigOut: !!o.sigOut, hasSigIn: !!o.sigIn, updatedAt: o.updatedAt
+  };
+}
+function readRelevos_() {
+  var sh = relevoSheet_(), last = sh.getLastRow(), out = [];
+  if (last &lt; 2) return out;
+  var vals = sh.getRange(2, 1, last - 1, RELEVO_COLS.length).getValues();
+  for (var i = 0; i &lt; vals.length; i++) if (vals[i][0]) out.push(relevoRowToObj_(vals[i], i + 2));
+  return out;
+}
+function readRelevosMeta_() {
+  var sh = relevoSheet_(), last = sh.getLastRow(), out = [];
+  if (last &lt; 2) return out;
+  var start = Math.max(2, last - 1499);
+  var vals = sh.getRange(start, 1, last - start + 1, RELEVO_COLS.length).getValues();
+  for (var i = 0; i &lt; vals.length; i++) {
+    if (!vals[i][0]) continue;
+    var o = relevoRowToObj_(vals[i], start + i);
+    if (o.status === 'anulado') continue;
+    out.push(relevoMeta_(o));
+  }
+  return out;
+}
+function relevoFindActive_(list, date, svc, titular) {
+  var key = relevoKey_(date, svc, titular);
+  for (var i = list.length - 1; i &gt;= 0; i--) {
+    if (list[i].status !== 'anulado' &amp;&amp; relevoKey_(list[i].date, list[i].svc, list[i].titular) === key) return list[i];
+  }
+  return null;
+}
+function relevoWrite_(o) {
+  var sh = relevoSheet_(), row = relevoObjToRow_(o);
+  if (o.row) sh.getRange(o.row, 1, 1, RELEVO_COLS.length).setValues([row]);
+  else { sh.getRange(sh.getLastRow() + 1, 1, 1, RELEVO_COLS.length).setValues([row]); o.row = sh.getLastRow(); }
+}
+function relevoCutTime_(svc) { return swHours(svc).h === 12 ? '13:00' : '19:00'; }
+function relevoCutMs_(dateStr, cutTime) {
+  var dp = String(dateStr || '').split('-'), tp = String(cutTime || '19:00').split(':');
+  var y = Number(dp[0]), m = Number(dp[1]), d = Number(dp[2]), hh = Number(tp[0]), mm = Number(tp[1]) || 0;
+  if (!y || !m || !d) return 0;
+  return Date.UTC(y, m - 1, d, hh + 4, mm, 0); // America/Caracas = UTC-4 sin horario de verano
+}
+function relevoParseSig_(raw, required) {
+  var s = String(raw || '').trim();
+  if (!s) return required ? { error: 'Falta la firma digital requerida.' } : { ok: true, val: '' };
+  if (s.length &gt; 8000 || s.indexOf('v1:') !== 0) return { error: 'Formato de firma digital no válido.' };
+  var strokes = s.slice(3).split(';'), pts = 0;
+  if (!strokes.length || strokes.length &gt; 120) return { error: 'La firma contiene demasiados trazos.' };
+  for (var i = 0; i &lt; strokes.length; i++) {
+    var pairs = strokes[i].split(' ');
+    if (!pairs.length) return { error: 'Trazo de firma inválido.' };
+    for (var j = 0; j &lt; pairs.length; j++) {
+      var xy = pairs[j].split(',');
+      if (xy.length !== 2) return { error: 'Coordenada de firma inválida.' };
+      var x = Number(xy[0]), y = Number(xy[1]);
+      if (!isFinite(x) || !isFinite(y) || x &lt; 0 || x &gt; 320 || y &lt; 0 || y &gt; 120) return { error: 'Firma fuera de rango.' };
+      pts++;
+    }
+  }
+  if (required &amp;&amp; pts &lt; 3) return { error: 'Realice un trazo completo para registrar la firma.' };
+  return { ok: true, val: s };
+}
+function relevoValidateBase_(b) {
+  var date = String((b &amp;&amp; b.date) || '').trim();
+  var svc = String((b &amp;&amp; b.svc) || '').trim();
+  var titular = String((b &amp;&amp; b.titular) || '').trim();
+  var docOut = String((b &amp;&amp; b.docOut) || '').trim();
+  var docIn = String((b &amp;&amp; b.docIn) || '').trim();
+  var note = String((b &amp;&amp; b.note) || '').trim().slice(0, 300);
+  if (!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(date)) return { error: 'Fecha no válida.' };
+  if (badKey_(svc) || badKey_(titular)) return { error: 'Servicio o titular no válido.' };
+  if (!docOut || !docIn) return { error: 'Indique ambos médicos del turno compartido antes de firmar el relevo.' };
+  if (normalize(docOut) === 'NADIE' &amp;&amp; normalize(docIn) === 'NADIE') return { error: 'No se puede firmar un relevo donde ambas mitades son «Nadie».' };
+  return { ok: true, date: date, svc: svc, titular: titular, docOut: docOut, docIn: docIn, note: note, cutTime: relevoCutTime_(svc) };
+}
+function relevoSignBoth_(a, b) {
+  var v = relevoValidateBase_(b); if (v.error) return err_('invalid', v.error);
+  var needOut = normalize(v.docOut) !== 'NADIE', needIn = normalize(v.docIn) !== 'NADIE';
+  var sOut = relevoParseSig_(b.sigOut, needOut); if (sOut.error) return err_('invalid', 'Saliente: ' + sOut.error);
+  var sIn = relevoParseSig_(b.sigIn, needIn); if (sIn.error) return err_('invalid', 'Entrante: ' + sIn.error);
+  var all = readRelevos_(), cur = relevoFindActive_(all, v.date, v.svc, v.titular);
+  if (cur &amp;&amp; cur.status === 'sin_relevo') return err_('invalid', 'Ya existe un retiro sin relevo registrado. Use «Sellar llegada del relevo» para la firma del médico entrante.');
+  if (cur &amp;&amp; (cur.status === 'autorizado' || cur.status === 'tardio' || cur.status === 'descubierto')) return err_('invalid', 'Este relevo ya fue sellado previamente.');
+  var nowD = new Date(), nowIso = nowD.toISOString(), nowMs = nowD.getTime();
+  var cutMs = relevoCutMs_(v.date, v.cutTime);
+  var lateMin = cutMs ? Math.max(0, Math.floor((nowMs - cutMs) / 60000)) : 0;
+  var status = lateMin &gt; 0 ? 'tardio' : 'autorizado';
+  var o = cur || { id: 'RLV_' + rand_().slice(0, 14) };
+  o.date = v.date; o.svc = v.svc; o.titular = v.titular; o.docOut = v.docOut; o.docIn = v.docIn;
+  o.cutTime = v.cutTime; o.outAt = nowIso; o.outMode = 'firma'; o.byOut = a.u.nombre;
+  o.inAt = nowIso; o.byIn = a.u.nombre; o.lateMin = lateMin; o.gapMin = 0;
+  o.status = status; o.note = v.note; o.sigOut = sOut.val; o.sigIn = sIn.val; o.updatedAt = nowIso;
+  relevoWrite_(o);
+  bumpSwapRev_();
+  audit_(a.u.usuario, 'relevo.signBoth', v.date + ' ' + v.svc + ' ' + v.docOut + '/' + v.docIn, true, status + (lateMin ? ' +' + lateMin + 'm' : ''));
+  return { ok: true, relevo: relevoMeta_(o), swapRev: swapRev_() };
+}
+function relevoNoRelay_(a, b) {
+  var v = relevoValidateBase_(b); if (v.error) return err_('invalid', v.error);
+  var sOut = relevoParseSig_(b.sigOut, false); if (sOut.error) return err_('invalid', 'Saliente: ' + sOut.error);
+  var all = readRelevos_(), cur = relevoFindActive_(all, v.date, v.svc, v.titular);
+  if (cur &amp;&amp; cur.status === 'sin_relevo') return err_('invalid', 'El retiro sin relevo ya fue registrado.');
+  if (cur &amp;&amp; (cur.status === 'autorizado' || cur.status === 'tardio' || cur.status === 'descubierto')) return err_('invalid', 'Este relevo ya fue completado.');
+  var nowD = new Date(), nowIso = nowD.toISOString();
+  var o = cur || { id: 'RLV_' + rand_().slice(0, 14) };
+  o.date = v.date; o.svc = v.svc; o.titular = v.titular; o.docOut = v.docOut; o.docIn = v.docIn;
+  o.cutTime = v.cutTime; o.outAt = nowIso; o.outMode = 'sin_relevo'; o.byOut = a.u.nombre;
+  o.inAt = ''; o.byIn = ''; o.lateMin = 0; o.gapMin = 0;
+  o.status = 'sin_relevo'; o.note = v.note; o.sigOut = sOut.val; o.sigIn = ''; o.updatedAt = nowIso;
+  relevoWrite_(o);
+  bumpSwapRev_();
+  audit_(a.u.usuario, 'relevo.noRelay', v.date + ' ' + v.svc + ' ' + v.docOut + '/' + v.docIn, true, v.note || 'sin relevo');
+  return { ok: true, relevo: relevoMeta_(o), swapRev: swapRev_() };
+}
+function relevoSignIn_(a, b) {
+  var id = String((b &amp;&amp; b.id) || '').trim();
+  var all = readRelevos_(), cur = null;
+  if (id) { for (var i = 0; i &lt; all.length; i++) if (all[i].id === id &amp;&amp; all[i].status !== 'anulado') { cur = all[i]; break; } }
+  if (!cur &amp;&amp; b &amp;&amp; b.date &amp;&amp; b.svc &amp;&amp; b.titular) cur = relevoFindActive_(all, b.date, b.svc, b.titular);
+  if (!cur) return err_('invalid', 'No se encontró el registro de retiro previo para este relevo.');
+  if (cur.status !== 'sin_relevo') return err_('invalid', 'Este relevo ya cuenta con llegada registrada.');
+  var needIn = normalize(cur.docIn) !== 'NADIE';
+  var sIn = relevoParseSig_(b.sigIn, needIn); if (sIn.error) return err_('invalid', 'Entrante: ' + sIn.error);
+  var nowD = new Date(), nowIso = nowD.toISOString(), nowMs = nowD.getTime();
+  var outMs = cur.outAt ? new Date(cur.outAt).getTime() : nowMs;
+  var cutMs = relevoCutMs_(cur.date, cur.cutTime);
+  var gapMin = isFinite(outMs) ? Math.max(0, Math.floor((nowMs - outMs) / 60000)) : 0;
+  if (cur.outMode === 'sin_relevo' &amp;&amp; gapMin === 0 &amp;&amp; isFinite(outMs) &amp;&amp; (nowMs - outMs) &gt;= 30000) gapMin = 1;
+  var lateMin = cutMs ? Math.max(0, Math.floor((nowMs - cutMs) / 60000)) : 0;
+  cur.inAt = nowIso;
+  cur.byIn = a.u.nombre;
+  cur.sigIn = sIn.val;
+  cur.gapMin = gapMin;
+  cur.lateMin = lateMin;
+  cur.status = gapMin &gt; 0 ? 'descubierto' : (lateMin &gt; 0 ? 'tardio' : 'autorizado');
+  var addNote = String((b &amp;&amp; b.note) || '').trim().slice(0, 200);
+  if (addNote) cur.note = (cur.note ? cur.note + ' | ' : '') + addNote;
+  cur.updatedAt = nowIso;
+  relevoWrite_(cur);
+  bumpSwapRev_();
+  audit_(a.u.usuario, 'relevo.signIn', cur.date + ' ' + cur.svc + ' ' + cur.docIn, true, cur.status + ' gap=' + gapMin + 'm late=' + lateMin + 'm');
+  return { ok: true, relevo: relevoMeta_(cur), swapRev: swapRev_() };
+}
+function relevoSig_(a, b) {
+  if (!can_(a.u, 'autorizar_cambios') &amp;&amp; !can_(a.u, 'asistencia') &amp;&amp; !can_(a.u, 'ver_cambios')) return err_('perm', 'No tiene permiso para consultar comprobantes de relevo.');
+  var id = String((b &amp;&amp; b.id) || '').trim();
+  if (!id) return err_('invalid', 'Falta el identificador del relevo.');
+  var all = readRelevos_();
+  for (var i = all.length - 1; i &gt;= 0; i--) {
+    if (all[i].id === id) {
+      return { ok: true, id: all[i].id, relevo: relevoMeta_(all[i]), sigOut: all[i].sigOut, sigIn: all[i].sigIn };
+    }
+  }
+  return err_('invalid', 'Comprobante de relevo no encontrado.');
+}
+function relevoReset_(a, b) {
+  var id = String((b &amp;&amp; b.id) || '').trim();
+  var motivo = String((b &amp;&amp; b.motivo) || '').trim().slice(0, 240);
+  if (!id || !motivo) return err_('invalid', 'Indique el motivo para anular el acta de relevo.');
+  var all = readRelevos_(), cur = null;
+  for (var i = all.length - 1; i &gt;= 0; i--) if (all[i].id === id &amp;&amp; all[i].status !== 'anulado') { cur = all[i]; break; }
+  if (!cur) return err_('invalid', 'Acta de relevo no encontrada o ya anulada.');
+  cur.status = 'anulado';
+  cur.note = (cur.note ? cur.note + ' | ' : '') + '[Anulado por ' + a.u.nombre + ': ' + motivo + ']';
+  cur.updatedAt = new Date().toISOString();
+  relevoWrite_(cur);
+  bumpSwapRev_();
+  audit_(a.u.usuario, 'relevo.reset', cur.date + ' ' + cur.svc + ' ' + cur.docOut + '/' + cur.docIn, true, motivo);
+  return { ok: true, id: cur.id, swapRev: swapRev_() };
+}
+
+/* ------------------------------ portal público de médicos (solo lectura: plan base + puestos) ------------------------------ */
+var PUBLIC_MONTH_LABEL = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+var PUBLIC_CACHE_KEY = 'PUBLIC_PLAN_V1';
+
+function publicMonthLabel_(mk) {
+  var parts = String(mk || '').split('-');
+  var y = Number(parts[0]), m = Number(parts[1]);
+  return (PUBLIC_MONTH_LABEL[m - 1] || mk) + ' ' + y;
+}
+
+function publicPlan_() {
+  try {
+    var cached = CacheService.getScriptCache().get(PUBLIC_CACHE_KEY);
+    if (cached) return JSON.parse(cached);
+  } catch (e) { /* sin caché */ }
+
+  var rp = readPlans_();
+  var pg = puestosGet_();
+  var seatsByMonth = {};
+  (pg.puestos || []).forEach(function (entry) {
+    if (!entry || !entry.month || !entry.data || !Array.isArray(entry.data.p) || !entry.data.d) return;
+    var P = entry.data.p, D = entry.data.d, byDay = {};
+    for (var di = 0; di &lt; PUESTOS_DAYS.length; di++) {
+      var dn = PUESTOS_DAYS[di], arr = D[dn];
+      byDay[dn] = {};
+      if (!Array.isArray(arr)) continue;
+      for (var i = 0; i &lt; arr.length &amp;&amp; i &lt; P.length; i++) {
+        var row = arr[i], st = P[i];
+        if (!row || row[1] !== 'O' || !row[0]) continue;
+        var nm = normalize(row[0]);
+        if (!nm) continue;
+        byDay[dn][nm] = { p: st[0] || '', a: st[2] || '', d: st[5] || '', b: st[6] || '', l: st[7] || '', c: st[8] || '' };
+      }
+    }
+    seatsByMonth[entry.month] = byDay;
+  });
+
+  var months = {};
+  var keys = [];
+  (rp.sheets || []).forEach(function (sh) {
+    var mk = monthOfName_(sh.name);
+    if (!mk) return;
+    try {
+      var parsed = parseSchedule(sh.values, sh.backgrounds);
+      if (parsed &amp;&amp; parsed.schedule) {
+        months[mk] = {
+          label: publicMonthLabel_(mk),
+          schedule: parsed.schedule,
+          seats: seatsByMonth[mk] || {}
+        };
+        if (keys.indexOf(mk) &lt; 0) keys.push(mk);
+      }
+    } catch (e) { /* omite hojas que no sean planificación */ }
+  });
+
+  keys.sort().reverse();
+  var trimmed = {}, keep = keys.slice(0, 6);
+  for (var k = 0; k &lt; keep.length; k++) trimmed[keep[k]] = months[keep[k]];
+
+  var todayMonth = Utilities.formatDate(new Date(), TZ, 'yyyy-MM');
+  var defMonth = keep.length ? keep[0] : todayMonth;
+  var out = { ok: true, updated: new Date().toISOString(), defaultMonth: defMonth, months: trimmed };
+  try {
+    var raw = JSON.stringify(out);
+    if (raw.length &lt; 95000) CacheService.getScriptCache().put(PUBLIC_CACHE_KEY, raw, 60);
+  } catch (e2) { /* si supera límite de CacheService, responde directo */ }
+  return out;
+}
+
+function publicIcs_(monthKey, docName) {
+  var mk = String(monthKey || '').trim();
+  var doc = String(docName || '').trim();
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mk) || !doc) {
+    return ContentService.createTextOutput('Parametros invalidos').setMimeType(ContentService.MimeType.TEXT);
+  }
+  var data = publicPlan_();
+  var mObj = data &amp;&amp; data.months &amp;&amp; data.months[mk];
+  if (!mObj || !mObj.schedule) {
+    return ContentService.createTextOutput('Mes no encontrado').setMimeType(ContentService.MimeType.TEXT);
+  }
+  var dnTarget = normalize(doc);
+  var parts = mk.split('-'), year = Number(parts[0]), mon = Number(parts[1]);
+  var lastDay = new Date(year, mon, 0).getDate();
+  var icsEsc = function (t) { return String(t || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;'); };
+  var fmtUtc = function (dt) {
+    var pad = function (n) { return (n &lt; 10 ? '0' : '') + n; };
+    return dt.getUTCFullYear() + pad(dt.getUTCMonth() + 1) + pad(dt.getUTCDate()) + 'T' + pad(dt.getUTCHours()) + pad(dt.getUTCMinutes()) + pad(dt.getUTCSeconds()) + 'Z';
+  };
+  var stamp = fmtUtc(new Date());
+  var lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Grupo Venemergencia//Portal de Guardias//ES',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'X-WR-CALNAME:' + icsEsc('Guardias ' + mObj.label + ' · Venemergencia'),
+    'X-WR-TIMEZONE:America/Caracas'
+  ];
+
+  for (var d = 1; d &lt;= lastDay; d++) {
+    var dt = new Date(year, mon - 1, d);
+    var dayKey = DAY_BY_JS_INDEX[dt.getDay()];
+    var daySvcs = mObj.schedule[dayKey] || {};
+    var seatInfo = (mObj.seats &amp;&amp; mObj.seats[dayKey] &amp;&amp; mObj.seats[dayKey][dnTarget]) || null;
+    var svcs = Object.keys(daySvcs);
+    for (var si = 0; si &lt; svcs.length; si++) {
+      var svc = svcs[si], docs = daySvcs[svc] || [];
+      var hit = false;
+      for (var j = 0; j &lt; docs.length; j++) if (normalize(docs[j]) === dnTarget) { hit = true; break; }
+      if (!hit) continue;
+      var hrs = swHours(svc).h;
+      var isDom = /^(AMD|EMD|CHEVRON)/i.test(normalize(svc));
+      var seat = (!isDom &amp;&amp; seatInfo) ? seatInfo : null;
+      var startUtc = new Date(Date.UTC(year, mon - 1, d, 11, 0, 0)); // 07:00 VET (UTC-4)
+      var endUtc = new Date(startUtc.getTime() + hrs * 3600 * 1000);
+      var dStr = year + '-' + (mon &lt; 10 ? '0' : '') + mon + '-' + (d &lt; 10 ? '0' : '') + d;
+      var uid = 'ven-' + dStr + '-' + dnTarget.replace(/[^A-Z0-9]/g, '') + '-' + hrs + '@venemergencia.com';
+      var loc = seat ? ('Puesto ' + seat.p + ' · Call Center Venemergencia') : 'Grupo Venemergencia';
+      var mealArr = [];
+      if (seat &amp;&amp; seat.d) mealArr.push('Desayuno ' + seat.d);
+      if (seat &amp;&amp; seat.l) mealArr.push('Almuerzo ' + seat.l);
+      if (seat &amp;&amp; seat.b) mealArr.push('Break ' + seat.b);
+      var descArr = [
+        'Planificación de ' + mObj.label,
+        'Médico: ' + doc,
+        'Servicio: ' + svc,
+        'Horario: ' + (hrs === 12 ? '07:00 a 19:00' : '07:00 a 07:00')
+      ];
+      if (seat) descArr.push('Puesto: ' + seat.p);
+      if (mealArr.length) descArr.push('Comidas: ' + mealArr.join(' · '));
+      descArr.push('Muestra tu planificación asignada del mes (no incluye cambios puntuales ni guardias compartidas).');
+      lines.push(
+        'BEGIN:VEVENT',
+        'UID:' + uid,
+        'DTSTAMP:' + stamp,
+        'DTSTART:' + fmtUtc(startUtc),
+        'DTEND:' + fmtUtc(endUtc),
+        'SUMMARY:' + icsEsc('Guardia ' + svc + ' · Venemergencia'),
+        'LOCATION:' + icsEsc(loc),
+        'DESCRIPTION:' + icsEsc(descArr.join('\n')),
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:' + icsEsc('Recordatorio: Guardia ' + svc + ' mañana a las 07:00'),
+        'TRIGGER:-PT12H',
+        'END:VALARM',
+        'END:VEVENT'
+      );
+    }
+  }
+  lines.push('END:VCALENDAR');
+  return ContentService.createTextOutput(lines.join('\r\n') + '\r\n').setMimeType(ContentService.MimeType.ICAL);
 }
 
 /* ------------------------------ funciones de recuperación (editor) ------------------------------ */
@@ -3792,8 +4275,7 @@ function medirHash() {
   var ms = new Date().getTime() - t0;
   Logger.log('100 iteraciones: ' + ms + ' ms. Con ' + iters_() + ' iteraciones un inicio de sesión tarda ≈ ' + Math.round(ms * iters_() / 100) + ' ms. Cambie la propiedad HASH_ITER si hace falta (objetivo ≈ 500 ms).');
   return ms;
-}
-</pre>
+}</pre>
       </details>
     </section>
 
@@ -4132,6 +4614,97 @@ function medirHash() {
     <div id="alert72List" class="a72-list"></div>
     <div class="dlg-actions">
       <button type="submit" class="btn btn-primary">Cerrar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Acta de Relevo · Firma digital para guardias compartidas (Tablet + PC) -->
+<dialog id="relevoSignDialog" class="rel-dlg" aria-labelledby="relSignTitle">
+  <form method="dialog" class="dlg" id="relevoSignForm" novalidate>
+    <div class="rel-head">
+      <div>
+        <h3 id="relSignTitle">Acta de Relevo · Guardia Compartida</h3>
+        <div class="rel-sub" id="relSignSub"></div>
+      </div>
+      <span class="rel-pill pend" id="relSignBadge">Pendiente de relevo</span>
+    </div>
+    <div class="rel-meta-strip">
+      <span id="relSignInfo">Corte oficial: 19:00 · 0 min de tolerancia</span>
+      <span class="rel-clock" id="relSignClock">Hora Caracas: --:--</span>
+    </div>
+    <div class="rel-grid">
+      <div class="rel-card" id="relCardOut">
+        <div class="rel-card-head">
+          <div>
+            <div class="rel-role" id="relRoleOut">Médico saliente · 1.ª mitad</div>
+            <div class="rel-doc" id="relDocOut">—</div>
+          </div>
+          <span class="rel-pill pend" id="relBadgeOut">Sin firmar</span>
+        </div>
+        <div id="relOutLocked" class="rel-banner bad" hidden></div>
+        <div id="relPadWrapOut" class="rel-pad-wrap">
+          <div class="rel-pad-guide"></div>
+          <div class="rel-pad-ph">Firme aquí con el dedo (tablet) o mouse (PC)</div>
+          <canvas id="relPadOut" class="rel-canvas" width="320" height="120" aria-label="Firma digital del médico saliente"></canvas>
+        </div>
+        <div class="rel-card-foot">
+          <span id="relFootOut">La hora exacta la sella el servidor al guardar.</span>
+          <button type="button" class="btn btn-sm" id="relClrOut">Borrar firma</button>
+        </div>
+      </div>
+      <div class="rel-card" id="relCardIn">
+        <div class="rel-card-head">
+          <div>
+            <div class="rel-role" id="relRoleIn">Médico entrante (Relevo) · 2.ª mitad</div>
+            <div class="rel-doc" id="relDocIn">—</div>
+          </div>
+          <span class="rel-pill pend" id="relBadgeIn">Sin firmar</span>
+        </div>
+        <div id="relInNadie" class="rel-banner pend" hidden>Mitad marcada como «Nadie»: no requiere firma entrante.</div>
+        <div id="relPadWrapIn" class="rel-pad-wrap">
+          <div class="rel-pad-guide"></div>
+          <div class="rel-pad-ph">Firme aquí con el dedo (tablet) o mouse (PC)</div>
+          <canvas id="relPadIn" class="rel-canvas" width="320" height="120" aria-label="Firma digital del médico entrante"></canvas>
+        </div>
+        <div class="rel-card-foot">
+          <span id="relFootIn">Solo se autoriza cuando el relevo está presente.</span>
+          <button type="button" class="btn btn-sm" id="relClrIn">Borrar firma</button>
+        </div>
+      </div>
+    </div>
+    <label class="field" for="relSignNote">Observación (opcional)
+      <input type="text" id="relSignNote" class="input" maxlength="240" placeholder="Ej. motivo de tardanza o retiro sin relevo" autocomplete="off">
+    </label>
+    <div id="relSignMsg" class="pv-box err" role="alert" hidden></div>
+    <div class="rel-actions">
+      <button type="button" class="btn btn-danger-soft" id="relBtnNoRelay">Registrar retiro sin relevo</button>
+      <div class="rel-actions-r">
+        <button type="button" class="btn" id="relSignCancel">Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="relBtnSeal">Autorizar relevo y sellar firmas</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<!-- Comprobante de Relevo · Auditoría de firmas (PC + Tablet) -->
+<dialog id="relevoViewDialog" class="rel-dlg" aria-labelledby="relViewTitle">
+  <form method="dialog" class="dlg">
+    <div class="rel-head">
+      <div>
+        <h3 id="relViewTitle">Comprobante de Relevo · Guardia Compartida</h3>
+        <div class="rel-sub" id="relViewSub"></div>
+      </div>
+      <span class="rel-pill" id="relViewBadge"></span>
+    </div>
+    <div id="relViewBanner" class="rel-banner"></div>
+    <div class="rel-grid" id="relViewGrid"></div>
+    <div id="relViewNote" class="muted" style="font-size:.82rem" hidden></div>
+    <div class="rel-actions">
+      <button type="button" class="btn btn-danger-soft" id="relViewReset" hidden>Anular acta</button>
+      <div class="rel-actions-r">
+        <button type="button" class="btn btn-primary" id="relViewSignIn" hidden>✍ Firmar llegada del relevo</button>
+        <button type="submit" class="btn">Cerrar</button>
+      </div>
     </div>
   </form>
 </dialog>
@@ -5097,7 +5670,7 @@ function medirHash() {
     modo: null,       // 'compat' | 'strict' (acceso antiguo al Sheet), según el servidor
     plans: {},        // [AAAA-MM] = { schedule:{DIA:{servicio:[médicos]}}, vacancies:{DIA:{servicio:n}}, meta }
     attendance: {},   // [fecha][servicio][médico] = { status, substitute, shared, ts, u, by }
-    swaps: [], svcSwaps: [], extraDocs: [], swapBlocks: [],
+    swaps: [], svcSwaps: [], relevos: [], extraDocs: [], swapBlocks: [],
     snapshots: {},    // [fecha] = { plan, vac, u }: plan del día congelado en la primera validación
     stations: {},     // [id] = { name, breakTime, u, by }
     date: '',
@@ -5447,18 +6020,150 @@ function medirHash() {
     };
   }
   const doctorNames = () => swDoctorNames(swapCtx()).sort((a, b) => a.localeCompare(b, 'es'));
+  let relevoIdxCache = null;
+  const relevoSigCache = new Map();
+  const relevoKey = (date, svc, titular) => `${String(date || '')}|${normalize(svc)}|${normalize(titular)}`;
+  function relevoIdx() {
+    if (!relevoIdxCache) {
+      relevoIdxCache = new Map();
+      for (const r of state.relevos || []) {
+        if (!r || r.status === 'anulado') continue;
+        relevoIdxCache.set(relevoKey(r.date, r.svc, r.titular), r);
+      }
+    }
+    return relevoIdxCache;
+  }
+  const findRelevo = (date, svc, titular) => relevoIdx().get(relevoKey(date, svc, titular)) || null;
+  const findRelevoById = (id) => (state.relevos || []).find((r) => r && r.id === id) || null;
+  const relevoCutTime = (svc) => (swHours(svc).h === 12 ? '13:00' : '19:00');
+  const fmtCaracasHHMM = (iso) => {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '—';
+    return d.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Caracas' });
+  };
+  const fmtMinDur = (m) => {
+    const n = Math.max(0, Math.floor(Number(m) || 0));
+    return n >= 60 ? `${Math.floor(n / 60)} h ${n % 60} min` : `${n} min`;
+  };
+  const liveGapMin = (rel) => {
+    if (!rel) return 0;
+    if (rel.status === 'sin_relevo' && rel.outAt) {
+      const ms = Date.now() - new Date(rel.outAt).getTime();
+      return isFinite(ms) && ms > 0 ? Math.floor(ms / 60000) : 0;
+    }
+    return Number(rel.gapMin) || 0;
+  };
+  const activeNoRelayList = () => (state.relevos || []).filter((r) => r && r.status === 'sin_relevo' && r.date === caracasToday());
+  function pendingRelevosForDate(date) {
+    const out = [], isToday = date === caracasToday(), nowM = isToday ? caracasMinutes() : null;
+    for (const [svc, docs] of Object.entries((state.attendance && state.attendance[date]) || {})) {
+      for (const [doc, rec] of Object.entries(docs || {})) {
+        if (!rec || rec.status !== 'shared' || isVacKey(doc)) continue;
+        if (sharedProblem(date, svc, doc, rec.shared || '')) continue;
+        const parts = sharedNames(rec.shared || '');
+        if (parts.length < 2) continue;
+        const rel = findRelevo(date, svc, doc);
+        if (rel && rel.status !== 'sin_relevo') continue;
+        const cutMin = swHours(svc).h === 12 ? 13 * 60 : 19 * 60;
+        const cutTime = cutMin === 13 * 60 ? '13:00' : '19:00';
+        const isNoRel = !!(rel && rel.status === 'sin_relevo');
+        const minsToCut = nowM != null ? cutMin - nowM : null;
+        const nearOrPast = nowM != null && nowM >= cutMin - 15;
+        const overdue = nowM != null && nowM > cutMin;
+        out.push({ date, svc, titular: doc, docOut: parts[0], docIn: parts[1], cutTime, cutMin, rel, isNoRel, minsToCut, nearOrPast, overdue, urgent: isNoRel || nearOrPast, recTs: rec.ts || '' });
+      }
+    }
+    out.sort((a, b) => (b.isNoRel ? 1 : 0) - (a.isNoRel ? 1 : 0) || a.cutMin - b.cutMin || a.svc.localeCompare(b.svc, 'es') || a.titular.localeCompare(b.titular, 'es'));
+    return out;
+  }
+  function renderRelevoTray() {
+    const el = $('relevoTray'); if (!el) return;
+    if (!state.session || isKiosk() || (state.tab !== 'asistencia' && state.tab !== 'amdEmd') || (!can('asistencia') && !can('autorizar_cambios'))) {
+      el.hidden = true; el.innerHTML = ''; return;
+    }
+    const list = pendingRelevosForDate(state.date);
+    if (!list.length) { el.hidden = true; el.innerHTML = ''; return; }
+    const hasUrg = list.some((x) => x.urgent);
+    const hasNoRel = list.some((x) => x.isNoRel);
+    const cuts = [...new Set(list.map((x) => x.cutTime))].join(' / ');
+    const soonest = list.find((x) => !x.isNoRel && x.minsToCut != null && x.minsToCut > 0 && x.minsToCut <= 15);
+    const hasOverdue = list.some((x) => x.overdue);
+    const subTxt = hasNoRel
+      ? 'Atención: hay puesto(s) descubierto(s) por retiro sin relevo · Firme la llegada apenas ingrese el reemplazo'
+      : hasOverdue
+        ? 'Ya pasó la hora oficial de corte · Al sellar las firmas desaparece de esta bandeja'
+        : soonest
+          ? `Faltan ${soonest.minsToCut} min para el corte · Al sellar las firmas desaparece de esta bandeja`
+          : 'Relevos programados del día · Al llegar la hora de corte pulse «Firmar relevo»';
+    el.className = 'rel-tray' + (hasUrg ? ' urgent' : '');
+    el.hidden = false;
+    el.innerHTML = `
+      <div class="rel-tray-head">
+        <h3>✍ Relevos de guardia compartida pendientes hoy <span class="rel-pill ${hasUrg ? 'bad' : 'pend'}">${list.length} por cerrar · corte ${esc(cuts)}</span></h3>
+        <span class="muted">${esc(subTxt)}</span>
+      </div>
+      <div class="rel-tray-list">${list.map((x) => {
+        const g = x.isNoRel ? liveGapMin(x.rel) : 0;
+        const pill = x.isNoRel
+          ? `<span class="rel-pill bad">⚠ Retiro sin relevo · ${fmtCaracasHHMM(x.rel.outAt)}${g > 0 ? ` (${fmtMinDur(g)} descubierto)` : ''}</span>`
+          : x.overdue
+            ? `<span class="rel-pill bad">⏱ Corte vencido (${esc(x.cutTime)}) · pendiente de firma</span>`
+            : x.nearOrPast && x.minsToCut != null
+              ? `<span class="rel-pill warn">✍ Corte en ${x.minsToCut} min (${esc(x.cutTime)})</span>`
+              : `<span class="rel-pill pend">Pendiente de relevo · corte ${esc(x.cutTime)}</span>`;
+        const btns = `${x.rel ? `<button type="button" class="btn btn-sm" data-rel-view="${esc(x.rel.id)}">Ver acta</button>` : ''}${can('asistencia') ? `<button type="button" class="btn btn-sm btn-primary" data-rel-sign="1" data-date="${esc(x.date)}" data-svc="${esc(x.svc)}" data-titular="${esc(x.titular)}" data-out="${esc(x.docOut)}" data-in="${esc(x.docIn)}">${x.isNoRel ? '✍ Firmar llegada del relevo' : '✍ Firmar relevo'}</button>` : ''}`;
+        return `<div class="rel-tray-row${x.isNoRel || x.overdue ? ' bad' : ''}">
+          <div class="rel-tray-main">
+            <div class="rel-tray-line"><b>${esc(x.svc)}</b> · <span><b>${esc(x.docOut)}</b> → <b>${esc(x.docIn)}</b></span> ${pill}</div>
+            <div class="muted">Titular: ${esc(x.titular)} · Corte oficial ${esc(x.cutTime)}${x.recTs ? ` · Registrado ${esc(fmtStamp(x.recTs))}` : ''}</div>
+          </div>
+          <div class="bar-group">${btns}</div>
+        </div>`;
+      }).join('')}</div>`;
+  }
+  function relevoSummary(rel) {
+    if (!rel || rel.status === 'anulado') return { code: 'pendiente', pill: 'Pendiente de relevo (sin autorizar)', cls: 'pend', detail: 'Faltan firmas de entrega y recepción' };
+    if (rel.status === 'sin_relevo') {
+      const g = liveGapMin(rel);
+      return { code: 'sin_relevo', pill: 'Retiro sin relevo · puesto descubierto', cls: 'bad', detail: `Salió ${fmtCaracasHHMM(rel.outAt)} sin relevo${g > 0 ? ` · ${fmtMinDur(g)} descubierto` : ''}` };
+    }
+    if (rel.status === 'descubierto') {
+      return { code: 'descubierto', pill: `Puesto descubierto: ${fmtMinDur(rel.gapMin)}`, cls: 'bad', detail: `Salió ${fmtCaracasHHMM(rel.outAt)} (sin relevo) · llegó ${fmtCaracasHHMM(rel.inAt)}${rel.lateMin ? ` (+${fmtMinDur(rel.lateMin)})` : ''}` };
+    }
+    if (rel.status === 'tardio') {
+      return { code: 'tardio', pill: `Autorizado · Relevo tardío (+${fmtMinDur(rel.lateMin)})`, cls: 'warn', detail: `Firmado ${fmtCaracasHHMM(rel.inAt)} · 0 min descubiertos` };
+    }
+    return { code: 'autorizado', pill: 'Relevo autorizado', cls: 'ok', detail: `Firmado ${fmtCaracasHHMM(rel.inAt)} · puntual` };
+  }
+  function mergeLocalRelevo(rel, removedId) {
+    let list = (state.relevos || []).slice();
+    if (removedId) list = list.filter((x) => x.id !== removedId);
+    if (rel) {
+      const k = relevoKey(rel.date, rel.svc, rel.titular);
+      list = list.filter((x) => x.id !== rel.id && relevoKey(x.date, x.svc, x.titular) !== k);
+      list.push(rel);
+    }
+    state.relevos = list;
+    relevoIdxCache = null;
+    storage.write(CONFIG.KEYS.swaps, { swaps: state.swaps, svcSwaps: state.svcSwaps, relevos: state.relevos, extra: state.extraDocs, blocks: state.swapBlocks });
+    updateBellBadge();
+  }
   function loadSwaps() {
     const d = storage.read(CONFIG.KEYS.swaps, {});
-    state.swaps = Array.isArray(d.swaps) ? d.swaps : []; state.svcSwaps = Array.isArray(d.svcSwaps) ? d.svcSwaps : []; state.extraDocs = Array.isArray(d.extra) ? d.extra : []; state.swapBlocks = Array.isArray(d.blocks) ? d.blocks : [];
-    swapIdxCache = null; swOrphanCache = null;
+    state.swaps = Array.isArray(d.swaps) ? d.swaps : []; state.svcSwaps = Array.isArray(d.svcSwaps) ? d.svcSwaps : []; state.relevos = Array.isArray(d.relevos) ? d.relevos : []; state.extraDocs = Array.isArray(d.extra) ? d.extra : []; state.swapBlocks = Array.isArray(d.blocks) ? d.blocks : [];
+    swapIdxCache = null; swOrphanCache = null; relevoIdxCache = null;
   }
   function setSwaps(res) {
-    state.swaps = Array.isArray(res.swaps) ? res.swaps : []; state.svcSwaps = Array.isArray(res.svcSwaps) ? res.svcSwaps : []; state.extraDocs = Array.isArray(res.extra) ? res.extra : []; state.swapBlocks = Array.isArray(res.blocks) ? res.blocks : [];
-    swapIdxCache = null; swOrphanCache = null;
-    storage.write(CONFIG.KEYS.swaps, { swaps: state.swaps, svcSwaps: state.svcSwaps, extra: state.extraDocs, blocks: state.swapBlocks });
+    state.swaps = Array.isArray(res.swaps) ? res.swaps : []; state.svcSwaps = Array.isArray(res.svcSwaps) ? res.svcSwaps : [];
+    if (Array.isArray(res.relevos)) state.relevos = res.relevos;
+    state.extraDocs = Array.isArray(res.extra) ? res.extra : []; state.swapBlocks = Array.isArray(res.blocks) ? res.blocks : [];
+    swapIdxCache = null; swOrphanCache = null; relevoIdxCache = null;
+    storage.write(CONFIG.KEYS.swaps, { swaps: state.swaps, svcSwaps: state.svcSwaps, relevos: state.relevos, extra: state.extraDocs, blocks: state.swapBlocks });
     updateRealNotice();
     alert72Cache.clear();
     updateAlert72Notice({ notify: true });
+    renderRelevoTray();
   }
   async function refreshSwaps() {
     if (!state.session || state.session.local) return;
@@ -6782,6 +7487,7 @@ function medirHash() {
     if (state.tab === 'asistencia' || state.tab === 'amdEmd') fillDocList(); // la lista de médicos del turno compartido debe existir sin pasar antes por «Cambios de guardia»
     ({ asistencia: renderAttendance, consultar: renderConsult, amdEmd: renderDomiciliary, telefonos: renderPhones, vacantes: renderVacancies, mapa: renderMap, cambios: renderSwaps, suplentes: renderSubstitutes, historico: renderHistory, planificacion: renderPlanTab, admin: renderAdmin })[state.tab]();
     updateAlert72Notice({ notify: true });
+    renderRelevoTray();
   }
 
   /* =====================================================================
@@ -6931,7 +7637,8 @@ function medirHash() {
     const coord = !state.session.local && can('autorizar_cambios');
     const nReal = coord ? pendingReal().length : 0;
     const nSvc = coord ? (state.svcSwaps || []).filter((x) => x.state === 'pendiente').length : 0;
-    const tot = n72 + nReal + nSvc;
+    const nNoRel = !state.session.local && (can('autorizar_cambios') || can('asistencia')) ? pendingRelevosForDate(caracasToday()).filter((x) => x.urgent).length : 0;
+    const tot = n72 + nReal + nSvc + nNoRel;
     b.textContent = tot > 99 ? '99+' : String(tot);
     b.hidden = !tot;
   }
@@ -7007,12 +7714,29 @@ function medirHash() {
     const coord = state.session && !state.session.local && can('autorizar_cambios');
     const nReal = coord ? pendingReal().length : 0;
     const nSvc = coord ? (state.svcSwaps || []).filter((x) => x.state === 'pendiente').length : 0;
+    const urgRels = state.session && !state.session.local && (can('autorizar_cambios') || can('asistencia')) ? pendingRelevosForDate(caracasToday()).filter((x) => x.urgent) : [];
+    const blocks = [];
+    if (urgRels.length) {
+      const noRels = urgRels.filter((x) => x.isNoRel);
+      const soonRels = urgRels.filter((x) => !x.isNoRel);
+      if (noRels.length) {
+        const first = noRels[0];
+        blocks.push(`<div class="bell-row"><div><b style="color:var(--red)">⚠ ${noRels.length} puesto${noRels.length > 1 ? 's' : ''} descubierto${noRels.length > 1 ? 's' : ''} por retiro sin relevo hoy</b><div class="sw-meta">${noRels.map((r) => `${esc(r.svc)}: ${esc(r.docOut)} salió ${fmtCaracasHHMM(r.rel.outAt)} (espera a ${esc(r.docIn)})`).join(' · ')}</div></div><button type="button" class="btn btn-sm btn-primary" data-bell-rel-sign="1" data-date="${esc(first.date)}" data-svc="${esc(first.svc)}" data-titular="${esc(first.titular)}" data-out="${esc(first.docOut)}" data-in="${esc(first.docIn)}" data-rel-id="${esc(first.rel.id)}">${can('asistencia') ? 'Firmar llegada' : 'Ver detalle'}</button></div>`);
+      }
+      if (soonRels.length) {
+        const first = soonRels[0];
+        blocks.push(`<div class="bell-row"><div><b style="color:#92400e">✍ ${soonRels.length} relevo${soonRels.length > 1 ? 's' : ''} pendiente${soonRels.length > 1 ? 's' : ''} de firma (corte ${esc(first.cutTime)})</b><div class="sw-meta">${soonRels.map((r) => `${esc(r.svc)}: ${esc(r.docOut)} → ${esc(r.docIn)}`).join(' · ')}</div></div>${can('asistencia') ? `<button type="button" class="btn btn-sm btn-primary" data-bell-rel-sign="1" data-date="${esc(first.date)}" data-svc="${esc(first.svc)}" data-titular="${esc(first.titular)}" data-out="${esc(first.docOut)}" data-in="${esc(first.docIn)}">Firmar relevo</button>` : ''}</div>`);
+      }
+    }
     if (coord && (nReal || nSvc)) {
-      pb.hidden = false;
       const parts = [];
       if (nReal) parts.push(`<b>${nReal}</b> presencia${nReal > 1 ? 's' : ''} sin autorizar`);
       if (nSvc) parts.push(`<b>${nSvc}</b> cambio${nSvc > 1 ? 's' : ''} de servicio pendiente${nSvc > 1 ? 's' : ''}`);
-      pb.innerHTML = `<div class="bell-row"><div><b>Pendientes por revisar</b><div class="sw-meta">${parts.join(' · ')}</div></div><button type="button" class="btn btn-sm btn-primary" id="btnBellGoSwaps">Revisar en Cambios</button></div>`;
+      blocks.push(`<div class="bell-row"><div><b>Pendientes por revisar</b><div class="sw-meta">${parts.join(' · ')}</div></div><button type="button" class="btn btn-sm btn-primary" id="btnBellGoSwaps">Revisar en Cambios</button></div>`);
+    }
+    if (blocks.length) {
+      pb.hidden = false;
+      pb.innerHTML = blocks.join('<hr style="border:0;border-top:1px solid var(--line);margin:.25rem 0">');
     } else {
       pb.hidden = true;
       pb.innerHTML = '';
@@ -7034,6 +7758,480 @@ function medirHash() {
       if (a) toast(`⚠ ALERTA > 72 h: ${a.name} acumula ${a.hours} h continuas (${a.from} a ${a.to}). Informe a Coordinación.`, 'error', 11000);
     }
     updateAlert72Notice({ notify: true });
+    renderRelevoTray();
+  }
+
+  /* =====================================================================
+     FIRMA DIGITAL DE RELEVOS (GUARDIAS COMPARTIDAS · TABLET + PC)
+     ===================================================================== */
+  const REL_W = 320, REL_H = 120;
+  function createSigPad(canvas, onChange) {
+    let strokes = [], cur = null, activeId = null;
+    const drawAll = () => {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const cssW = Math.max(100, rect.width || REL_W), cssH = Math.max(60, rect.height || REL_H);
+      const pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, pw, ph);
+      const sx = pw / REL_W, sy = ph / REL_H;
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = Math.max(2, 2.35 * dpr);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (const st of strokes) {
+        if (!st.length) continue;
+        ctx.beginPath();
+        ctx.moveTo(st[0][0] * sx, st[0][1] * sy);
+        if (st.length === 1) {
+          ctx.lineTo(st[0][0] * sx + 0.5, st[0][1] * sy + 0.5);
+        } else {
+          for (let i = 1; i < st.length - 1; i++) {
+            const mx = ((st[i][0] + st[i + 1][0]) / 2) * sx;
+            const my = ((st[i][1] + st[i + 1][1]) / 2) * sy;
+            ctx.quadraticCurveTo(st[i][0] * sx, st[i][1] * sy, mx, my);
+          }
+          const last = st[st.length - 1];
+          ctx.lineTo(last[0] * sx, last[1] * sy);
+        }
+        ctx.stroke();
+      }
+    };
+    const toPoint = (e) => {
+      const r = canvas.getBoundingClientRect();
+      if (!r.width || !r.height) return null;
+      const x = Math.max(0, Math.min(REL_W, Math.round(((e.clientX - r.left) / r.width) * REL_W)));
+      const y = Math.max(0, Math.min(REL_H, Math.round(((e.clientY - r.top) / r.height) * REL_H)));
+      return [x, y];
+    };
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      e.preventDefault();
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      activeId = e.pointerId;
+      const p = toPoint(e); if (!p) return;
+      cur = [p];
+      strokes.push(cur);
+      drawAll();
+      if (onChange) onChange();
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (activeId !== e.pointerId || !cur) return;
+      e.preventDefault();
+      const p = toPoint(e); if (!p) return;
+      const prev = cur[cur.length - 1];
+      const dx = p[0] - prev[0], dy = p[1] - prev[1];
+      if (dx * dx + dy * dy < 6) return; // filtra micro-vibraciones (~2.5 px) para mantener trazos < 1 KB
+      cur.push(p);
+      drawAll();
+    });
+    const endStroke = (e) => {
+      if (activeId !== e.pointerId) return;
+      try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      activeId = null; cur = null;
+      if (onChange) onChange();
+    };
+    canvas.addEventListener('pointerup', endStroke);
+    canvas.addEventListener('pointercancel', endStroke);
+    return {
+      clear() { strokes = []; cur = null; activeId = null; drawAll(); if (onChange) onChange(); },
+      resize() { drawAll(); },
+      pointCount() { let n = 0; for (const s of strokes) n += s.length; return n; },
+      isEmpty() { return this.pointCount() < 3; },
+      serialize() {
+        const clean = strokes.filter((s) => s.length > 0);
+        if (!clean.length) return '';
+        let out = 'v1:' + clean.map((s) => s.map((p) => `${p[0]},${p[1]}`).join(' ')).join(';');
+        // Si el trazo es extremadamente largo, diezma suavemente para mantenerse siempre liviano (< 7.5 KB).
+        if (out.length > 7500) {
+          out = 'v1:' + clean.map((s) => s.filter((_, i) => i === 0 || i === s.length - 1 || i % 2 === 0).map((p) => `${p[0]},${p[1]}`).join(' ')).join(';');
+        }
+        return out;
+      }
+    };
+  }
+
+  function sigToSvgHtml(sigStr, emptyText) {
+    const s = String(sigStr || '').trim();
+    if (!s || !s.startsWith('v1:')) return `<span class="muted" style="font-size:.82rem">${esc(emptyText || 'Sin firma registrada')}</span>`;
+    const paths = [];
+    for (const seg of s.slice(3).split(';')) {
+      const pts = [];
+      for (const pair of seg.split(' ')) {
+        const [xs, ys] = pair.split(',');
+        const x = Number(xs), y = Number(ys);
+        if (isFinite(x) && isFinite(y) && x >= 0 && x <= REL_W && y >= 0 && y <= REL_H) pts.push([x, y]);
+      }
+      if (!pts.length) continue;
+      if (pts.length === 1) {
+        paths.push(`M${pts[0][0]} ${pts[0][1]} L${pts[0][0] + 0.5} ${pts[0][1] + 0.5}`);
+      } else {
+        let d = `M${pts[0][0]} ${pts[0][1]}`;
+        for (let i = 1; i < pts.length - 1; i++) {
+          const mx = ((pts[i][0] + pts[i + 1][0]) / 2).toFixed(1);
+          const my = ((pts[i][1] + pts[i + 1][1]) / 2).toFixed(1);
+          d += ` Q${pts[i][0]} ${pts[i][1]} ${mx} ${my}`;
+        }
+        const last = pts[pts.length - 1];
+        d += ` L${last[0]} ${last[1]}`;
+        paths.push(d);
+      }
+    }
+    if (!paths.length) return `<span class="muted" style="font-size:.82rem">${esc(emptyText || 'Sin firma registrada')}</span>`;
+    return `<svg class="rel-svg" viewBox="0 0 ${REL_W} ${REL_H}" role="img" aria-label="Firma digital registrada"><path d="${paths.join(' ')}" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+
+  function relevoRowBarHtml(date, svc, doc, sharedVal) {
+    const prob = sharedProblem(date, svc, doc, sharedVal);
+    if (prob) return '';
+    const parts = sharedNames(sharedVal);
+    if (parts.length < 2) return '';
+    const rel = findRelevo(date, svc, doc);
+    const sum = relevoSummary(rel);
+    const cut = relevoCutTime(svc);
+    const canSign = can('asistencia');
+    const canView = can('autorizar_cambios') || can('asistencia') || can('ver_cambios');
+    let btns = '';
+    if (!rel || rel.status === 'sin_relevo') {
+      if (canSign) {
+        btns += `<button type="button" class="btn btn-sm btn-primary" data-act="relsign" data-date="${esc(date)}" data-svc="${esc(svc)}" data-titular="${esc(doc)}" data-out="${esc(parts[0])}" data-in="${esc(parts[1])}">${rel && rel.status === 'sin_relevo' ? '✍ Firmar llegada del relevo' : '✍ Firmar relevo'}</button>`;
+      }
+    }
+    if (rel && canView) {
+      btns += `<button type="button" class="btn btn-sm" data-act="relview" data-rel-id="${esc(rel.id)}">Ver firma</button>`;
+    }
+    return `<div class="rel-bar ${sum.cls}" data-role="relbar">
+      <div class="rel-bar-info">
+        <span class="rel-pill ${sum.cls}">${esc(sum.pill)}</span>
+        <span class="muted">Corte ${cut} · ${esc(sum.detail)}</span>
+      </div>
+      <div class="rel-bar-act">${btns}</div>
+    </div>`;
+  }
+
+  let padOut = null, padIn = null, relSignClockTimer = null;
+  const relSignCtx = { date: '', svc: '', titular: '', docOut: '', docIn: '', existing: null, busy: false };
+  let relViewCurrent = null;
+
+  function ensureSigPads() {
+    if (!padOut && $('relPadOut')) {
+      padOut = createSigPad($('relPadOut'), () => {
+        const ok = !padOut.isEmpty();
+        $('relPadWrapOut').classList.toggle('signed', ok);
+        $('relBadgeOut').textContent = ok ? 'Firma trazada' : 'Sin firmar';
+        $('relBadgeOut').className = 'rel-pill ' + (ok ? 'ok' : 'pend');
+      });
+    }
+    if (!padIn && $('relPadIn')) {
+      padIn = createSigPad($('relPadIn'), () => {
+        const ok = !padIn.isEmpty();
+        $('relPadWrapIn').classList.toggle('signed', ok);
+        $('relBadgeIn').textContent = ok ? 'Firma trazada' : 'Sin firmar';
+        $('relBadgeIn').className = 'rel-pill ' + (ok ? 'ok' : 'pend');
+      });
+    }
+  }
+
+  function updateRelSignClock() {
+    const el = $('relSignClock'); if (!el) return;
+    const now = new Date();
+    const hhmm = now.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'America/Caracas' });
+    el.textContent = `Hora Caracas: ${hhmm}`;
+  }
+
+  function openRelevoSign({ date, svc, titular, docOut, docIn }) {
+    if (!can('asistencia')) { toast('Su rol no permite registrar firmas de relevo.', 'error'); return; }
+    flushDirty();
+    persistAttendance();
+    ensureSigPads();
+    const existing = findRelevo(date, svc, titular);
+    if (existing && existing.status !== 'sin_relevo') {
+      openRelevoView(existing.id);
+      return;
+    }
+    Object.assign(relSignCtx, { date, svc, titular, docOut, docIn, existing, busy: false });
+    const half12 = swHours(svc).h === 12;
+    const cut = relevoCutTime(svc);
+    const isFollowIn = !!(existing && existing.status === 'sin_relevo');
+    const outNadie = normalize(docOut) === 'NADIE', inNadie = normalize(docIn) === 'NADIE';
+
+    $('relSignTitle').textContent = isFollowIn ? 'Llegada del Relevo · Guardia Compartida' : 'Acta de Relevo · Guardia Compartida';
+    $('relSignSub').textContent = `${svc} · ${date} · Titular: ${titular}`;
+    $('relSignBadge').textContent = isFollowIn ? 'Retiro sin relevo · puesto descubierto' : 'Pendiente de relevo';
+    $('relSignBadge').className = 'rel-pill ' + (isFollowIn ? 'bad' : 'pend');
+    $('relSignInfo').textContent = `Corte oficial: ${cut} · 0 min de tolerancia · ${half12 ? 'Turnos 07:00–13:00 / 13:00–19:00' : 'Turnos 07:00–19:00 / 19:00–07:00'}`;
+
+    $('relRoleOut').textContent = `Médico saliente · ${half12 ? '07:00 – 13:00' : '07:00 – 19:00'}`;
+    $('relDocOut').textContent = docOut;
+    $('relRoleIn').textContent = `Médico entrante (Relevo) · ${half12 ? '13:00 – 19:00' : '19:00 – 07:00'}`;
+    $('relDocIn').textContent = docIn;
+
+    padOut.clear();
+    padIn.clear();
+    $('relSignNote').value = '';
+    $('relSignMsg').hidden = true;
+
+    // Estado de la tarjeta saliente
+    $('relCardOut').classList.toggle('locked-bad', isFollowIn);
+    if (isFollowIn) {
+      const g = liveGapMin(existing);
+      $('relOutLocked').hidden = false;
+      $('relOutLocked').textContent = `Retiro sin relevo registrado a las ${fmtCaracasHHMM(existing.outAt)} por ${existing.byOut || 'Analista'}${g > 0 ? ` · ${fmtMinDur(g)} descubierto` : ''}.`;
+      $('relPadWrapOut').hidden = true;
+      $('relClrOut').hidden = true;
+      $('relBadgeOut').textContent = `Retiro sin relevo · ${fmtCaracasHHMM(existing.outAt)}`;
+      $('relBadgeOut').className = 'rel-pill bad';
+      $('relFootOut').textContent = 'Al firmar la llegada del relevo se cerrará el tiempo descubierto.';
+    } else if (outNadie) {
+      $('relOutLocked').hidden = false;
+      $('relOutLocked').className = 'rel-banner pend';
+      $('relOutLocked').textContent = 'Primera mitad marcada como «Nadie»: no requiere firma saliente.';
+      $('relPadWrapOut').hidden = true;
+      $('relClrOut').hidden = true;
+      $('relBadgeOut').textContent = 'No aplica';
+      $('relBadgeOut').className = 'rel-pill';
+      $('relFootOut').textContent = '';
+    } else {
+      $('relOutLocked').hidden = true;
+      $('relOutLocked').className = 'rel-banner bad';
+      $('relPadWrapOut').hidden = false;
+      $('relClrOut').hidden = false;
+      $('relBadgeOut').textContent = 'Sin firmar';
+      $('relBadgeOut').className = 'rel-pill pend';
+      $('relFootOut').textContent = 'La hora exacta la sella el servidor al guardar.';
+    }
+
+    // Estado de la tarjeta entrante
+    $('relInNadie').hidden = !inNadie;
+    $('relPadWrapIn').hidden = inNadie;
+    $('relClrIn').hidden = inNadie;
+    if (inNadie) {
+      $('relBadgeIn').textContent = 'No aplica';
+      $('relBadgeIn').className = 'rel-pill';
+      $('relFootIn').textContent = '';
+    } else {
+      $('relBadgeIn').textContent = 'Sin firmar';
+      $('relBadgeIn').className = 'rel-pill pend';
+      $('relFootIn').textContent = isFollowIn ? 'Firme para registrar la hora exacta de llegada del relevo.' : 'Solo se autoriza cuando el relevo está presente.';
+    }
+
+    $('relBtnNoRelay').hidden = isFollowIn || outNadie || inNadie;
+    $('relBtnSeal').textContent = isFollowIn ? 'Sellar llegada del relevo' : 'Autorizar relevo y sellar firmas';
+    $('relBtnSeal').disabled = false;
+    $('relBtnNoRelay').disabled = false;
+
+    updateRelSignClock();
+    clearInterval(relSignClockTimer);
+    relSignClockTimer = setInterval(updateRelSignClock, 1000);
+    openDialog($('relevoSignDialog'));
+    requestAnimationFrame(() => { if (!isFollowIn && !outNadie) padOut.resize(); if (!inNadie) padIn.resize(); });
+  }
+
+  function showRelSignError(msg) {
+    const el = $('relSignMsg');
+    el.textContent = msg;
+    el.hidden = !msg;
+  }
+
+  async function submitRelevoSeal(ev) {
+    ev.preventDefault();
+    if (relSignCtx.busy) return;
+    if (state.session && state.session.local) {
+      showRelSignError('La firma digital de relevos requiere conexión con el servidor (Google Apps Script).');
+      return;
+    }
+    const { date, svc, titular, docOut, docIn, existing } = relSignCtx;
+    const isFollowIn = !!(existing && existing.status === 'sin_relevo');
+    const outNadie = normalize(docOut) === 'NADIE', inNadie = normalize(docIn) === 'NADIE';
+    if (!isFollowIn && !outNadie && padOut.isEmpty()) {
+      showRelSignError(`Falta la firma digital del médico saliente (${docOut}). Si se retiró sin esperar su relevo, use «Registrar retiro sin relevo».`);
+      return;
+    }
+    if (!inNadie && padIn.isEmpty()) {
+      showRelSignError(`Falta la firma digital del médico entrante (${docIn}). No se puede autorizar el relevo hasta que llegue y firme.`);
+      return;
+    }
+    relSignCtx.busy = true;
+    showRelSignError('');
+    $('relBtnSeal').disabled = true;
+    $('relBtnNoRelay').disabled = true;
+    const note = ($('relSignNote').value || '').trim();
+    try {
+      const action = isFollowIn ? 'relevo.signIn' : 'relevo.signBoth';
+      const payload = isFollowIn
+        ? { id: existing.id, date, svc, titular, sigIn: inNadie ? '' : padIn.serialize(), note }
+        : { date, svc, titular, docOut, docIn, sigOut: outNadie ? '' : padOut.serialize(), sigIn: inNadie ? '' : padIn.serialize(), note };
+      const res = await srv(action, payload);
+      if (!res || res.ok !== true) {
+        const em = (res && res.error) || 'No se pudo guardar el relevo.';
+        showRelSignError(/accion desconocida/i.test(em) ? 'El servidor todavía no tiene el módulo de relevos: actualice Code_v3_relevos.gs (build 17) en Google Apps Script.' : em);
+        return;
+      }
+      if (res.relevo) {
+        mergeLocalRelevo(res.relevo);
+        relevoSigCache.set(res.relevo.id, {
+          relevo: res.relevo,
+          sigOut: isFollowIn ? (relevoSigCache.get(res.relevo.id)?.sigOut || '') : (outNadie ? '' : padOut.serialize()),
+          sigIn: inNadie ? '' : padIn.serialize()
+        });
+      }
+      if (typeof res.swapRev === 'string') sync.swapRev = res.swapRev;
+      closeDialog($('relevoSignDialog'));
+      safeRender();
+      const st = res.relevo && res.relevo.status;
+      if (st === 'descubierto') toast(`Llegada sellada. Puesto descubierto: ${fmtMinDur(res.relevo.gapMin)}.`, 'warn', 8000);
+      else if (st === 'tardio') toast(`Relevo autorizado con tardanza (+${fmtMinDur(res.relevo.lateMin)}).`, 'warn', 7000);
+      else toast('Relevo autorizado y firmas selladas en el servidor.', 'ok', 6000);
+      syncCycle();
+    } catch (e) {
+      if (!e.authLost && !e.mustChange) showRelSignError(e.message || 'Error de conexión al sellar el relevo.');
+    } finally {
+      relSignCtx.busy = false;
+      $('relBtnSeal').disabled = false;
+      $('relBtnNoRelay').disabled = false;
+    }
+  }
+
+  async function submitRelevoNoRelay() {
+    if (relSignCtx.busy) return;
+    if (state.session && state.session.local) {
+      showRelSignError('La firma digital de relevos requiere conexión con el servidor (Google Apps Script).');
+      return;
+    }
+    const { date, svc, titular, docOut, docIn } = relSignCtx;
+    const ok = await askConfirm(
+      'Registrar retiro sin relevo',
+      `${docOut} se retira sin que haya llegado ${docIn}. El sistema sellará la hora exacta de salida y comenzará a contar los minutos con el puesto descubierto hasta que el relevo llegue y firme.`,
+      'Sí, registrar retiro sin relevo'
+    );
+    if (!ok) return;
+    relSignCtx.busy = true;
+    showRelSignError('');
+    $('relBtnSeal').disabled = true;
+    $('relBtnNoRelay').disabled = true;
+    try {
+      const sigOut = padOut && !padOut.isEmpty() ? padOut.serialize() : '';
+      const note = ($('relSignNote').value || '').trim();
+      const res = await srv('relevo.noRelay', { date, svc, titular, docOut, docIn, sigOut, note });
+      if (!res || res.ok !== true) {
+        const em = (res && res.error) || 'No se pudo registrar el retiro sin relevo.';
+        showRelSignError(/accion desconocida/i.test(em) ? 'El servidor todavía no tiene el módulo de relevos: actualice Code_v3_relevos.gs (build 17) en Google Apps Script.' : em);
+        return;
+      }
+      if (res.relevo) {
+        mergeLocalRelevo(res.relevo);
+        relevoSigCache.set(res.relevo.id, { relevo: res.relevo, sigOut, sigIn: '' });
+      }
+      if (typeof res.swapRev === 'string') sync.swapRev = res.swapRev;
+      closeDialog($('relevoSignDialog'));
+      safeRender();
+      toast(`Retiro sin relevo registrado (${fmtCaracasHHMM(res.relevo.outAt)}). El puesto queda descubierto hasta que firme ${docIn}.`, 'error', 9000);
+      syncCycle();
+    } catch (e) {
+      if (!e.authLost && !e.mustChange) showRelSignError(e.message || 'Error de conexión al registrar el retiro.');
+    } finally {
+      relSignCtx.busy = false;
+      $('relBtnSeal').disabled = false;
+      $('relBtnNoRelay').disabled = false;
+    }
+  }
+
+  function renderRelevoViewBody(rel, sigData, loading) {
+    const sum = relevoSummary(rel);
+    const half12 = swHours(rel.svc).h === 12;
+    $('relViewSub').textContent = `${rel.svc} · ${rel.date} · Titular: ${rel.titular} · Corte oficial ${rel.cutTime}`;
+    $('relViewBadge').textContent = sum.pill;
+    $('relViewBadge').className = 'rel-pill ' + sum.cls;
+    $('relViewBanner').className = 'rel-banner ' + sum.cls;
+    $('relViewBanner').innerHTML = `<span>${esc(sum.pill)}</span><span>${esc(sum.detail)}</span>`;
+
+    const outBadge = rel.outMode === 'sin_relevo'
+      ? `<span class="rel-pill bad">Retiro sin relevo · ${fmtCaracasHHMM(rel.outAt)}</span>`
+      : `<span class="rel-pill ok">Firmado · ${fmtCaracasHHMM(rel.outAt)}</span>`;
+    const inBadge = !rel.inAt
+      ? '<span class="rel-pill bad">Pendiente de llegada</span>'
+      : rel.lateMin > 0
+        ? `<span class="rel-pill warn">Llegada · ${fmtCaracasHHMM(rel.inAt)} (+${fmtMinDur(rel.lateMin)})</span>`
+        : `<span class="rel-pill ok">Llegada · ${fmtCaracasHHMM(rel.inAt)}</span>`;
+
+    const sigOutHtml = loading ? '<span class="muted">Cargando firma…</span>' : sigToSvgHtml(sigData && sigData.sigOut, rel.outMode === 'sin_relevo' ? 'Retiro sin firma de relevo' : 'Sin trazo guardado');
+    const sigInHtml = !rel.inAt
+      ? '<span class="muted">Aún no ha llegado el relevo</span>'
+      : (loading ? '<span class="muted">Cargando firma…</span>' : sigToSvgHtml(sigData && sigData.sigIn, 'Sin trazo guardado'));
+
+    $('relViewGrid').innerHTML = `
+      <div class="rel-card ${rel.outMode === 'sin_relevo' ? 'locked-bad' : ''}">
+        <div class="rel-card-head">
+          <div><div class="rel-role">Médico saliente · ${half12 ? '07:00 – 13:00' : '07:00 – 19:00'}</div><div class="rel-doc">${esc(rel.docOut)}</div></div>
+          ${outBadge}
+        </div>
+        <div class="rel-svg-box">${sigOutHtml}</div>
+        <div class="rel-card-foot"><span>Registró: <b>${esc(rel.byOut || '—')}</b></span><span>Hora servidor: <b>${fmtCaracasHHMM(rel.outAt)}</b></span></div>
+      </div>
+      <div class="rel-card">
+        <div class="rel-card-head">
+          <div><div class="rel-role">Médico entrante (Relevo) · ${half12 ? '13:00 – 19:00' : '19:00 – 07:00'}</div><div class="rel-doc">${esc(rel.docIn)}</div></div>
+          ${inBadge}
+        </div>
+        <div class="rel-svg-box">${sigInHtml}</div>
+        <div class="rel-card-foot"><span>Registró: <b>${esc(rel.byIn || '—')}</b></span><span>Hora servidor: <b>${fmtCaracasHHMM(rel.inAt)}</b></span></div>
+      </div>`;
+
+    const noteEl = $('relViewNote');
+    if (rel.note) { noteEl.hidden = false; noteEl.textContent = 'Observación: ' + rel.note; }
+    else { noteEl.hidden = true; noteEl.textContent = ''; }
+
+    $('relViewReset').hidden = !(can('autorizar_cambios') && state.session && !state.session.local);
+    $('relViewSignIn').hidden = !(rel.status === 'sin_relevo' && can('asistencia'));
+  }
+
+  async function openRelevoView(id) {
+    const rel = findRelevoById(id);
+    if (!rel) { toast('No se encontró el acta de relevo.', 'warn'); return; }
+    relViewCurrent = rel;
+    const cached = relevoSigCache.get(id);
+    const needFetch = !cached && (rel.hasSigOut || rel.hasSigIn) && state.session && !state.session.local;
+    renderRelevoViewBody(rel, cached || null, needFetch);
+    openDialog($('relevoViewDialog'));
+    if (needFetch) {
+      try {
+        const res = await srv('relevo.sig', { id });
+        if (res && res.ok === true) {
+          const data = { relevo: res.relevo || rel, sigOut: res.sigOut || '', sigIn: res.sigIn || '' };
+          relevoSigCache.set(id, data);
+          if (relViewCurrent && relViewCurrent.id === id) renderRelevoViewBody(data.relevo, data, false);
+        } else if (relViewCurrent && relViewCurrent.id === id) {
+          renderRelevoViewBody(rel, null, false);
+        }
+      } catch (e) {
+        if (!e.authLost && !e.mustChange && relViewCurrent && relViewCurrent.id === id) renderRelevoViewBody(rel, null, false);
+      }
+    }
+  }
+
+  async function onRelevoReset() {
+    const rel = relViewCurrent;
+    if (!rel || !can('autorizar_cambios')) return;
+    const motivo = await askText(
+      'Anular acta de relevo',
+      `${rel.svc} · ${rel.date} (${rel.docOut} / ${rel.docIn}). La guardia volverá a «Pendiente de relevo» para poder firmarla nuevamente.`,
+      'Motivo de la anulación (obligatorio)',
+      true
+    );
+    if (!motivo) return;
+    try {
+      const res = await srv('relevo.reset', { id: rel.id, motivo });
+      if (!res || res.ok !== true) { toast((res && res.error) || 'No se pudo anular el acta.', 'error'); return; }
+      relevoSigCache.delete(rel.id);
+      mergeLocalRelevo(null, rel.id);
+      if (typeof res.swapRev === 'string') sync.swapRev = res.swapRev;
+      closeDialog($('relevoViewDialog'));
+      safeRender();
+      toast('Acta de relevo anulada. Queda pendiente de nueva firma.', 'ok');
+    } catch (e) { if (!e.authLost && !e.mustChange) toast(e.message, 'error'); }
   }
 
   /* =====================================================================
@@ -7053,8 +8251,10 @@ function medirHash() {
     const who = rec && rec.by ? ` · ${esc(rec.by)}` : '';
     const sw = authSwap(state.date, svc, doc, 'full'), pw = !sw && pendSwap(state.date, svc, doc, 'full');
     const editable = can('asistencia');
+    const relActive = st === 'shared' ? findRelevo(state.date, svc, doc) : null;
+    const relLocked = !!relActive;
     const buttons = SEG_OPTIONS[mode].map(([val, label]) =>
-      `<button type="button" class="seg-btn v-${val}" data-act="status" data-val="${val}" aria-pressed="${st === val && !(val === 'substitute' && sw)}"${editable || (val === 'substitute' && can('autorizar_cambios') && !sw) ? '' : ' aria-disabled="true"'}>${val === 'substitute' ? 'Se presentó otro' : label}</button>`).join('');
+      `<button type="button" class="seg-btn v-${val}" data-act="status" data-val="${val}" aria-pressed="${st === val && !(val === 'substitute' && sw)}"${(!relLocked && (editable || (val === 'substitute' && can('autorizar_cambios') && !sw))) ? '' : ' aria-disabled="true"'}>${val === 'substitute' ? 'Se presentó otro' : label}</button>`).join('');
     const li = st === 'present' ? lateInfo(rec) : null;
     const arrival = (st === 'present' || st === 'substitute') ? (li ? `<b class="late-txt">llegó tarde ${li.time} (+${lateText(li)})</b>` : `llegada ${OFFICIAL_START}`) : '';
     const worker = sw ? sw.receptor : doc, csw = svcSwapOf(state.date, svc, worker);
@@ -7076,7 +8276,7 @@ function medirHash() {
       </label>`;
     } else if (st === 'shared') {
       const v = (rec && rec.shared) || '';
-      const parts = String(v).includes('/') ? String(v).split('/').map((x) => x.trim()) : sharedNames(v), dis = can('asistencia') ? '' : ' disabled';
+      const parts = String(v).includes('/') ? String(v).split('/').map((x) => x.trim()) : sharedNames(v), dis = (can('asistencia') && !relLocked) ? '' : ' disabled';
       const half12 = swHours(svc).h === 12;   // 12 h: 07:00-13:00 y 13:00-19:00 (misma regla de las 72 h y del mapa)
       extra = `<div class="sub-field share-pair" role="group" aria-label="Médicos que comparten el turno de ${esc(doc)}">
         <span class="share-lbl">Médicos que comparten el turno · elíjalos de la lista · si esa parte queda sin cubrir, elija «Nadie»</span>
@@ -7086,15 +8286,17 @@ function medirHash() {
           <label class="share-col">2.º · ${half12 ? '13:00-19:00' : '19:00-07:00'}<input type="text" class="input share-input" data-field="shared" data-pos="2" value="${esc(parts[1] || '')}" maxlength="60" list="shDocs" role="combobox" aria-autocomplete="list" aria-controls="shDocs" placeholder="Médico 2" autocomplete="off"${dis}></label>
         </div>
       </div>
-      <span class="hint" role="status" ${!sharedProblem(state.date, svc, doc, v) ? 'hidden' : ''}>${esc(sharedProblem(state.date, svc, doc, v) || 'Elija los 2 médicos del turno compartido.')} Mientras tanto no se envía al equipo.</span>`;
+      <span class="hint" role="status" ${!sharedProblem(state.date, svc, doc, v) ? 'hidden' : ''}>${esc(sharedProblem(state.date, svc, doc, v) || 'Elija los 2 médicos del turno compartido.')} Mientras tanto no se envía al equipo.</span>
+      ${relevoRowBarHtml(state.date, svc, doc, v)}`;
     }
     if (pw) extra += `<div class="swap-note pend" data-role="swapnote">Cambio pendiente de autorización: ${esc(pw.receptor)} (solicitó ${esc(pw.reqName)}). Mientras tanto el puesto sigue sin cubrir.</div>`;
     const cst = countSt(state.date, svc, doc);
     const shNames = st === 'shared' ? sharedNames((rec && rec.shared) || '') : [];
     const chip72 = alert72ChipFor(state.date, st === 'shared' ? shNames : [worker]);
+    const relLockBadge = relLocked ? `<span class="rel-lock-chip" title="Protegido contra cambios por error; solo Coordinación o Gerencia puede anular el acta desde «Ver firma»">🔒 ${relActive.status === 'sin_relevo' ? 'Retiro sin relevo registrado' : 'Acta de relevo sellada'}</span>` : '';
     return `<div class="row st-${sw && st === 'substitute' ? 'pending' : st}${sw && cst === 'pending' ? ' need-val' : ''}" data-svc="${esc(svc)}" data-doc="${esc(doc)}" data-cnt="${cst}"${sw || st === 'substitute' ? ' data-sub="1"' : ''} data-q="${esc(normalize(doc + ' ' + (sw ? sw.receptor : '')))}">
       <div class="row-main">
-        <span class="doc-name">${esc(doc)}</span>${fromChip(svc, disp)}${chip72}
+        <span class="doc-name">${esc(doc)}</span>${fromChip(svc, disp)}${relLockBadge}${chip72}
         <div class="seg" role="group" aria-label="Asistencia de ${esc(doc)}">${buttons}</div>
       </div>
       <div class="row-meta"><span>${sw ? (st === 'substitute' ? `Suplente ${esc(sw.receptor)}: <b class="t-pend">falta validar si asistió</b>` : `Suplente ${esc(sw.receptor)}: ${STATUS_LABEL[st]}`) : STATUS_LABEL[st]}${sw ? (sw.real && sw.aprob === 'pendiente' ? ' (sin autorizar)' : ' (cambio registrado)') : ''}${arrival ? ' · ' + arrival : ''}${stamp !== '—' ? ' · marcado ' + stamp : ''}${who}</span>${lateBtn}${svcBtn}${handBtn}</div>
@@ -7517,6 +8719,10 @@ function medirHash() {
     if (sb) { const r0 = sb.closest('.row'); if (!can('asistencia')) { toast('Su rol no permite solicitar cambios de servicio.', 'error'); return; } openSvcDialog(r0.dataset.svc, sb.dataset.worker || r0.dataset.doc); return; }
     const hb = ev.target.closest('[data-act="handover"]');
     if (hb) { const r0 = hb.closest('.row'), sw0 = authSwap(state.date, r0.dataset.svc, r0.dataset.doc, 'full'); if (sw0) openSubDialog({ date: state.date, svc: r0.dataset.svc, titular: r0.dataset.doc, replace: sw0 }); return; }
+    const rsb = ev.target.closest('[data-act="relsign"]');
+    if (rsb) { openRelevoSign({ date: rsb.dataset.date, svc: rsb.dataset.svc, titular: rsb.dataset.titular, docOut: rsb.dataset.out, docIn: rsb.dataset.in }); return; }
+    const rvb = ev.target.closest('[data-act="relview"]');
+    if (rvb) { openRelevoView(rvb.dataset.relId); return; }
     const a72b = ev.target.closest('[data-act="alert72"]');
     if (a72b) { openAlert72Dialog(); return; }
     const lb = ev.target.closest('[data-act="late"]');
@@ -7525,6 +8731,10 @@ function medirHash() {
     if (!btn) return;
     if (!can('asistencia')) { toast('Su rol no permite registrar asistencia.', 'error'); return; }
     const row = btn.closest('.row');
+    if (statusOf(state.date, row.dataset.svc, row.dataset.doc) === 'shared' && findRelevo(state.date, row.dataset.svc, row.dataset.doc)) {
+      toast('Esta guardia compartida ya tiene un acta de relevo registrada. Para modificarla, Coordinación o Gerencia debe anular el acta desde «Ver firma».', 'warn', 8000);
+      return;
+    }
     const swC = authSwap(state.date, row.dataset.svc, row.dataset.doc, 'full');
     if (btn.dataset.val === 'substitute') {
       // «Se presentó otro»: sobre un cambio ya registrado, se presentó alguien que no era el suplente (queda sin autorizar hasta que lo apruebe un autorizador).
@@ -7551,6 +8761,7 @@ function medirHash() {
     updateCounters(mode);
     if (next === 'present') checkRowAlert72Toast(state.date, [swC ? swC.receptor : doc]);
     else updateAlert72Notice();
+    renderRelevoTray();
     if (next === 'substitute') fresh.querySelector('.sub-input')?.focus();
     if (next === 'shared') { fillDocList(); fresh.querySelector('.share-input')?.focus(); }
   }
@@ -7561,6 +8772,10 @@ function medirHash() {
     if (!can('asistencia')) return;
     const row = input.closest('.row');
     const field = input.dataset.field;
+    if (field === 'shared' && findRelevo(state.date, row.dataset.svc, row.dataset.doc)) {
+      toast('Acta de relevo sellada: no se pueden cambiar los médicos sin anular el acta.', 'warn');
+      return;
+    }
     let value = input.value;
     if (field === 'shared') { // dos recuadros independientes: el «/» es fijo y se arma al guardar
       const ins = row.querySelectorAll('.share-input[data-field="shared"]');
@@ -7573,6 +8788,11 @@ function medirHash() {
       if (field === 'shared') {
         const pr = sharedProblem(state.date, row.dataset.svc, row.dataset.doc, value);
         hint.hidden = !pr; hint.textContent = pr ? pr + ' Mientras tanto no se envía al equipo.' : '';
+        const oldBar = row.querySelector('[data-role="relbar"]');
+        if (oldBar) oldBar.remove();
+        const barHtml = relevoRowBarHtml(state.date, row.dataset.svc, row.dataset.doc, value);
+        if (barHtml) hint.insertAdjacentHTML('afterend', barHtml);
+        renderRelevoTray();
         if (!pr) checkRowAlert72Toast(state.date, sharedNames(value));
       } else hint.hidden = !!input.value.trim();
     }
@@ -8682,12 +9902,12 @@ function medirHash() {
     }
     // Asistencia validada en «Validación diaria» (registro del titular; si hay cambio de guardia, es la del suplente que lo cubre).
     const attDay = (state.attendance && state.attendance[date]) || {};
-    const attLoc = (nm) => { const k = normalize(nm); for (const [s0, docs] of Object.entries(attDay)) for (const [d, r] of Object.entries(docs)) if (r && r.status && r.status !== 'pending' && !isVacKey(d) && normalize(d) === k) return { r, svc: s0 }; return null; };
+    const attLoc = (nm) => { const k = normalize(nm); for (const [s0, docs] of Object.entries(attDay)) for (const [d, r] of Object.entries(docs)) if (r && r.status && r.status !== 'pending' && !isVacKey(d) && normalize(d) === k) return { r, svc: s0, titular: d }; return null; };
     // Un suplente que se movió por cambio de servicio tiene su asistencia en la fila del titular que cubre.
     const daySw = (state.swaps || []).filter((x) => x.state === 'autorizada' && x.date === date && x.slot === 'full');
     const attFor = (nm) => {
       const k = normalize(nm), sw = daySw.find((x) => normalize(x.receptor) === k);
-      if (sw) { const st = statusOf(date, sw.svc, sw.titular); return st === 'substitute' || st === 'pending' ? null : { r: { ...(getRec(date, sw.svc, sw.titular) || {}), status: st, cov: '1' }, svc: sw.svc }; }
+      if (sw) { const st = statusOf(date, sw.svc, sw.titular); return st === 'substitute' || st === 'pending' ? null : { r: { ...(getRec(date, sw.svc, sw.titular) || {}), status: st, cov: '1' }, svc: sw.svc, titular: sw.titular }; }
       return attLoc(nm);
     };
     // Guardia compartida: el 1.º trabaja 07:00-19:00 y el 2.º 19:00-07:00 (servicio de 12 h: 07:00-13:00 y 13:00-19:00, misma regla
@@ -8698,12 +9918,13 @@ function medirHash() {
       const h = swHours(loc.svc).h, cut = h === 12 ? 13 * 60 : 19 * 60, end = h === 12 ? 19 * 60 : 7 * 60;
       const who = orig.map((n, i) => { const sw = authSwap(date, loc.svc, n, i ? 'night' : 'day'); return sw ? sw.receptor : n; });
       const half = nowM == null ? 0 : nowM >= cut ? 2 : 1;
-      c.share = { who, orig, h, cut, end, half }; c.sharedFrom = c.name;
+      const rel = findRelevo(date, loc.svc, loc.titular || c.name);
+      c.share = { who, orig, h, cut, end, half, rel }; c.sharedFrom = c.name;
       c.name = half === 2 ? who[1] : who[0]; c.alert = ''; c.partial = '';
     };
     for (const c of cells) {
       let loc = null;
-      if (c.vacCover && c.vacKey) { const st = statusOf(date, c.vacSvc, c.vacKey); if (st !== 'substitute' && st !== 'pending') { c.att = st; c.attCov = true; if (st === 'shared') loc = { r: getRec(date, c.vacSvc, c.vacKey) || {}, svc: c.vacSvc }; } }
+      if (c.vacCover && c.vacKey) { const st = statusOf(date, c.vacSvc, c.vacKey); if (st !== 'substitute' && st !== 'pending') { c.att = st; c.attCov = true; if (st === 'shared') loc = { r: getRec(date, c.vacSvc, c.vacKey) || {}, svc: c.vacSvc, titular: c.vacKey }; } }
       else if (c.code === 'O' || c.vacCover) {
         loc = c.sw ? attLoc(c.titular) : attFor(c.name);
         if (loc) { c.att = loc.r.status; c.attCov = !!loc.r.cov; }
@@ -8742,17 +9963,32 @@ function medirHash() {
     const absent = c.att === 'absent' && (!(c.sw) || c.attCov);
     const st = absent ? null : restState(c, nowMin);
     const sh = absent ? null : c.share;
-    const cls = (absent ? 'abs ' : '') + (sh ? 'shr' : c.vacCover ? 'cam' : c.code === 'V' ? 'vac' : c.code === 'S' ? 'sin' : c.code === 'L' ? 'lock' : (c.sw ? 'cam' : '') + (c.alert ? ' warn' : '')) + (st ? ' ' + st.t : '');
+    const isNoRel = !!(sh && sh.rel && sh.rel.status === 'sin_relevo');
+    const isRelDone = !!(sh && sh.rel && (sh.rel.status === 'autorizado' || sh.rel.status === 'tardio' || sh.rel.status === 'descubierto'));
+    const isSoonRel = !!(sh && !isNoRel && !isRelDone && !sh.carry && nowMin != null && nowMin >= sh.cut - 15);
+    const cls = (absent ? 'abs ' : '') + (sh ? ('shr' + (isNoRel ? ' norel-cell' : '')) : c.vacCover ? 'cam' : c.code === 'V' ? 'vac' : c.code === 'S' ? 'sin' : c.code === 'L' ? 'lock' : (c.sw ? 'cam' : '') + (c.alert ? ' warn' : '')) + (st ? ' ' + st.t : '');
     const label = sh && !sh.half ? sh.who.join(' / ') : c.vacCover ? c.name : c.code === 'V' ? 'Vacante' : c.code === 'S' ? 'Sin asignar' : c.code === 'L' ? 'Lockers' : c.name;
     const pend = c.sw && c.sw.real && c.sw.aprob === 'pendiente';
     const rest = restList(c).map((r) => `<span title="${REST_NAME[r.k]} · ${REST_DUR[r.k]} min"><i>${r.k.toUpperCase()}</i>${f12(r.s)}</span>`).join('');
     const tag = st ? `<span class="pc-tag">${st.t === 'now' ? REST_NAME[st.r.k] : 'en ' + (st.r.s - nowMin) + ' min'}</span>` : '';
     const swapped = !!(c.sw || c.vacCover || c.svcFrom || sh);
     const sub = c.svcFrom ? `cambio de servicio · por ${c.svcFrom}` : c.sw ? `cubre a ${c.titular}` : c.vacCover ? 'cubre vacante' : '';
+    const shBadge = isNoRel
+      ? `<span class="pc-chg norel" title="Retiro sin relevo: puesto descubierto">⚠ SIN RELEVO</span>`
+      : isRelDone
+        ? `<span class="pc-chg relok" title="${esc(relevoSummary(sh.rel).pill)}">½ ✓ relevo</span>`
+        : isSoonRel
+          ? `<span class="pc-chg soon-rel" title="Pendiente firma de relevo (corte ${h12(sh.cut)})">½ ✍ firma ${h12(sh.cut)}</span>`
+          : `<span class="pc-chg shr" title="Guardia compartida entre dos médicos">½ compartida</span>`;
+    const shBody = isNoRel
+      ? `<div class="pc-shr"><span class="norel-txt"><i>Salió ${esc(fmtCaracasHHMM(sh.rel.outAt))}</i> · ${esc(fmtMinDur(liveGapMin(sh.rel)))} vacío</span><span><i>Espera a</i> ${esc(sh.who[1] || sh.rel.docIn)}</span></div>`
+      : sh
+        ? `<div class="pc-shr" title="Guardia compartida: ${esc(sh.who[0])} ${h12(7 * 60)}–${h12(sh.cut)} · ${esc(sh.who[1])} ${h12(sh.cut)}–${h12(sh.end)}">${sh.who.map((n, i) => `<span class="${sh.half === i + 1 ? 'on' : ''}"><i>${i + 1}.º ${i ? h12(sh.cut) + '–' + h12(sh.end) : h12(7 * 60) + '–' + h12(sh.cut)}</i> ${esc(n)}${n !== sh.orig[i] ? ` <small>(por ${esc(sh.orig[i])})</small>` : ''}</span>`).join('')}</div>`
+        : '';
     return `<div class="pcell ${cls}${swapped ? ' swp' : ''}" style="grid-row:${c.row};grid-column:${c.col}" data-q="${esc(normalize(c.name + ' ' + c.titular + ' ' + c.id + (sh ? ' ' + sh.who.join(' ') + ' ' + sh.orig.join(' ') : '')))}">
-      <div class="pc-top"><span class="pc-id">${esc(c.id)}</span>${c.area !== c.svc && c.area !== c.id ? `<span class="pc-area">${esc(c.area)}</span>` : ''}${sh ? `<span class="pc-chg shr" title="Guardia compartida entre dos médicos">½ compartida</span>` : swapped ? `<span class="pc-chg ${pend ? 'pend' : ''}" title="${pend ? 'Presencia sin autorizar' : c.svcFrom ? 'Cambio de servicio' : c.vacCover ? 'Vacante cubierta' : 'Cambio de guardia'}">⇄${absent ? '' : ' ' + (pend ? 'sin autorizar' : c.svcFrom ? 'servicio' : c.vacCover ? 'vacante' : 'cambio')}</span>` : ''}${absent ? '<span class="pc-abs">No asistió</span>' : ''}${tag}</div>
+      <div class="pc-top"><span class="pc-id">${esc(c.id)}</span>${c.area !== c.svc && c.area !== c.id ? `<span class="pc-area">${esc(c.area)}</span>` : ''}${sh ? shBadge : swapped ? `<span class="pc-chg ${pend ? 'pend' : ''}" title="${pend ? 'Presencia sin autorizar' : c.svcFrom ? 'Cambio de servicio' : c.vacCover ? 'Vacante cubierta' : 'Cambio de guardia'}">⇄${absent ? '' : ' ' + (pend ? 'sin autorizar' : c.svcFrom ? 'servicio' : c.vacCover ? 'vacante' : 'cambio')}</span>` : ''}${absent ? '<span class="pc-abs">No asistió</span>' : ''}${tag}</div>
       <b class="pc-name">${esc(label)}</b>
-      ${sh ? `<div class="pc-shr" title="Guardia compartida: ${esc(sh.who[0])} ${h12(7 * 60)}–${h12(sh.cut)} · ${esc(sh.who[1])} ${h12(sh.cut)}–${h12(sh.end)}">${sh.who.map((n, i) => `<span class="${sh.half === i + 1 ? 'on' : ''}"><i>${i + 1}.º ${i ? h12(sh.cut) + '–' + h12(sh.end) : h12(7 * 60) + '–' + h12(sh.cut)}</i> ${esc(n)}${n !== sh.orig[i] ? ` <small>(por ${esc(sh.orig[i])})</small>` : ''}</span>`).join('')}</div>` : `<span class="pc-sub pc-cov${sub || c.partial ? '' : c.alert ? ' al' : c.auto ? ' au' : ' ph'}" title="${esc(sub || c.partial || c.alert || (c.auto ? 'Puesto asignado automáticamente según la planificación' : ''))}">${sub ? esc(sub) : c.partial ? 'cambio parcial · ' + esc(c.partial) : c.alert ? '⚠ ' + esc(c.alert) : c.auto ? 'ubicado según planificación' : '&nbsp;'}</span>`}
+      ${sh ? shBody : `<span class="pc-sub pc-cov${sub || c.partial ? '' : c.alert ? ' al' : c.auto ? ' au' : ' ph'}" title="${esc(sub || c.partial || c.alert || (c.auto ? 'Puesto asignado automáticamente según la planificación' : ''))}">${sub ? esc(sub) : c.partial ? 'cambio parcial · ' + esc(c.partial) : c.alert ? '⚠ ' + esc(c.alert) : c.auto ? 'ubicado según planificación' : '&nbsp;'}</span>`}
       ${rest ? `<div class="pc-rest">${rest}</div>` : ''}
     </div>`;
   }
@@ -8783,12 +10019,50 @@ function medirHash() {
     $('tvTitle').textContent = `Mapa del call center · ${label}`;
     if (!m || m.noDay) {
       box.innerHTML = ''; $('mapBreaks').innerHTML = '';
+      if ($('mapRelevos')) { $('mapRelevos').hidden = true; $('mapRelevos').innerHTML = ''; }
       const why = !m ? `Aún no se han cargado los puestos de ${monthTitle(monthKeyOf(date))}.` : `El archivo de puestos de ${monthTitle(monthKeyOf(date))} no trae el día ${DAY_LABEL[dayName(date)]}.`;
       emp.hidden = false; emp.innerHTML = `<b>${esc(why)}</b><p class="muted">${can('cargarPlan') ? 'Pulse «Cargar puestos del mes» y elija el archivo Excel (hoja «Asignaciones»).' : 'Pídale al coordinador que cargue el archivo de puestos del mes.'}${mapState.error ? ' · ' + esc(mapState.error) : ''}</p>`;
       $('mapAlerts').hidden = true; $('mapLegend').textContent = '';
       return;
     }
     emp.hidden = true;
+    const relBar = $('mapRelevos');
+    if (relBar) {
+      const relItems = [];
+      for (const c of m.cells) {
+        const sh = c.share;
+        if (!sh || sh.carry) continue;
+        const rel = sh.rel;
+        const isNoRel = !!(rel && rel.status === 'sin_relevo');
+        const isDone = !!(rel && (rel.status === 'autorizado' || rel.status === 'tardio' || rel.status === 'descubierto'));
+        if (isDone) continue;
+        const nearOrPast = nowMin != null && nowMin >= sh.cut - 15;
+        if (!isNoRel && !nearOrPast) continue;
+        relItems.push({ id: c.id, docOut: sh.who[0], docIn: sh.who[1], cut: sh.cut, isNoRel, rel, minsToCut: nowMin != null ? sh.cut - nowMin : 0 });
+      }
+      relItems.sort((a, b) => (b.isNoRel ? 1 : 0) - (a.isNoRel ? 1 : 0) || a.cut - b.cut || a.id.localeCompare(b.id, 'es'));
+      if (!relItems.length) {
+        relBar.hidden = true; relBar.innerHTML = '';
+      } else {
+        const hasUrg = relItems.some((x) => x.isNoRel || x.minsToCut < 0);
+        const cuts = [...new Set(relItems.map((x) => f12(x.cut).toUpperCase()))].join(' / ');
+        relBar.className = 'map-rel-bar' + (hasUrg ? ' urgent' : '');
+        relBar.hidden = false;
+        relBar.innerHTML = `
+          <div class="map-rel-head">
+            <div class="map-rel-title">✍ RELEVOS DE GUARDIA COMPARTIDA · CORTE ${esc(cuts)} <i>${relItems.length} pendiente${relItems.length > 1 ? 's' : ''}</i></div>
+            <span class="map-rel-sub">Saliente y entrante deben acercarse juntos al puesto de la analista para firmar</span>
+          </div>
+          <div class="map-rel-items">${relItems.map((x) => {
+            const tag = x.isNoRel
+              ? `⚠ SIN RELEVO · salió ${fmtCaracasHHMM(x.rel.outAt)} (${fmtMinDur(liveGapMin(x.rel))} descubierto)`
+              : x.minsToCut > 0
+                ? `✍ Pasar a firmar · corte ${f12(x.cut)} (en ${x.minsToCut} min)`
+                : `✍ Pasar a firmar ahora · corte ${f12(x.cut)}`;
+            return `<div class="map-rel-item${x.isNoRel || x.minsToCut < 0 ? ' bad' : ''}"><b>${esc(x.id)}</b><span><b>${esc(x.docOut)}</b> → <b>${esc(x.docIn)}</b></span><span class="map-rel-tag">${esc(tag)}</span></div>`;
+          }).join('')}</div>`;
+      }
+    }
     const zones = [...new Set(m.cells.map((c) => c.svc))];
     box.innerHTML = zones.map((z) => {
       const cs = m.cells.filter((c) => c.svc === z), cols = Math.max(...cs.map((c) => c.col)), real = cs.filter((c) => c.code !== 'L');
@@ -8901,19 +10175,28 @@ function medirHash() {
           rows.push(`<tr>
           <td class="num"><b>${esc(target)}</b></td><td class="t-vac">Suplente de vacante (anterior al módulo)</td><td>${esc(svc)}</td>
           <td class="t-vac">Vacante por contratar #${n}</td><td class="t-ok">${esc(rec.substitute.trim())}</td>
-          <td class="num muted">${esc(rec.ts ? fmtStamp(rec.ts) : '—')}</td><td class="muted">${esc(rec.by || '—')}</td></tr>`);
+          <td class="num muted">${esc(rec.ts ? fmtStamp(rec.ts) : '—')}</td><td class="muted">${esc(rec.by || '—')}</td><td class="muted">—</td></tr>`);
           continue;
         }
         const isSub = rec.status === 'substitute';
         const who = (isSub ? rec.substitute : rec.shared) || '';
-        const missing = isSub ? !who.trim() : sharedNames(who).length < 2;
+        const parts = isSub ? [] : sharedNames(who);
+        const missing = isSub ? !who.trim() : parts.length < 2;
+        let relCell = '<td class="muted">—</td>';
+        if (!isSub && !missing) {
+          const rel = findRelevo(target, svc, doc), sum = relevoSummary(rel);
+          const signBtn = (!rel || rel.status === 'sin_relevo') && can('asistencia')
+            ? ` <button type="button" class="btn btn-sm btn-primary" data-rel-sign="1" data-date="${esc(target)}" data-svc="${esc(svc)}" data-titular="${esc(doc)}" data-out="${esc(parts[0])}" data-in="${esc(parts[1])}">${rel ? '✍ Llegada' : '✍ Firmar'}</button>` : '';
+          const viewBtn = rel ? ` <button type="button" class="btn btn-sm" data-rel-view="${esc(rel.id)}">Ver firma</button>` : '';
+          relCell = `<td><div style="display:flex;flex-wrap:wrap;align-items:center;gap:.35rem"><span class="rel-pill ${sum.cls}">${esc(sum.pill)}</span>${signBtn}${viewBtn}</div></td>`;
+        }
         rows.push(`<tr>
           <td class="num"><b>${esc(target)}</b></td>
           <td class="${isSub ? 't-warn' : 't-sh'}">${isSub ? 'Suplente (anterior al módulo)' : 'Turno compartido'}</td>
           <td>${esc(svc)}</td>
           <td class="t-bad">${esc(doc)}</td>
           <td class="${missing ? 't-warn' : 't-ok'}">${esc(who.trim() || 'Sin especificar')}${!isSub && who.trim() && missing ? ' (falta el segundo médico)' : ''}</td>
-          <td class="num muted">${esc(rec.ts ? fmtStamp(rec.ts) : '—')}</td><td class="muted">${esc(rec.by || '—')}</td></tr>`);
+          <td class="num muted">${esc(rec.ts ? fmtStamp(rec.ts) : '—')}</td><td class="muted">${esc(rec.by || '—')}</td>${relCell}</tr>`);
       }
     }
     for (const x of state.swaps || []) {
@@ -8922,9 +10205,9 @@ function medirHash() {
       rows.push(`<tr>
         <td class="num"><b>${esc(target)}</b></td><td class="${vac ? 't-vac' : 't-warn'}">${vac ? 'Suplente de vacante' : 'Suplente'} · cambio registrado${x.exc ? ' (excepción 72 h)' : ''}</td><td>${esc(x.svc)}</td>
         <td class="${vac ? 't-vac' : 't-bad'}">${esc(vac ? 'Vacante por contratar #' + x.titular.slice(VAC_PREFIX.length) : x.titular)}${x.slot !== 'full' ? ' (' + (x.slot === 'day' ? 'día' : 'noche') + ')' : ''}</td><td class="t-ok">${esc(x.receptor)}</td>
-        <td class="num muted">${esc(x.resAt ? fmtStamp(x.resAt) : '—')}</td><td class="muted">${esc(x.reqName)} → ${esc(x.resName)}</td></tr>`);
+        <td class="num muted">${esc(x.resAt ? fmtStamp(x.resAt) : '—')}</td><td class="muted">${esc(x.reqName)} → ${esc(x.resName)}</td><td class="muted">—</td></tr>`);
     }
-    body.innerHTML = rows.length ? rows.join('') : `<tr><td colspan="7" class="empty">No hay suplentes ni turnos compartidos registrados para ${esc(target)}.</td></tr>`;
+    body.innerHTML = rows.length ? rows.join('') : `<tr><td colspan="8" class="empty">No hay suplentes ni turnos compartidos registrados para ${esc(target)}.</td></tr>`;
   }
 
   /* =====================================================================
@@ -9463,7 +10746,55 @@ function medirHash() {
     const topSvc = allDocs.filter((d) => d.svcSwap > 0).sort((a, b) => b.svcSwap - a.svcSwap || a.name.localeCompare(b.name, 'es'));
     const svcRows = [...bySvc.values()].sort((a, b) => (b.sw + b.svcSw + b.sh) - (a.sw + a.svcSw + a.sh) || a.svc.localeCompare(b.svc, 'es'));
 
-    return { scope, month, label: scope === 'all' ? 'Todo el histórico' : monthTitle(month), swaps, svcSwaps, sharedEvents, unauthReal, excList, totalHours, allDocs, topCede, topShared, topCubre, topSvc, byDay, svcRows };
+    // Relevos firmados y compartidas sin firmar del periodo
+    const relList = (state.relevos || []).filter((r) => r && r.status !== 'anulado' && inPeriod(r.date));
+    const relMap = new Map(relList.map((r) => [relevoKey(r.date, r.svc, r.titular), r]));
+    const relRows = [];
+    for (const r of relList) {
+      relRows.push({
+        id: r.id, date: r.date, svc: r.svc, titular: r.titular, docOut: r.docOut, docIn: r.docIn,
+        cutTime: r.cutTime || relevoCutTime(r.svc), outAt: r.outAt, outMode: r.outMode, inAt: r.inAt,
+        lateMin: Number(r.lateMin) || 0, gapMin: liveGapMin(r), status: r.status, note: r.note || '', rel: r
+      });
+    }
+    for (const sh of sharedEvents) {
+      if (sh.parts.length < 2) continue;
+      const k = relevoKey(sh.date, sh.svc, sh.titular);
+      if (relMap.has(k)) continue;
+      relRows.push({
+        id: '', date: sh.date, svc: sh.svc, titular: sh.titular, docOut: sh.parts[0], docIn: sh.parts[1],
+        cutTime: relevoCutTime(sh.svc), outAt: '', outMode: '', inAt: '', lateMin: 0, gapMin: 0, status: 'pendiente', note: '', rel: null
+      });
+    }
+    relRows.sort((a, b) => b.date.localeCompare(a.date) || a.svc.localeCompare(b.svc, 'es'));
+
+    const relKpis = { auth: 0, noRelay: 0, late: 0, gapMin: 0, pend: 0 };
+    const relIncMap = new Map();
+    const getRelInc = (name) => {
+      const clean = String(name || '').trim();
+      if (!clean || /^NADIE$/i.test(clean)) return null;
+      const k = normalize(clean);
+      if (!relIncMap.has(k)) relIncMap.set(k, { name: clean, noRelay: 0, late: 0, gapMin: 0, lateMin: 0 });
+      return relIncMap.get(k);
+    };
+    for (const r of relRows) {
+      if (r.status === 'pendiente') { relKpis.pend++; continue; }
+      if (r.status === 'autorizado') relKpis.auth++;
+      if (r.status === 'tardio') { relKpis.auth++; relKpis.late++; }
+      if (r.status === 'sin_relevo' || r.status === 'descubierto') {
+        relKpis.noRelay++;
+        relKpis.gapMin += r.gapMin;
+        if (r.lateMin > 0) relKpis.late++;
+        const o = getRelInc(r.docOut); if (o) { o.noRelay++; o.gapMin += r.gapMin; }
+      }
+      if (r.lateMin > 0) {
+        const i = getRelInc(r.docIn); if (i) { i.late++; i.lateMin += r.lateMin; }
+      }
+    }
+    const topRelInc = [...relIncMap.values()].filter((x) => x.noRelay > 0 || x.late > 0)
+      .sort((a, b) => (b.noRelay * 3 + b.late) - (a.noRelay * 3 + a.late) || (b.gapMin + b.lateMin) - (a.gapMin + a.lateMin) || a.name.localeCompare(b.name, 'es'));
+
+    return { scope, month, label: scope === 'all' ? 'Todo el histórico' : monthTitle(month), swaps, svcSwaps, sharedEvents, unauthReal, excList, totalHours, allDocs, topCede, topShared, topCubre, topSvc, byDay, svcRows, relRows, relKpis, topRelInc };
   }
   function renderTopCard(title, sub, list, valFn, metaFn, barClass) {
     const top = list.slice(0, 12);
@@ -9512,6 +10843,45 @@ function medirHash() {
           <h3 class="title">Patrón por servicio</h3>
           <div class="table-wrap"><table class="sw-table"><thead><tr><th>Servicio</th><th class="r">Cambios guardia</th><th class="r">Cambios servicio</th><th class="r">Compartidas</th><th class="r">Total</th></tr></thead><tbody>${st.svcRows.length ? st.svcRows.map((x) => `<tr><td><b>${esc(x.svc)}</b></td><td class="r num">${x.sw}</td><td class="r num">${x.svcSw}</td><td class="r num">${x.sh}</td><td class="r num"><b>${x.sw + x.svcSw + x.sh}</b></td></tr>`).join('') : '<tr><td colspan="5" class="empty">Sin movimientos en este periodo.</td></tr>'}</tbody></table></div>
         </div>
+      </div>
+
+      <div class="card stack">
+        <div>
+          <h3 class="title">Control de Relevos · Guardias Compartidas <span class="chip num">${st.relRows.length}</span></h3>
+          <p class="muted">Auditoría de firmas digitales, puntualidad (0 min tolerancia) y tiempo de puesto descubierto. Pulse «Ver firma» para inspeccionar el comprobante.</p>
+        </div>
+        <div class="st-kpis">
+          <div class="st-kpi"><span class="st-kpi-l">Relevos autorizados</span><span class="st-kpi-n">${st.relKpis.auth}</span><span class="st-kpi-s">Con ambas firmas · 0 min descubiertos</span></div>
+          <div class="st-kpi ${st.relKpis.noRelay ? 'accent' : ''}"><span class="st-kpi-l">Retiros sin relevo</span><span class="st-kpi-n">${st.relKpis.noRelay}</span><span class="st-kpi-s">Salidas antes de llegar el reemplazo</span></div>
+          <div class="st-kpi ${st.relKpis.late ? 'warn' : ''}"><span class="st-kpi-l">Relevos tardíos</span><span class="st-kpi-n">${st.relKpis.late}</span><span class="st-kpi-s">Llegadas después de hora de corte</span></div>
+          <div class="st-kpi ${st.relKpis.gapMin ? 'accent' : ''}"><span class="st-kpi-l">Minutos descubiertos</span><span class="st-kpi-n">${fmtMinDur(st.relKpis.gapMin)}</span><span class="st-kpi-s">${st.relKpis.pend ? `${st.relKpis.pend} pendiente${st.relKpis.pend > 1 ? 's' : ''} de firma` : 'Sin puestos pendientes'}</span></div>
+        </div>
+        ${st.topRelInc.length ? renderTopCard('Top · Incumplimientos en relevos', 'Médicos con más retiros sin relevo o llegadas tardías en guardias compartidas.', st.topRelInc, (d) => d.noRelay * 3 + d.late, (d) => `${d.noRelay ? `<b>${d.noRelay}</b> sin relevo (${fmtMinDur(d.gapMin)})` : ''}${d.noRelay && d.late ? ' · ' : ''}${d.late ? `<b>${d.late}</b> tardío${d.late > 1 ? 's' : ''} (+${fmtMinDur(d.lateMin)})` : ''}`, '') : ''}
+        <div class="table-wrap">
+          <table class="sw-table">
+            <thead><tr><th>Fecha</th><th>Servicio</th><th>Saliente → Entrante</th><th>Corte</th><th>Salida</th><th>Llegada</th><th>Estado / Descubierto</th><th>Comprobante</th></tr></thead>
+            <tbody>${st.relRows.length ? st.relRows.map((r) => {
+              const sum = relevoSummary(r.rel);
+              const outTxt = r.outAt ? `${fmtCaracasHHMM(r.outAt)}${r.outMode === 'sin_relevo' ? ' (sin relevo)' : ''}` : '—';
+              const inTxt = r.inAt ? `${fmtCaracasHHMM(r.inAt)}${r.lateMin ? ` (+${fmtMinDur(r.lateMin)})` : ''}` : '—';
+              let act = '';
+              if (r.id) act += `<button type="button" class="btn btn-sm" data-rel-view="${esc(r.id)}">Ver firma</button>`;
+              if ((!r.id || r.status === 'sin_relevo') && can('asistencia')) {
+                act += ` <button type="button" class="btn btn-sm btn-primary" data-rel-sign="1" data-date="${esc(r.date)}" data-svc="${esc(r.svc)}" data-titular="${esc(r.titular)}" data-out="${esc(r.docOut)}" data-in="${esc(r.docIn)}">${r.status === 'sin_relevo' ? '✍ Llegada' : '✍ Firmar'}</button>`;
+              }
+              return `<tr>
+                <td class="num" style="white-space:nowrap"><b>${esc(r.date)}</b></td>
+                <td>${esc(r.svc)}</td>
+                <td><b>${esc(r.docOut)}</b> → <b>${esc(r.docIn)}</b><div class="muted" style="font-size:.74rem">Titular: ${esc(r.titular)}</div></td>
+                <td class="num">${esc(r.cutTime)}</td>
+                <td class="num" style="white-space:nowrap">${esc(outTxt)}</td>
+                <td class="num" style="white-space:nowrap">${esc(inTxt)}</td>
+                <td><span class="rel-pill ${sum.cls}">${esc(sum.pill)}</span></td>
+                <td style="white-space:nowrap">${act || '<span class="muted">—</span>'}</td>
+              </tr>`;
+            }).join('') : '<tr><td colspan="8" class="empty">Sin guardias compartidas ni actas de relevo en este periodo.</td></tr>'}</tbody>
+          </table>
+        </div>
       </div>`;
   }
   function exportSwapStats() {
@@ -9525,7 +10895,11 @@ function medirHash() {
       ['Guardias compartidas (medias guardias)', st.sharedEvents.length, st.label],
       ['Presencias sin autorizar pendientes', st.unauthReal.length, st.label],
       ['Excepciones de 72 horas', st.excList.length, st.label],
-      ['Médicos con movimiento', st.allDocs.length, st.label]
+      ['Médicos con movimiento', st.allDocs.length, st.label],
+      ['Relevos autorizados (con ambas firmas)', st.relKpis.auth, st.label],
+      ['Retiros sin relevo / descubiertos', st.relKpis.noRelay, st.label],
+      ['Relevos tardíos (> hora de corte)', st.relKpis.late, st.label],
+      ['Minutos totales de puesto descubierto', st.relKpis.gapMin, st.label]
     ];
     const ranking = [['Médico', 'Guardias cedidas', 'Horas cedidas', 'Guardias cubiertas', 'Horas cubiertas', 'Cadena máx. (h)', 'Compartidas (titular)', 'Compartidas (participación)', 'Cambios de servicio', 'Presencias sin autorizar']];
     st.allDocs.slice().sort((a, b) => (b.cede + b.sharedTit + b.svcSwap) - (a.cede + a.sharedTit + a.svcSwap) || a.name.localeCompare(b.name, 'es')).forEach((d) => {
@@ -9535,12 +10909,15 @@ function medirHash() {
     DAYS.forEach((d) => { const x = st.byDay[d]; days.push([DAY_LABEL[d], x.sw, x.svc, x.sh, x.sw + x.svc + x.sh]); });
     const svcs = [['Servicio', 'Cambios de guardia', 'Cambios de servicio', 'Guardias compartidas', 'Total']];
     st.svcRows.forEach((x) => svcs.push([x.svc, x.sw, x.svcSw, x.sh, x.sw + x.svcSw + x.sh]));
+    const relSheet = [['Fecha', 'Servicio', 'Titular', 'Saliente', 'Entrante', 'Corte', 'Hora salida', 'Modo salida', 'Hora llegada', 'Tardanza (min)', 'Descubierto (min)', 'Estado', 'Observación']];
+    st.relRows.forEach((r) => relSheet.push([r.date, r.svc, r.titular, r.docOut, r.docIn, r.cutTime, fmtCaracasHHMM(r.outAt), r.outMode || '—', fmtCaracasHHMM(r.inAt), r.lateMin, r.gapMin, relevoSummary(r.rel).pill, r.note || '']));
     const tag = st.scope === 'all' ? 'Historico' : st.month;
     download(`Estadisticas_Cambios_${tag}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buildXlsx([
       { name: 'Resumen KPIs', rows: kpis },
       { name: 'Ranking por médico', rows: ranking },
       { name: 'Patrón por día', rows: days },
-      { name: 'Patrón por servicio', rows: svcs }
+      { name: 'Patrón por servicio', rows: svcs },
+      { name: 'Relevos y firmas', rows: relSheet }
     ]));
   }
 
@@ -9612,7 +10989,11 @@ function medirHash() {
     $('swFState').addEventListener('change', renderSwaps);
     $('swFClear').addEventListener('click', () => { $('swFDoc').value = ''; $('swFState').value = 'active'; setSwRange('month'); });
     $('swXDay').addEventListener('click', () => exportSwaps('day')); $('swXMonth').addEventListener('click', () => exportSwaps('month')); $('swFDoc').addEventListener('input', renderSwaps);
-    $('swPane-stats').addEventListener('click', (e) => { const b = e.target.closest('[data-stscope]'); if (b) { swUi.stScope = b.dataset.stscope; renderSwapStats(); } });
+    $('swPane-stats').addEventListener('click', (e) => {
+      const rv = e.target.closest('[data-rel-view]'); if (rv) { openRelevoView(rv.dataset.relView); return; }
+      const rs = e.target.closest('[data-rel-sign]'); if (rs) { openRelevoSign({ date: rs.dataset.date, svc: rs.dataset.svc, titular: rs.dataset.titular, docOut: rs.dataset.out, docIn: rs.dataset.in }); return; }
+      const b = e.target.closest('[data-stscope]'); if (b) { swUi.stScope = b.dataset.stscope; renderSwapStats(); }
+    });
     $('stMonth').addEventListener('change', () => { swUi.stScope = 'month'; renderSwapStats(); });
     $('stExport').addEventListener('click', exportSwapStats);
     $('swTables').addEventListener('click', onSwapAction);
@@ -10094,7 +11475,20 @@ function medirHash() {
       if (b) openDocFromAlert(b);
     };
     $('bell72List').addEventListener('click', onAlertListClick);
-    $('bellPendBox').addEventListener('click', (e) => { if (e.target.closest('#btnBellGoSwaps')) { closeDialog($('bellDialog')); switchTab('cambios'); } });
+    $('bellPendBox').addEventListener('click', (e) => {
+      const rb = e.target.closest('[data-bell-rel-sign]');
+      if (rb) {
+        closeDialog($('bellDialog'));
+        if (can('asistencia')) openRelevoSign({ date: rb.dataset.date, svc: rb.dataset.svc, titular: rb.dataset.titular, docOut: rb.dataset.out, docIn: rb.dataset.in });
+        else if (rb.dataset.relId) openRelevoView(rb.dataset.relId);
+        return;
+      }
+      if (e.target.closest('#btnBellGoSwaps')) { closeDialog($('bellDialog')); switchTab('cambios'); }
+    });
+    $('relevoTray').addEventListener('click', (e) => {
+      const rv = e.target.closest('[data-rel-view]'); if (rv) { openRelevoView(rv.dataset.relView); return; }
+      const rs = e.target.closest('[data-rel-sign]'); if (rs) { openRelevoSign({ date: rs.dataset.date, svc: rs.dataset.svc, titular: rs.dataset.titular, docOut: rs.dataset.out, docIn: rs.dataset.in }); }
+    });
     $('btnAlert72Detail').addEventListener('click', openAlert72Dialog);
     $('btnNotify72').addEventListener('click', requestSystemNotifications);
     $('alert72List').addEventListener('click', onAlertListClick);
@@ -10226,6 +11620,28 @@ function medirHash() {
     $('monthDialog').addEventListener('close', () => finishMonth(null));
 
     $('subDateSelect').addEventListener('change', renderSubstitutes);
+    $('subsTable').addEventListener('click', (e) => {
+      const rv = e.target.closest('[data-rel-view]'); if (rv) { openRelevoView(rv.dataset.relView); return; }
+      const rs = e.target.closest('[data-rel-sign]'); if (rs) { openRelevoSign({ date: rs.dataset.date, svc: rs.dataset.svc, titular: rs.dataset.titular, docOut: rs.dataset.out, docIn: rs.dataset.in }); }
+    });
+    $('relevoSignForm').addEventListener('submit', submitRelevoSeal);
+    $('relBtnNoRelay').addEventListener('click', submitRelevoNoRelay);
+    $('relSignCancel').addEventListener('click', () => closeDialog($('relevoSignDialog')));
+    $('relevoSignDialog').addEventListener('close', () => { clearInterval(relSignClockTimer); relSignClockTimer = null; });
+    $('relClrOut').addEventListener('click', () => { if (padOut) padOut.clear(); });
+    $('relClrIn').addEventListener('click', () => { if (padIn) padIn.clear(); });
+    $('relViewReset').addEventListener('click', onRelevoReset);
+    $('relViewSignIn').addEventListener('click', () => {
+      const rel = relViewCurrent; if (!rel) return;
+      closeDialog($('relevoViewDialog'));
+      openRelevoSign({ date: rel.date, svc: rel.svc, titular: rel.titular, docOut: rel.docOut, docIn: rel.docIn });
+    });
+    window.addEventListener('resize', () => {
+      if ($('relevoSignDialog') && $('relevoSignDialog').open) {
+        if (padOut && !$('relPadWrapOut').hidden) padOut.resize();
+        if (padIn && !$('relPadWrapIn').hidden) padIn.resize();
+      }
+    });
     $('histSubnav').addEventListener('click', (e) => { const b = e.target.closest('[data-histtab]'); if (b) setHistSubTab(b.dataset.histtab); });
     $('dfRangeBar').addEventListener('click', (e) => { const b = e.target.closest('[data-dfrange]'); if (b) applyDfRange(b.dataset.dfrange); });
     const onDfCustomDate = () => {
@@ -10330,6 +11746,8 @@ function medirHash() {
       if (!state.session || document.hidden) return;
       if (mapState.tv) tvTick();
       if (state.tab === 'mapa' && !$('puestosDialog').open) paintMap();
+      if (state.tab === 'asistencia' || state.tab === 'amdEmd') renderRelevoTray();
+      updateBellBadge();
     };
     setTimeout(mapMinuteTick, 60000 - (Date.now() % 60000) + 250);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && state.session && state.tab === 'mapa') { if (mapState.tv) tvTick(); paintMap(); } });
@@ -10338,7 +11756,7 @@ function medirHash() {
   /* =====================================================================
      PWA: INSTALACIÓN Y ACTUALIZACIÓN AUTOMÁTICA (ESCRITORIO + TABLET APK)
      ===================================================================== */
-  const APP_VERSION = '2.0.9';
+  const APP_VERSION = '2.1.0';
   const pwa = { prompt: null, reg: null, lastCheck: 0, remoteVer: '' };
   const isHttpApp = () => location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 
