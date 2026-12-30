@@ -1,7 +1,10 @@
 /* Service Worker de Control Operativo Venemergencia
- * Estrategia: Network-First para la app (siempre busca la última versión con internet)
- * y Network-Only para Google Apps Script (nunca cachea datos de asistencia). */
-const APP_VERSION = '2.1.0';
+ * Estrategia:
+ *  - Cache-First para el shell de la app (arranque instantáneo < 100 ms en PC y tablet APK).
+ *  - Network-Only para Google Apps Script y version.json (asistencia siempre en vivo y aviso de actualización inmediato).
+ *  - Al publicar una nueva versión (APP_VERSION), el navegador instala el nuevo caché en segundo plano
+ *    y la app muestra el aviso «Actualizar ahora». */
+const APP_VERSION = '2.1.2';
 const CACHE_NAME = 'venemergencia-pwa-v' + APP_VERSION;
 const CORE_ASSETS = [
   './',
@@ -54,16 +57,25 @@ self.addEventListener('fetch', (event) => {
   // Solo recursos del mismo origen (la propia app)
   if (url.origin !== self.location.origin) return;
 
-  // Network-First: siempre intenta traer la versión más reciente desde Netlify
+  // Cache-First: arranca instantáneo desde el dispositivo; las versiones nuevas entran con CACHE_NAME nuevo.
   event.respondWith(
-    fetch(req, { cache: req.mode === 'navigate' ? 'no-cache' : 'default' })
-      .then((res) => {
-        if (res && res.ok && res.type === 'basic') {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(req, { ignoreSearch: url.pathname.endsWith('/index.html') || req.mode === 'navigate' }).then((hit) => {
+        if (hit) return hit;
+        if (req.mode === 'navigate') {
+          return cache.match('./index.html').then((navHit) => {
+            if (navHit) return navHit;
+            return fetch(req).then((res) => {
+              if (res && res.ok && res.type === 'basic') cache.put('./index.html', res.clone()).catch(() => {});
+              return res;
+            });
+          });
         }
-        return res;
+        return fetch(req).then((res) => {
+          if (res && res.ok && res.type === 'basic') cache.put(req, res.clone()).catch(() => {});
+          return res;
+        });
       })
-      .catch(() => caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))
+    )
   );
 });

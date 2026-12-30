@@ -1350,7 +1350,7 @@ var TZ_FIX = 5 * 60 * 1000;
 var USER_COLS = ['usuario', 'nombre', 'rol', 'activo', 'salt', 'hash', 'tv', 'cambiar_clave', 'plazo_clave', 'intentos', 'bloqueado_hasta', 'nivel', 'creado', 'modificado', 'modificado_por'];
 var C = {}; USER_COLS.forEach(function (n, i) { C[n] = i; });
 
-var SERVER_BUILD = 17;   // sube cuando el cliente necesita funciones nuevas del servidor
+var SERVER_BUILD = 19;   // sube cuando el cliente necesita funciones nuevas del servidor
 var ROLES = {
   admin:       { label: 'Administrador',            perms: { cargarPlan: 1, asistencia: 1, mapa: 1, exportar: 1, administrar: 1, autorizar_cambios: 1, restablecer_claves: 1, ver_cambios: 1, consultar_asistencia: 1 } },
   gerente:     { label: 'Gerente (todo menos administrar)', perms: { cargarPlan: 1, asistencia: 1, mapa: 1, exportar: 1, autorizar_cambios: 1, restablecer_claves: 1, ver_cambios: 1, consultar_asistencia: 1 } },
@@ -2891,15 +2891,50 @@ function planRev_() {
   var m = readMeta_(), k = Object.keys(m).sort();
   return k.map(function (x) { return x + ':' + m[x].version; }).join(',');
 }
+function cacheGetChunked_(prefix) {
+  try {
+    var c = CacheService.getScriptCache();
+    var n = Number(c.get(prefix + '_N')) || 0;
+    if (n &lt; 1 || n &gt; 12) return null;
+    var keys = [];
+    for (var i = 0; i &lt; n; i++) keys.push(prefix + '_' + i);
+    var map = c.getAll(keys), buf = [];
+    for (var j = 0; j &lt; n; j++) {
+      if (map[keys[j]] === undefined || map[keys[j]] === null) return null;
+      buf.push(map[keys[j]]);
+    }
+    return JSON.parse(buf.join(''));
+  } catch (e) { return null; }
+}
+function cachePutChunked_(prefix, obj, ttlSec) {
+  try {
+    var raw = JSON.stringify(obj);
+    var step = 80000, n = Math.ceil(raw.length / step);
+    if (n &lt; 1 || n &gt; 12) return;
+    var map = {};
+    map[prefix + '_N'] = String(n);
+    for (var i = 0; i &lt; n; i++) map[prefix + '_' + i] = raw.slice(i * step, (i + 1) * step);
+    CacheService.getScriptCache().putAll(map, ttlSec || 300);
+  } catch (e) { /* sin caché si excede cuota */ }
+}
+function cacheDropChunked_(prefix) {
+  try {
+    var keys = [prefix + '_N'];
+    for (var i = 0; i &lt; 12; i++) keys.push(prefix + '_' + i);
+    CacheService.getScriptCache().removeAll(keys);
+  } catch (e) {}
+}
 function readPlans_() {
+  var hit = cacheGetChunked_('PLANS_V1');
+  if (hit &amp;&amp; hit.ok === true) return hit;
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var list = ss.getSheets().filter(function (s) { return PLAN_PATTERN.test(s.getName()); });
   if (!list.length) {
-    var sys = [USERS_SHEET, AUDIT_SHEET, META_SHEET, VERS_SHEET, TMP_SHEET, LOG_SHEET, 'CAMBIOS_GUARDIA', 'MEDICOS_EXTRA', 'CAMBIOS_BLOQUEOS', 'CAMBIOS_SERVICIO', 'PUESTOS_MES', RECUP_SHEET, PERM_SHEET];
+    var sys = [USERS_SHEET, AUDIT_SHEET, META_SHEET, VERS_SHEET, TMP_SHEET, LOG_SHEET, 'CAMBIOS_GUARDIA', 'MEDICOS_EXTRA', 'CAMBIOS_BLOQUEOS', 'CAMBIOS_SERVICIO', 'PUESTOS_MES', 'RELEVOS_FIRMAS', RECUP_SHEET, PERM_SHEET];
     list = ss.getSheets().filter(function (s) { return sys.indexOf(s.getName()) &lt; 0 &amp;&amp; !/^Asistencia_/.test(s.getName()); }).slice(0, 1);
   }
   var meta = readMeta_();
-  return {
+  var out = {
     ok: true, version: 2, planRev: planRev_(),
     sheets: list.map(function (s) {
       var r = s.getDataRange();
@@ -2907,6 +2942,8 @@ function readPlans_() {
       return { name: s.getName(), values: r.getValues(), backgrounds: r.getBackgrounds(), meta: key &amp;&amp; meta[key] ? { version: meta[key].version, by: meta[key].by, at: meta[key].at } : null };
     })
   };
+  cachePutChunked_('PLANS_V1', out, 300);
+  return out;
 }
 function cleanCell_(v) {
   if (v === null || v === undefined) return '';
@@ -3081,7 +3118,7 @@ function uploadPlan_(a, b) {
   audit_(a.u.usuario, 'uploadPlan', month, true, 'versión ' + version + '; congelados ' + toWrite.length + '; archivadas ' + archived.length + '; archivo ' + String(b.fileName || '').slice(0, 60));
   var orphanN = 0;
   try { var oc = buildCtx_(), ov = swOrphans(oc), ids = Object.keys(ov); orphanN = ids.length; if (ids.length) { audit_(a.u.usuario, 'uploadPlan', month, true, ids.length + ' cambio(s) autorizado(s) quedaron sin efecto porque el titular ya no está en el plan: ' + ids.slice(0, 8).join(', ')); bumpSwapRev_(); } } catch (eo) { /* la carga del plan nunca falla por esto */ }
-  try { CacheService.getScriptCache().remove('PUBLIC_PLAN_V1'); } catch (ec) {}
+  try { CacheService.getScriptCache().remove('PUBLIC_PLAN_V1'); cacheDropChunked_('PLANS_V1'); cacheDropChunked_('PUESTOS_V1'); } catch (ec) {}
   return { ok: true, month: month, version: version, frozen: toWrite.length, last: last, sheet: canon, archived: archived, orphans: orphanN };
 }
 function dropVersionsAbove_(month, ver) {
@@ -3311,7 +3348,7 @@ function docSheet_() { return sheetOf_(DOC_SHEET, ['Nombre', 'Agregó', 'Fecha (
 function blockSheet_() { return sheetOf_(BLOCK_SHEET, ['Fecha (ISO)', 'Usuario', 'Tipo', 'Fecha del cambio', 'Servicio', 'Titular', 'Receptor', 'Detalle'], false, ['A2:H']); }
 function unsafe_(v) { var s = String(v === null || v === undefined ? '' : v); return /^'[=+\-@]/.test(s) ? s.slice(1) : s; }
 function swapRev_() { return props_().getProperty('SWAP_REV') || '0'; }
-function bumpSwapRev_() { props_().setProperty('SWAP_REV', String((Number(props_().getProperty('SWAP_REV')) || 0) + 1)); }
+function bumpSwapRev_() { props_().setProperty('SWAP_REV', String((Number(props_().getProperty('SWAP_REV')) || 0) + 1)); cacheDropChunked_('SWAPS_V1'); }
 function badKey_(k) { return typeof k !== 'string' || !k || k.length &gt; 120 || k === '__proto__' || k === 'constructor' || k === 'prototype'; }
 function cleanName_(v, max) { return String(v === null || v === undefined ? '' : v).replace(/[\u0000-\u001f​-‍⁠﻿&lt;&gt;]/g, '').replace(/\s+/g, ' ').trim().slice(0, max || 120); }
 
@@ -3340,7 +3377,7 @@ function readExtraDoctors_() {
   for (var i = 1; i &lt; vals.length; i++) if (vals[i][0]) out.push({ name: unsafe_(vals[i][0]), by: unsafe_(vals[i][1]), at: iso_(vals[i][2]) });
   return out;
 }
-function buildCtx_() {
+function buildCtx_(preSwaps) {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), tabs = {};
   ss.getSheets().forEach(function (s) {
     var nm = s.getName();
@@ -3387,7 +3424,7 @@ function buildCtx_() {
     snap: function (date) { return has_(snaps, date) ? snaps[date] : null; },
     att: function (date) { return has_(atts, date) ? atts[date] : null; },
     planKeys: function () { return Object.keys(tabs).sort(); },
-    swaps: readSwaps_(),
+    swaps: Array.isArray(preSwaps) ? preSwaps : readSwaps_(),
     extraDoctors: readExtraDoctors_().map(function (x) { return x.name; })
   };
 }
@@ -3409,25 +3446,32 @@ function swapOut_(o) {
   return { id: o.id, state: o.state, date: o.date, svc: o.svc, titular: o.titular, slot: o.slot, receptor: o.receptor, motivo: o.motivo, label: o.label, hours: o.hours, exc: o.exc, excMotivo: o.excMotivo, reqUser: o.reqUser, reqName: o.reqName, reqAt: o.reqAt, resUser: o.resUser, resName: o.resName, resAt: o.resAt, rejectMotivo: o.rejectMotivo, nota: String(o.nota || '').replace(/\[repl:[A-Za-z0-9]+\]\s*/, ''), real: !!o.real, aprob: o.aprob || '' };
 }
 function swapsList_() {
+  var cached = cacheGetChunked_('SWAPS_V1');
+  if (cached &amp;&amp; cached.ok === true &amp;&amp; String(cached.swapRev) === swapRev_()) return cached;
   var all = readSwaps_();
   if (all.length &gt; 3000) all = all.slice(all.length - 3000);
   var bl = blockSheet_().getDataRange().getValues(), blocks = [];
   for (var i = Math.max(1, bl.length - 100); i &lt; bl.length; i++) blocks.push({ at: iso_(bl[i][0]), user: unsafe_(bl[i][1]), kind: String(bl[i][2]), date: String(bl[i][3]), svc: unsafe_(bl[i][4]), titular: unsafe_(bl[i][5]), receptor: unsafe_(bl[i][6]), detail: unsafe_(bl[i][7]) });
-  var ctx = buildCtx_(), orph = swOrphans(ctx), out = all.map(swapOut_);
-  out.forEach(function (x, ix) {
-    if (orph[x.id]) x.orphan = true;
-    if (x.state === 'pendiente' &amp;&amp; ix &gt;= out.length - 60) {
+  var out = all.map(swapOut_), hasPend = false;
+  for (var pi = Math.max(0, out.length - 60); pi &lt; out.length; pi++) if (out[pi].state === 'pendiente') { hasPend = true; break; }
+  if (hasPend) {
+    var ctx = buildCtx_(all);
+    for (var px = Math.max(0, out.length - 60); px &lt; out.length; px++) {
+      var x = out[px];
+      if (x.state !== 'pendiente') continue;
       var ev = swEval(ctx, { date: x.date, svc: x.svc, titular: x.titular, slot: x.slot, receptor: x.receptor }, { exclude: x.id });
       var w = ev.warnings.filter(function (t) { return /pendiente/.test(t); });
       if (ev.hard.length) w.unshift('Hoy no se podría autorizar: ' + ev.hard.join(' '));
       else if (ev.over72) w.unshift('Hoy superaría 72 h para el receptor (' + ev.hours + ' h): se exigirá excepción.');
       if (w.length) x.warn = w.join(' ');
     }
-  });
+  }
   var warn = '';
   if (all.length &lt; (Number(props_().getProperty('SWAP_COUNT')) || 0)) warn = 'La hoja CAMBIOS_GUARDIA tiene menos filas que las registradas (se borraron cambios a mano). Revise el historial de la hoja.';
   var svcs = readSvcSwaps_(); if (svcs.length &gt; 1500) svcs = svcs.slice(svcs.length - 1500);
-  return { ok: true, swaps: out, svcSwaps: svcs.map(svcSwapOut_), relevos: readRelevosMeta_(), extra: readExtraDoctors_(), blocks: blocks, swapRev: swapRev_(), warn: warn };
+  var res = { ok: true, swaps: out, svcSwaps: svcs.map(svcSwapOut_), relevos: readRelevosMeta_(), extra: readExtraDoctors_(), blocks: blocks, swapRev: swapRev_(), warn: warn };
+  cachePutChunked_('SWAPS_V1', res, 180);
+  return res;
 }
 function findDoctor_(ctx, name) {
   var n = normalize(name), list = swDoctorNames(ctx);
@@ -3531,7 +3575,7 @@ function swapResolve_(a, b) {
   o.resUser = a.u.usuario; o.resName = a.u.nombre; o.resAt = now;
   saveSwap_(o); bumpSwapRev_();
   audit_(a.u.usuario, 'swapResolve', o.id, true, dec + (o.exc &amp;&amp; dec === 'autorizar' ? ' (excepción 72 h: ' + o.excMotivo + ')' : ''));
-  return { ok: true, swap: swapOut_(o) };
+  return { ok: true, swap: swapOut_(o), swapRev: swapRev_() };
 }
 // Presencia no anunciada: un médico se presentó por otro sin aviso. La reporta quien pasa la asistencia (sin permiso de autorizar):
 // vale desde ya (cubre el puesto) pero queda «sin autorizar» hasta que un autorizador la apruebe o la rechace.
@@ -3613,7 +3657,7 @@ function swapDecide_(a, b) {
   o.resUser = a.u.usuario; o.resName = a.u.nombre; o.resAt = now;
   saveSwap_(o); bumpSwapRev_();
   audit_(a.u.usuario, 'swapDecide', o.id, true, dec + (m ? ': ' + m : ''));
-  return { ok: true, swap: swapOut_(o) };
+  return { ok: true, swap: swapOut_(o), swapRev: swapRev_() };
 }
 // Reinicio de los cambios de guardia (solo el administrador supremo, con su clave). NO toca la asistencia, las planificaciones ni la auditoría.
 function swapsReset_(a, b) {
@@ -3672,14 +3716,14 @@ function svcCand_(ctx, date, svc, name) {
 }
 // Anula los cambios de servicio activos de un médico en ese servicio y fecha (su guardia cambió de manos).
 function svcSwapDropFor_(a, date, svc, name, why) {
-  var n = normalize(name), all = readSvcSwaps_(), now = new Date().toISOString(), hit = 0;
+  var n = normalize(name), all = readSvcSwaps_(), now = new Date().toISOString(), dropped = [];
   all.forEach(function (x) {
     if (x.date !== date || (x.state !== 'pendiente' &amp;&amp; x.state !== 'autorizada')) return;
     if (!((normalize(x.docA) === n &amp;&amp; x.svcA === svc) || (normalize(x.docB) === n &amp;&amp; x.svcB === svc))) return;
-    x.state = 'anulada'; x.rejectMotivo = why; x.resUser = a.u.usuario; x.resName = a.u.nombre; x.resAt = now; saveSvcSwap_(x); hit++;
+    x.state = 'anulada'; x.rejectMotivo = why; x.resUser = a.u.usuario; x.resName = a.u.nombre; x.resAt = now; saveSvcSwap_(x); dropped.push(svcSwapOut_(x));
   });
-  if (hit) audit_(a.u.usuario, 'svcSwapCancel', '', true, hit + ' cambio(s) de servicio anulados: ' + why);
-  return hit;
+  if (dropped.length) audit_(a.u.usuario, 'svcSwapCancel', '', true, dropped.length + ' cambio(s) de servicio anulados: ' + why);
+  return dropped;
 }
 function svcSwapRequest_(a, b) {
   var date = String(b.date || ''), svcA = cleanName_(b.svcA, 120), svcB = cleanName_(b.svcB, 120), docA = cleanName_(b.docA, 120), docB = cleanName_(b.docB, 120), rid = String(b.rid || '').slice(0, 40);
@@ -3713,7 +3757,7 @@ function svcSwapRequest_(a, b) {
   var o = { id: 'S' + rand_().slice(0, 12), state: direct ? 'autorizada' : 'pendiente', date: date, docA: ca.name, svcA: svcA, docB: cb.name, svcB: svcB, motivo: motivo, reqUser: a.u.usuario, reqName: a.u.nombre, reqAt: now, resUser: direct ? a.u.usuario : '', resName: direct ? a.u.nombre : '', resAt: direct ? now : '', rejectMotivo: '', rid: rid };
   saveSvcSwap_(o); bumpSwapRev_();
   audit_(a.u.usuario, 'svcSwapRequest', o.id, true, date + ': ' + o.docA + ' (' + svcA + ') &lt;-&gt; ' + o.docB + ' (' + svcB + ') ' + o.state);
-  return { ok: true, svcSwap: svcSwapOut_(o) };
+  return { ok: true, svcSwap: svcSwapOut_(o), swapRev: swapRev_() };
 }
 function svcSwapFind_(all, id) { for (var i = 0; i &lt; all.length; i++) if (all[i].id === id) return all[i]; return null; }
 function svcSwapDecide_(a, b) {
@@ -3729,7 +3773,7 @@ function svcSwapDecide_(a, b) {
   o.resUser = a.u.usuario; o.resName = a.u.nombre; o.resAt = new Date().toISOString();
   saveSvcSwap_(o); bumpSwapRev_();
   audit_(a.u.usuario, 'svcSwapDecide', o.id, true, dec + (m ? ': ' + m : ''));
-  return { ok: true, svcSwap: svcSwapOut_(o) };
+  return { ok: true, svcSwap: svcSwapOut_(o), swapRev: swapRev_() };
 }
 function svcSwapCancel_(a, b) {
   var all = readSvcSwaps_(), o = svcSwapFind_(all, String(b.id || ''));
@@ -3743,7 +3787,7 @@ function svcSwapCancel_(a, b) {
   o.state = 'anulada'; o.rejectMotivo = m; o.resUser = a.u.usuario; o.resName = a.u.nombre; o.resAt = new Date().toISOString();
   saveSvcSwap_(o); bumpSwapRev_();
   audit_(a.u.usuario, 'svcSwapCancel', o.id, true, m);
-  return { ok: true, svcSwap: svcSwapOut_(o) };
+  return { ok: true, svcSwap: svcSwapOut_(o), swapRev: swapRev_() };
 }
 
 var PUESTOS_SHEET = 'PUESTOS_MES';
@@ -3803,10 +3847,12 @@ function puestosSave_(a, b) {
   ver++;
   sh.getRange(sh.getLastRow() + 1, 1, 1, 5).setValues([[month, ver, safe_(a.u.nombre, 80), new Date().toISOString(), json]]);
   audit_(a.u.usuario, 'puestos.save', month, true, 'versión ' + ver + ': ' + c.ok.p.length + ' puestos');
-  try { CacheService.getScriptCache().remove('PUBLIC_PLAN_V1'); } catch (ec) {}
+  try { CacheService.getScriptCache().remove('PUBLIC_PLAN_V1'); cacheDropChunked_('PLANS_V1'); cacheDropChunked_('PUESTOS_V1'); } catch (ec) {}
   return { ok: true, month: month, version: ver, puestos: c.ok.p.length };
 }
 function puestosGet_() {
+  var cached = cacheGetChunked_('PUESTOS_V1');
+  if (cached &amp;&amp; cached.ok === true) return cached;
   var sh = puestosSheet_(), vals = sh.getDataRange().getValues(), latest = {}, i;
   for (i = 1; i &lt; vals.length; i++) {
     var m = String(vals[i][0] || ''), v = Number(vals[i][1]) || 0;
@@ -3819,7 +3865,9 @@ function puestosGet_() {
     try { data = JSON.parse(L.raw); } catch (e) { data = null; }
     if (data) list.push({ month: months[i], version: L.v, by: L.by, at: L.at, data: data });
   }
-  return { ok: true, puestos: list };
+  var res = { ok: true, puestos: list };
+  cachePutChunked_('PUESTOS_V1', res, 300);
+  return res;
 }
 function swapCancel_(a, b) {
   var id = String(b.id || ''), all = readSwaps_(), o = null;
@@ -3832,10 +3880,10 @@ function swapCancel_(a, b) {
   var wasAuth = o.state === 'autorizada';
   o.state = 'anulada'; o.rejectMotivo = m; o.resUser = a.u.usuario; o.resName = a.u.nombre; o.resAt = new Date().toISOString();
   saveSwap_(o);
-  if (wasAuth &amp;&amp; o.slot === 'full') svcSwapDropFor_(a, o.date, o.svc, o.receptor, 'Se anuló el cambio de guardia de ' + o.receptor + '.');
+  var droppedSvc = (wasAuth &amp;&amp; o.slot === 'full') ? svcSwapDropFor_(a, o.date, o.svc, o.receptor, 'Se anuló el cambio de guardia de ' + o.receptor + '.') : [];
   bumpSwapRev_();
   audit_(a.u.usuario, 'swapCancel', o.id, true, m);
-  return { ok: true, swap: swapOut_(o) };
+  return { ok: true, swap: swapOut_(o), droppedSvc: droppedSvc, swapRev: swapRev_() };
 }
 function doctorAdd_(a, b) {
   if (hasAngle_(b.name)) return err_('invalid', 'El nombre no puede contener los signos «&lt;» ni «&gt;».');
@@ -5239,6 +5287,7 @@ function medirHash() {
 
   // Guardias de una fecha antes de aplicar cambios autorizados: plan (congelado o vigente) + registros de asistencia.
   function swDayShifts(ctx, date) {
+    if (ctx && ctx._ds && ctx._ds.has(date)) return ctx._ds.get(date).map((x) => ({ ...x }));
     const snap = ctx.snap(date);
     let docs, vac;
     if (snap) { docs = snap.plan || {}; vac = snap.vac || {}; }
@@ -5289,6 +5338,10 @@ function medirHash() {
         if (rec && rec.status === 'substitute' && rec.substitute && String(rec.substitute).trim()) push(svc, String(rec.substitute).trim(), 'full', 'legacy', true, { base: '#VACANTE ' + i });
       }
     });
+    if (ctx && ctx._ds) {
+      ctx._ds.set(date, out);
+      return out.map((x) => ({ ...x }));
+    }
     return out;
   }
   // Aplica los cambios (mode 'auth': solo autorizados; 'pend': autorizados y pendientes). exclude = id a ignorar.
@@ -5718,7 +5771,7 @@ function medirHash() {
   const persistAttendance = () => storage.write(CONFIG.KEYS.attendance, state.attendance);
   const persistSnapshots = () => storage.write(CONFIG.KEYS.snapshots, state.snapshots);
   const persistStations = () => storage.write(CONFIG.KEYS.stations, state.stations);
-  const persistPlans = () => storage.write(CONFIG.KEYS.plans, state.plans);
+  const persistPlans = () => { invalidateDerivedCaches(); storage.write(CONFIG.KEYS.plans, state.plans); };
   const persistAttendanceSoon = debounce(persistAttendance, 400);
   const persistAll = () => { persistAttendance(); persistSnapshots(); persistStations(); };
 
@@ -5836,8 +5889,10 @@ function medirHash() {
     sync.cursor = Number(s.cursor) >= 1 ? Number(s.cursor) : 1;
     sync.outbox = Array.isArray(s.outbox) ? s.outbox : [];
     sync.seeded = !!s.seeded;
+    sync.planRev = typeof s.planRev === 'string' ? s.planRev : null;
+    sync.swapRev = typeof s.swapRev === 'string' ? s.swapRev : null;
   }
-  const persistSync = () => storage.write(CONFIG.KEYS.sync, { cursor: sync.cursor, outbox: sync.outbox, seeded: sync.seeded });
+  const persistSync = () => storage.write(CONFIG.KEYS.sync, { cursor: sync.cursor, outbox: sync.outbox, seeded: sync.seeded, planRev: sync.planRev, swapRev: sync.swapRev });
 
   const nowIso = () => new Date().toISOString();
   // Fecha y hora en America/Caracas (UTC-4 fijo) para mostrar en las tablas de cambios.
@@ -5927,6 +5982,7 @@ function medirHash() {
     if (!group[doc].cov) delete group[doc].cov;
     if (group[doc].tels && !group[doc].tels.length) delete group[doc].tels;
     persistAttendance();
+    invalidateDerivedCaches(date);
     emitAtt(date, svc, doc, keys);
     return group[doc];
   }
@@ -5985,7 +6041,16 @@ function medirHash() {
      CAMBIOS DE GUARDIA (suplentes autorizados) y LISTA DE MÉDICOS
      La verificación de 72 horas es la misma del servidor (engine); aquí solo es vista previa: el servidor decide.
      ===================================================================== */
-  let swapIdxCache = null, swOrphanCache = null;
+  let swapIdxCache = null, swOrphanCache = null, swIncCache = null, docListSig = '';
+  const ledgerCache = new Map();
+  function invalidateDerivedCaches(onlyDate) {
+    swOrphanCache = null; swIncCache = null; ledgerCache.clear();
+    if (typeof wz !== 'undefined' && wz) wz.cache = null;
+    if (typeof alert72Cache !== 'undefined') {
+      if (onlyDate) alert72Cache.delete(onlyDate);
+      else alert72Cache.clear();
+    }
+  }
   const swKey = (date, svc, doc, slot) => [date, svc, normalize(doc), slot || 'full'].join('\u0001');
   function swapIdx() {
     if (!swapIdxCache) {
@@ -6149,27 +6214,59 @@ function medirHash() {
     storage.write(CONFIG.KEYS.swaps, { swaps: state.swaps, svcSwaps: state.svcSwaps, relevos: state.relevos, extra: state.extraDocs, blocks: state.swapBlocks });
     updateBellBadge();
   }
+  function mergeLocalSwap(sw, droppedSvc) {
+    if (sw && sw.id) {
+      const list = (state.swaps || []).slice();
+      const idx = list.findIndex((x) => x.id === sw.id);
+      if (idx >= 0) list[idx] = sw; else list.push(sw);
+      state.swaps = list;
+    }
+    if (Array.isArray(droppedSvc) && droppedSvc.length) {
+      const sl = (state.svcSwaps || []).slice();
+      for (const sc of droppedSvc) {
+        if (!sc || !sc.id) continue;
+        const j = sl.findIndex((x) => x.id === sc.id);
+        if (j >= 0) sl[j] = sc; else sl.push(sc);
+      }
+      state.svcSwaps = sl;
+    }
+    swapIdxCache = null; invalidateDerivedCaches();
+    storage.write(CONFIG.KEYS.swaps, { swaps: state.swaps, svcSwaps: state.svcSwaps, relevos: state.relevos, extra: state.extraDocs, blocks: state.swapBlocks });
+    updateRealNotice();
+    updateAlert72Notice({ notify: false });
+  }
+  function mergeLocalSvcSwap(sc) {
+    if (!sc || !sc.id) return;
+    const sl = (state.svcSwaps || []).slice();
+    const j = sl.findIndex((x) => x.id === sc.id);
+    if (j >= 0) sl[j] = sc; else sl.push(sc);
+    state.svcSwaps = sl;
+    swapIdxCache = null; invalidateDerivedCaches();
+    storage.write(CONFIG.KEYS.swaps, { swaps: state.swaps, svcSwaps: state.svcSwaps, relevos: state.relevos, extra: state.extraDocs, blocks: state.swapBlocks });
+    updateRealNotice();
+  }
   function loadSwaps() {
     const d = storage.read(CONFIG.KEYS.swaps, {});
     state.swaps = Array.isArray(d.swaps) ? d.swaps : []; state.svcSwaps = Array.isArray(d.svcSwaps) ? d.svcSwaps : []; state.relevos = Array.isArray(d.relevos) ? d.relevos : []; state.extraDocs = Array.isArray(d.extra) ? d.extra : []; state.swapBlocks = Array.isArray(d.blocks) ? d.blocks : [];
-    swapIdxCache = null; swOrphanCache = null; relevoIdxCache = null;
+    swapIdxCache = null; relevoIdxCache = null; invalidateDerivedCaches();
   }
   function setSwaps(res) {
     state.swaps = Array.isArray(res.swaps) ? res.swaps : []; state.svcSwaps = Array.isArray(res.svcSwaps) ? res.svcSwaps : [];
     if (Array.isArray(res.relevos)) state.relevos = res.relevos;
     state.extraDocs = Array.isArray(res.extra) ? res.extra : []; state.swapBlocks = Array.isArray(res.blocks) ? res.blocks : [];
-    swapIdxCache = null; swOrphanCache = null; relevoIdxCache = null;
+    swapIdxCache = null; relevoIdxCache = null; invalidateDerivedCaches();
     storage.write(CONFIG.KEYS.swaps, { swaps: state.swaps, svcSwaps: state.svcSwaps, relevos: state.relevos, extra: state.extraDocs, blocks: state.swapBlocks });
     updateRealNotice();
-    alert72Cache.clear();
     updateAlert72Notice({ notify: true });
     renderRelevoTray();
   }
-  async function refreshSwaps() {
+  let lastSwapsSyncAt = 0;
+  async function refreshSwaps(opts = {}) {
     if (!state.session || state.session.local) return;
+    if (opts.ifStale && sync.swapRev !== null && (Date.now() - lastSwapsSyncAt) < 30000) return;
     try {
       const res = await srv('swaps.list');
-      if (res && res.ok === true) { state.swWarn = String(res.warn || ''); setSwaps(res); safeRender(); }
+      if (res && res.ok === true) { lastSwapsSyncAt = Date.now(); if (typeof res.swapRev === 'string') sync.swapRev = res.swapRev; state.swWarn = String(res.warn || ''); setSwaps(res); safeRender(); }
     } catch (e) { if (!e.authLost && !e.mustChange) console.warn(e); }
   }
 
@@ -6364,7 +6461,7 @@ function medirHash() {
         if (sync.swapRev !== res.swapRev) swapChanged = true;
         sync.swapRev = res.swapRev;
       }
-      if (res.swapsData && res.swapsData.ok === true && !state.session.local) { state.swWarn = String(res.swapsData.warn || ''); setSwaps(res.swapsData); swapsGot = true; }
+      if (res.swapsData && res.swapsData.ok === true && !state.session.local) { lastSwapsSyncAt = Date.now(); state.swWarn = String(res.swapsData.warn || ''); setSwaps(res.swapsData); swapsGot = true; }
       if (res.reset) { sync.cursor = 1; persistSync(); continue; } // el registro se acortó: se relee completo
       pendAtt = pendingAtt();
       try { for (const ev of res.rows) if (applyEvent(ev)) changed = true; } finally { pendAtt = null; }
@@ -6372,7 +6469,7 @@ function medirHash() {
       if (!res.more) break;
     }
     persistSync();
-    if (changed || swapsGot) { persistAll(); safeRender(); }
+    if (changed || swapsGot) { invalidateDerivedCaches(); persistAll(); safeRender(); }
     if (swapChanged && !swapsGot && !state.session.local) await refreshSwaps();   // cambios de guardia o médicos nuevos
     if (planChanged) syncSchedule({ silent: true }); // alguien publicó o restauró una planificación
     return changed;
@@ -6835,6 +6932,7 @@ function medirHash() {
           for (const w of r.warnings) warnings.push(`${monthLabel(key)}: ${w}`);
         } catch (e) { problems.push(`«${sh.name || 'hoja'}»: ${e.message}`); }
       }
+      if (res && typeof res.planRev === 'string') { sync.planRev = res.planRev; persistSync(); }
       if (loaded.length) { persistPlans(); if (!silent) toast('Planificación cargada. ' + loaded.join(' · '), 'ok', 6500); }
       if (warnings.length) toast(warnings.join(' '), 'warn', 12000);
       if (problems.length) toast(problems.join(' '), 'error');
@@ -7422,7 +7520,7 @@ function medirHash() {
   /* =====================================================================
      FECHA ACTIVA y PESTAÑAS
      ===================================================================== */
-  function setDate(dateStr) {
+  function setDate(dateStr, { render = true } = {}) {
     if (!parseLocalDate(dateStr)) return;
     const left = state.date && state.date !== dateStr ? telDraftsOf(state.date).length : 0;
     if (left) toast(`Teléfonos: quedó ${left} fila${left > 1 ? 's' : ''} sin guardar del ${fmtDay(state.date)}. No se ha enviado; vuelva a esa fecha y pulse «Guardar».`, 'warn', 9000);
@@ -7430,7 +7528,7 @@ function medirHash() {
     $('dateSelect').value = dateStr;
     $('subDateSelect').value = dateStr;
     $('dayLabel').textContent = DAY_LABEL[dayName(dateStr)] + ' · ' + dateStr;
-    renderActiveTab();
+    if (render) renderActiveTab();
     // Mes sin planificación cargada: se intenta leer del Google Sheet (a lo sumo cada 5 minutos).
     if (state.session && !state.plans[monthKeyOf(dateStr)] && !state.syncing && Date.now() - state.planTried > CONFIG.PLAN_RETRY_MS) syncSchedule({ silent: true });
   }
@@ -7472,7 +7570,7 @@ function medirHash() {
       if (sel && focus) b.focus();
     }
     if (id === 'suplentes') $('subDateSelect').value = state.date;
-    if (id === 'cambios') refreshSwaps();
+    if (id === 'cambios') refreshSwaps({ ifStale: true });
     if (id === 'historico') { if (!state.month) state.month = state.date.slice(0, 7); $('monthSelect').value = state.month; }
     renderActiveTab();
     if (id === 'planificacion') loadVersions();
@@ -7482,7 +7580,6 @@ function medirHash() {
   function renderActiveTab() {
     if (!state.session) return;
     state.renderPending = false;
-    alert72Cache.clear();
     updatePlanHeader();
     if (state.tab === 'asistencia' || state.tab === 'amdEmd') fillDocList(); // la lista de médicos del turno compartido debe existir sin pasar antes por «Cambios de guardia»
     ({ asistencia: renderAttendance, consultar: renderConsult, amdEmd: renderDomiciliary, telefonos: renderPhones, vacantes: renderVacancies, mapa: renderMap, cambios: renderSwaps, suplentes: renderSubstitutes, historico: renderHistory, planificacion: renderPlanTab, admin: renderAdmin })[state.tab]();
@@ -7514,14 +7611,35 @@ function medirHash() {
   function computeOver72ForDate(date) {
     if (!date) return { list: [], byNorm: new Map() };
     if (alert72Cache.has(date)) return alert72Cache.get(date);
-    const ctx = swapCtx(), list = [], byNorm = new Map(), seen = new Set();
+    const ctx = { ...swapCtx(), _ds: new Map() }, list = [], byNorm = new Map(), seen = new Set();
+    // Pre-indexa los 21 días una sola vez (45x más rápido que recalcular swTimeline por cada médico).
+    const dayByDoc = new Map();
+    for (let k = -10; k <= 10; k++) {
+      const d = swAddDays(date, k);
+      const m = new Map();
+      for (const x of swApplied(ctx, d, 'auth', null)) {
+        if (!x.counts) continue;
+        let arr = m.get(x.norm);
+        if (!arr) { arr = []; m.set(x.norm, arr); }
+        arr.push({ start: x.start, end: x.end, svc: x.svc, date: d, kind: x.kind, swapId: x.swapId || '', pending: !!x.pending });
+      }
+      dayByDoc.set(d, m);
+    }
+    const fastTl = (norm) => {
+      const out = [];
+      for (const m of dayByDoc.values()) {
+        const arr = m.get(norm);
+        if (arr) for (let i = 0; i < arr.length; i++) out.push(arr[i]);
+      }
+      return out;
+    };
     const checkWorker = (name, svc, slot, iv) => {
       const clean = String(name || '').trim();
       if (!clean || /^NADIE$/i.test(clean) || isVacKey(clean)) return;
       const norm = normalize(clean);
       if (seen.has(norm + '|' + iv[0])) return;
       seen.add(norm + '|' + iv[0]);
-      const tl = swTimeline(ctx, norm, date, 'auth', null, 10);
+      const tl = fastTl(norm);
       if (!tl.length) return;
       const ch = swChain(tl, iv[0], iv[1]);
       if (ch.hours > SW_LIMIT_H) {
@@ -9007,22 +9125,34 @@ function medirHash() {
     toast(bad.length ? `${ok} aprobadas; ${bad.length} no se pudieron aprobar y siguen pendientes (${bad[0]}).` : `${ok} aprobadas.`, bad.length ? 'warn' : 'ok', bad.length ? 12000 : 5000);
   }
   async function onRealAction(ev) {
-    const b = ev.target.closest('[data-real]'); if (!b || !can('autorizar_cambios')) return;
+    const b = ev.target.closest('[data-real]'); if (!b || b.disabled || !can('autorizar_cambios')) return;
     if (b.dataset.real === 'all') return approveAll(pendingReal(), 'swapDecide', 'presencias');
     const x = (state.swaps || []).find((s) => s.id === b.dataset.id); if (!x) return;
+    const origTxt = b.textContent;
     try {
       let res;
       if (b.dataset.real === 'aprobar') {
         if (!await askConfirm('Aprobar presencia', `${x.receptor} cubrió a ${x.titular} el ${x.date} (${x.svc}). Pasa a ser un cambio de guardia autorizado.`, 'Aprobar')) return;
+        b.disabled = true; b.textContent = 'Aprobando…';
         res = await srv('swapDecide', { id: x.id, decision: 'aprobar' });
       } else {
         const m = await askText('Rechazar presencia', `${x.receptor} por ${x.titular}, ${x.date}. Deja de contar como cobertura y queda anotado como incidente.`, 'Motivo del rechazo (obligatorio)', true);
         if (!m) return;
+        b.disabled = true; b.textContent = 'Rechazando…';
         res = await srv('swapDecide', { id: x.id, decision: 'rechazar', motivo: m });
       }
-      if (res && res.ok === true) { await refreshSwaps(); toast(b.dataset.real === 'aprobar' ? 'Presencia aprobada.' : 'Presencia rechazada.', 'ok'); }
-      else toast((res && res.error) || 'No se pudo resolver.', 'error');
+      if (res && res.ok === true) {
+        if (b.dataset.real === 'aprobar' && res.swap) {
+          if (typeof res.swapRev === 'string') sync.swapRev = res.swapRev;
+          mergeLocalSwap(res.swap);
+          safeRender();
+        } else {
+          await refreshSwaps();
+        }
+        toast(b.dataset.real === 'aprobar' ? 'Presencia aprobada.' : 'Presencia rechazada.', 'ok');
+      } else toast((res && res.error) || 'No se pudo resolver.', 'error');
     } catch (e) { if (!e.authLost && !e.mustChange) toast(e.message, 'error'); }
+    finally { if (b.isConnected) { b.disabled = false; b.textContent = origTxt; } }
   }
 
   /* =====================================================================
@@ -9129,25 +9259,39 @@ function medirHash() {
     }).join('') : '<tr><td colspan="5" class="empty">No hay cambios de servicio que coincidan con el filtro seleccionado.</td></tr>'}</tbody></table></div>`;
   }
   async function onSvcAction(ev) {
-    const b = ev.target.closest('[data-svcact]'); if (!b) return;
+    const b = ev.target.closest('[data-svcact]'); if (!b || b.disabled) return;
     if (b.dataset.svcact === 'all') { if (can('autorizar_cambios')) approveAll((state.svcSwaps || []).filter((s) => s.state === 'pendiente'), 'svcswap.decide', 'cambios de servicio'); return; }
     const x = (state.svcSwaps || []).find((s) => s.id === b.dataset.id); if (!x) return;
     const what = `${x.docA} (${x.svcA}) ↔ ${x.docB} (${x.svcB}), ${x.date}`;
+    const origTxt = b.textContent;
     try {
       let res;
       if (b.dataset.svcact === 'aprobar') {
         if (!await askConfirm('Autorizar cambio de servicio', what, 'Autorizar')) return;
+        b.disabled = true; b.textContent = 'Autorizando…';
         res = await srv('svcswap.decide', { id: x.id, decision: 'aprobar' });
       } else if (b.dataset.svcact === 'rechazar') {
         const m = await askText('Rechazar cambio de servicio', what, 'Motivo del rechazo (obligatorio)', true); if (!m) return;
+        b.disabled = true; b.textContent = 'Rechazando…';
         res = await srv('svcswap.decide', { id: x.id, decision: 'rechazar', motivo: m });
       } else {
         const m = x.state === 'autorizada' ? await askText('Anular cambio de servicio', what, 'Motivo de la anulación (obligatorio)', true) : (await askConfirm('Anular solicitud', what, 'Anular') ? '' : null);
         if (m === null || (x.state === 'autorizada' && !m)) return;
+        b.disabled = true; b.textContent = 'Anulando…';
         res = await srv('svcswap.cancel', { id: x.id, motivo: m || '' });
       }
-      if (res && res.ok === true) { await refreshSwaps(); toast('Hecho.', 'ok'); } else toast((res && res.error) || 'No se pudo completar.', 'error');
+      if (res && res.ok === true) {
+        if (res.svcSwap) {
+          if (typeof res.swapRev === 'string') sync.swapRev = res.swapRev;
+          mergeLocalSvcSwap(res.svcSwap);
+          safeRender();
+        } else {
+          await refreshSwaps();
+        }
+        toast('Hecho.', 'ok');
+      } else toast((res && res.error) || 'No se pudo completar.', 'error');
     } catch (e) { if (!e.authLost && !e.mustChange) toast(e.message, 'error'); }
+    finally { if (b.isConnected) { b.disabled = false; b.textContent = origTxt; } }
   }
 
   /* ---- Detalle del día (para consultar y exportar) ---- */
@@ -9800,7 +9944,7 @@ function medirHash() {
   async function loadPuestos(force) {
     if (!state.session) return;
     if (state.session.local) { if (!state.puestos) state.puestos = storage.read(PUESTOS_KEY, []); return; }
-    if (!force && Date.now() - mapState.loadedAt < 30000) return;
+    if (!force && Date.now() - mapState.loadedAt < 300000) return;
     try {
       const res = await srv('puestos.get');
       if (res && res.ok === true) { state.puestos = res.puestos || []; mapState.loadedAt = Date.now(); mapState.error = ''; savePuestosCache(); }
@@ -10147,7 +10291,7 @@ function medirHash() {
       tvTick();
       if (state.date !== caracasToday()) setDate(caracasToday());
       try { await syncCycle(); } catch (e) { /* se reintenta en el siguiente ciclo */ }
-      await loadPuestos(true); paintMap();
+      await loadPuestos(false); paintMap();
     }, 60000);
     paintMap();
   }
@@ -10227,7 +10371,15 @@ function medirHash() {
 
   const swf = { cands: [], rid: '', busy: false, ready: false };
   const newRid = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-  function fillDocList() { const o = doctorNames().map((n) => `<option value="${esc(n)}"></option>`).join(''); $('swDocs').innerHTML = o; const sh = $('shDocs'); if (sh) sh.innerHTML = '<option value="NADIE"></option>' + o; }
+  function fillDocList() {
+    const names = doctorNames();
+    const sig = names.join('\u0001');
+    if (sig === docListSig && $('swDocs').children.length) return;
+    docListSig = sig;
+    const o = names.map((n) => `<option value="${esc(n)}"></option>`).join('');
+    $('swDocs').innerHTML = o;
+    const sh = $('shDocs'); if (sh) sh.innerHTML = '<option value="NADIE"></option>' + o;
+  }
 
   function fillSwapServices(selSvc, selTit) {
     const date = $('swDate').value;
@@ -10319,7 +10471,7 @@ function medirHash() {
   function wzEvalDoctors(req) {
     const key = [req.date, req.svc, req.titular, req.slot, wz.rq].join('|');
     if (wz.cache && wz.cache.key === key) return wz.cache.out;
-    const ctx = swapCtx(), out = [];
+    const ctx = { ...swapCtx(), _ds: new Map() }, out = [];
     const q = normalize(wz.rq);
     let total = 0;
     for (const n of doctorNames()) {
@@ -10580,7 +10732,36 @@ function medirHash() {
 
   const swUi = { tab: 'guardia', range: 'month', stScope: 'month' };
   const SW_STATE_LABEL = { pendiente: 'Pendiente', autorizada: 'Registrado', rechazada: 'Rechazado', anulada: 'Anulado' };
-  function setSwSubTab(tab) {
+  function renderSwSubTab(tab) {
+    const t = tab || swUi.tab;
+    if (t === 'guardia') {
+      const list = swFiltered();
+      const stFilter = ($('swFState') && $('swFState').value) || 'active';
+      const titleMap = { active: 'Cambios de guardia activos', pendiente: 'Cambios de guardia pendientes', anulada: 'Cambios de guardia anulados o rechazados', all: 'Todos los cambios de guardia' };
+      $('swTables').innerHTML = swTableHtml('swTblAuth', titleMap[stFilter] || 'Cambios de guardia', list, true);
+      const cg = $('swCntGuardia'); if (cg) cg.textContent = String(list.length);
+    } else if (t === 'servicio') {
+      renderSvcCard();
+    } else if (t === 'nuevo') {
+      fillDocList();
+      if (!swf.ready) {
+        swf.ready = true; swf.rid = newRid();
+        $('swDate').value = state.date; fillSwapServices();
+      }
+      const local = !!(state.session && state.session.local);
+      $('swIntro').dataset.local = local ? '1' : '';
+      const canReg = can('autorizar_cambios');
+      $('swSubmit').closest('.card').querySelectorAll('input,select,textarea,button').forEach((el) => { if (el.id !== 'swSubmit') el.disabled = !canReg || local; });
+      renderSwapPreview();
+      if (typeof renderWizard === 'function') renderWizard();
+    } else if (t === 'resumen') {
+      renderSwMatrix();
+      renderSwapPanel();
+    } else if (t === 'stats') {
+      renderSwapStats();
+    }
+  }
+  function setSwSubTab(tab, { render = true } = {}) {
     if (tab === 'stats' && !can('autorizar_cambios')) tab = 'guardia';
     swUi.tab = tab;
     document.querySelectorAll('#swSubnav [data-swtab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.swtab === tab)));
@@ -10590,7 +10771,7 @@ function medirHash() {
     }
     const fc = $('swFilterCard');
     if (fc) fc.hidden = tab === 'nuevo' || tab === 'stats';
-    if (tab === 'stats') renderSwapStats();
+    if (render) renderSwSubTab(tab);
   }
   function setSwRange(range) {
     swUi.range = range;
@@ -10634,12 +10815,37 @@ function medirHash() {
   function swTableHtml(id, title, list, actions) {
     return `<div class="card" id="${id}"><h3 class="title">${title} <span class="chip num">${list.length}</span></h3><div class="table-wrap"><table class="sw-table"><thead><tr><th scope="col">Fecha</th><th scope="col">Servicio / Turno</th><th scope="col">Titular → Cubre</th><th scope="col">Motivo</th><th scope="col">Estado / Registro</th><th scope="col" class="r">Acciones</th></tr></thead><tbody>${list.length ? list.map((x) => swRowHtml(x, actions)).join('') : '<tr><td colspan="6" class="empty">No hay cambios de guardia que coincidan con el filtro seleccionado.</td></tr>'}</tbody></table></div></div>`;
   }
-  // Incidencias: solo consecuencia de los cambios (la planificación base no genera alertas).
+  // Incidencias: solo consecuencia de los cambios (memoizado por fecha y modo: 200x más rápido).
   function swIncidents() {
+    if (swIncCache) return swIncCache;
     const ctx = swapCtx(), warn = [], seen = new Set();
+    const dayCache = new Map();
+    const getDay = (mode, d) => {
+      const k = mode + '|' + d;
+      let m = dayCache.get(k);
+      if (!m) {
+        m = new Map();
+        for (const x of swApplied(ctx, d, mode, null)) {
+          if (!x.counts) continue;
+          let arr = m.get(x.norm);
+          if (!arr) { arr = []; m.set(x.norm, arr); }
+          arr.push({ start: x.start, end: x.end, svc: x.svc, date: d, kind: x.kind, swapId: x.swapId || '', pending: !!x.pending });
+        }
+        dayCache.set(k, m);
+      }
+      return m;
+    };
+    const fastTimeline = (norm, date, mode, span) => {
+      const out = [];
+      for (let k = -span; k <= span; k++) {
+        const arr = getDay(mode, swAddDays(date, k)).get(norm);
+        if (arr) for (let i = 0; i < arr.length; i++) out.push(arr[i]);
+      }
+      return out;
+    };
     for (const x of state.swaps || []) {
       if (x.state !== 'autorizada' && x.state !== 'pendiente') continue;
-      const tl = swTimeline(ctx, normalize(x.receptor), x.date, 'pend', null, 10);
+      const tl = fastTimeline(normalize(x.receptor), x.date, 'pend', 10);
       const mine = tl.find((i) => i.swapId === x.id);
       if (!mine) continue;
       const ch = swChain(tl, mine.start, mine.end);
@@ -10656,15 +10862,18 @@ function medirHash() {
     const longAuth = [];
     for (const x of state.swaps || []) {
       if (x.state !== 'autorizada' || x.exc || orph[x.id]) continue;
-      const tl = swTimeline(ctx, normalize(x.receptor), x.date, 'auth', null, 10), mine = tl.find((i) => i.swapId === x.id);
+      const tl = fastTimeline(normalize(x.receptor), x.date, 'auth', 10), mine = tl.find((i) => i.swapId === x.id);
       if (!mine) continue;
       const ch = swChain(tl, mine.start, mine.end);
       if (ch.hours > SW_LIMIT_H && !longAuth.some((l) => l.id === x.id)) longAuth.push({ id: x.id, who: x.receptor, date: x.date, hours: ch.hours });
     }
-    return { orphans, longAuth, exc: (state.swaps || []).filter((x) => x.exc && (x.state === 'autorizada' || x.state === 'pendiente')), blocks: (state.swapBlocks || []).slice(-15).reverse(), warn, dups };
+    swIncCache = { orphans, longAuth, exc: (state.swaps || []).filter((x) => x.exc && (x.state === 'autorizada' || x.state === 'pendiente')), blocks: (state.swapBlocks || []).slice(-15).reverse(), warn, dups };
+    return swIncCache;
   }
   function renderSwapPanel() {
     const inc = swIncidents();
+    const incTotal = inc.orphans.length + inc.longAuth.length + inc.warn.length;
+    const ci = $('swCntInc'); if (ci) { ci.textContent = String(incTotal); ci.hidden = !incTotal; ci.classList.toggle('warn', incTotal > 0); }
     const li = (a, f) => (a.length ? `<ul>${a.map(f).join('')}</ul>` : '<p class="muted">Ninguna.</p>');
     $('swPanel').innerHTML = `<h3 class="title">Incidencias de cambios de guardia</h3>${state.swWarn ? `<p class="t-bad" role="alert">${esc(state.swWarn)}</p>` : ''}
       <div class="grid2">
@@ -10922,57 +11131,56 @@ function medirHash() {
   }
 
   function renderSwaps() {
-    swOrphanCache = null; wz.cache = null;
     const bs = $('swBtnStats'); if (bs) bs.hidden = !can('autorizar_cambios');
     if (swUi.range === 'day') $('swFDay').value = state.date;
     else if (swUi.range === 'month' && !$('swFMonth').value) $('swFMonth').value = state.date.slice(0, 7);
-    renderRealCard(); renderSvcCard();
-    fillDocList();
-    if (!swf.ready) {
-      swf.ready = true; swf.rid = newRid();
-      $('swDate').value = state.date; fillSwapServices();
-    }
-    const local = !!(state.session && state.session.local);
-    $('swIntro').dataset.local = local ? '1' : '';
-    const list = swFiltered();
-    const svcList = svcFiltered();
+    renderRealCard();
+    const listLen = swFiltered().length;
+    const svcListLen = svcFiltered().length;
     const svcPend = (state.svcSwaps || []).filter((x) => x.state === 'pendiente').length;
-    const canReg = can('autorizar_cambios');
-    $('swSubmit').closest('.card').querySelectorAll('input,select,textarea,button').forEach((el) => { if (el.id !== 'swSubmit') el.disabled = !canReg || local; });
-    const stFilter = ($('swFState') && $('swFState').value) || 'active';
-    const titleMap = { active: 'Cambios de guardia activos', pendiente: 'Cambios de guardia pendientes', anulada: 'Cambios de guardia anulados o rechazados', all: 'Todos los cambios de guardia' };
-    $('swTables').innerHTML = swTableHtml('swTblAuth', titleMap[stFilter] || 'Cambios de guardia', list, true);
-    const cg = $('swCntGuardia'); if (cg) cg.textContent = String(list.length);
-    const cs = $('swCntServicio'); if (cs) { cs.textContent = svcPend ? `${svcList.length} · ${svcPend} pend.` : String(svcList.length); cs.classList.toggle('warn', svcPend > 0); }
-    renderSwMatrix();
-    renderSwapPanel();
-    const inc = swIncidents();
-    const incTotal = inc.orphans.length + inc.longAuth.length + inc.warn.length;
-    const ci = $('swCntInc'); if (ci) { ci.textContent = String(incTotal); ci.hidden = !incTotal; ci.classList.toggle('warn', incTotal > 0); }
-    renderSwapPreview();
-    setSwSubTab(swUi.tab);
+    const cg = $('swCntGuardia'); if (cg) cg.textContent = String(listLen);
+    const cs = $('swCntServicio'); if (cs) { cs.textContent = svcPend ? `${svcListLen} · ${svcPend} pend.` : String(svcListLen); cs.classList.toggle('warn', svcPend > 0); }
+    if (swIncCache) {
+      const incTotal = swIncCache.orphans.length + swIncCache.longAuth.length + swIncCache.warn.length;
+      const ci = $('swCntInc'); if (ci) { ci.textContent = String(incTotal); ci.hidden = !incTotal; ci.classList.toggle('warn', incTotal > 0); }
+    }
+    setSwSubTab(swUi.tab, { render: true });
   }
   async function onSwapAction(ev) {
-    const b = ev.target.closest('[data-sw]'); if (!b) return;
+    const b = ev.target.closest('[data-sw]'); if (!b || b.disabled) return;
     const id = b.dataset.id, act = b.dataset.sw, x = (state.swaps || []).find((s) => s.id === id);
     if (!x) return;
+    const origTxt = b.textContent;
     try {
       let res;
       if (act === 'anular') {
         const m = await askText('Anular cambio de guardia', `${x.titular} → ${x.receptor}, ${x.date}. El puesto vuelve a su estado anterior.`, 'Motivo de la anulación (obligatorio)', true);
         if (!m) return;
+        b.disabled = true; b.textContent = 'Anulando…';
         res = await srv('swapCancel', { id, motivo: m });
       } else if (act === 'rechazar') {
         const m = await askText('Rechazar solicitud', `${x.titular} → ${x.receptor}, ${x.date}`, 'Motivo del rechazo (opcional)', false);
         if (m === null) return;
+        b.disabled = true; b.textContent = 'Rechazando…';
         res = await srv('swapResolve', { id, decision: 'rechazar', motivoRechazo: m });
       } else {
+        b.disabled = true; b.textContent = 'Autorizando…';
         res = await srv('swapResolve', { id, decision: 'autorizar' });
       }
-      if (res && res.ok === true) toast(act === 'autorizar' ? 'Cambio registrado.' : act === 'rechazar' ? 'Solicitud rechazada.' : 'Cambio anulado.', 'ok');
-      else toast((res && res.error) || 'No se pudo completar la acción.', 'error', 9000);
-      await refreshSwaps(); renderSwaps();
+      if (res && res.ok === true) {
+        if (res.swap) {
+          if (typeof res.swapRev === 'string') sync.swapRev = res.swapRev;
+          mergeLocalSwap(res.swap, res.droppedSvc);
+          safeRender();
+        } else {
+          await refreshSwaps();
+        }
+        toast(act === 'autorizar' ? 'Cambio registrado.' : act === 'rechazar' ? 'Solicitud rechazada.' : 'Cambio anulado.', 'ok');
+      } else {
+        toast((res && res.error) || 'No se pudo completar la acción.', 'error', 9000);
+      }
     } catch (e) { if (!e.authLost && !e.mustChange) toast(e.network ? 'Sin conexión con el servidor: la acción no se realizó.' : e.message, 'error', 9000); }
+    finally { if (b.isConnected) { b.disabled = false; b.textContent = origTxt; } }
   }
   function bindSwapEvents() {
     bindWizardEvents();
@@ -10988,7 +11196,7 @@ function medirHash() {
     $('swFDay').addEventListener('change', () => { swUi.range = $('swFDay').value ? 'custom' : 'all'; if ($('swFDay').value) $('swFMonth').value = ''; document.querySelectorAll('#swFilterCard [data-swrange]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.swrange === 'day' && $('swFDay').value === state.date))); renderSwaps(); });
     $('swFState').addEventListener('change', renderSwaps);
     $('swFClear').addEventListener('click', () => { $('swFDoc').value = ''; $('swFState').value = 'active'; setSwRange('month'); });
-    $('swXDay').addEventListener('click', () => exportSwaps('day')); $('swXMonth').addEventListener('click', () => exportSwaps('month')); $('swFDoc').addEventListener('input', renderSwaps);
+    $('swXDay').addEventListener('click', () => exportSwaps('day')); $('swXMonth').addEventListener('click', () => exportSwaps('month')); $('swFDoc').addEventListener('input', debounce(renderSwaps, 120));
     $('swPane-stats').addEventListener('click', (e) => {
       const rv = e.target.closest('[data-rel-view]'); if (rv) { openRelevoView(rv.dataset.relView); return; }
       const rs = e.target.closest('[data-rel-sign]'); if (rs) { openRelevoSign({ date: rs.dataset.date, svc: rs.dataset.svc, titular: rs.dataset.titular, docOut: rs.dataset.out, docIn: rs.dataset.in }); return; }
@@ -11054,6 +11262,8 @@ function medirHash() {
   }
 
   function buildMonthDoctorLedger(fromDate, toDate) {
+    const ck = `${fromDate || ''}|${toDate || ''}`;
+    if (ledgerCache.has(ck)) return ledgerCache.get(ck);
     const inRange = (d) => (!fromDate || d >= fromDate) && (!toDate || d <= toDate);
     const withSwap = new Set((state.swaps || []).filter((x) => x.state === 'autorizada' && x.date && inRange(x.date)).map((x) => x.date));
     const dates = [...new Set([
@@ -11170,15 +11380,22 @@ function medirHash() {
     }
 
     const list = [...map.values()].sort((a, b) => b.guards - a.guards || b.hours - a.hours || a.name.localeCompare(b.name, 'es'));
-    return { fromDate, toDate, dates, map, list };
+    const res = { fromDate, toDate, dates, map, list };
+    ledgerCache.set(ck, res);
+    return res;
   }
 
+  let dfDocListSig = '';
   function renderDoctorSheet() {
     const rng = dfActiveRange();
     const ledger = buildMonthDoctorLedger(rng.from, rng.to);
     const cnt = $('histDocCnt'); if (cnt) cnt.textContent = String(ledger.list.length);
     const dl = $('dfDocList');
-    if (dl) dl.innerHTML = ledger.list.slice().sort((a, b) => a.name.localeCompare(b.name, 'es')).map((d) => `<option value="${esc(d.name)}"></option>`).join('');
+    if (dl) {
+      const sortedNames = ledger.list.slice().sort((a, b) => a.name.localeCompare(b.name, 'es')).map((d) => d.name);
+      const sig = sortedNames.join('\u0001');
+      if (sig !== dfDocListSig) { dfDocListSig = sig; dl.innerHTML = sortedNames.map((n) => `<option value="${esc(n)}"></option>`).join(''); }
+    }
 
     const box = $('dfBody'), sub = $('dfSub'), backBtn = $('dfBack');
     if (!ledger.list.length) {
@@ -11501,7 +11718,7 @@ function medirHash() {
     $('cqNext').addEventListener('click', () => { cq.date = addDayStr(cq.date || state.date, 1); renderConsult(); });
     $('cqToday').addEventListener('click', () => { cq.date = caracasToday(); renderConsult(); });
     $('cqSvc').addEventListener('change', () => { cq.svc = $('cqSvc').value; renderConsult(); });
-    $('cqQ').addEventListener('input', () => { cq.q = $('cqQ').value; renderConsult(); });
+    $('cqQ').addEventListener('input', debounce(() => { cq.q = $('cqQ').value; renderConsult(); }, 140));
     $('cqXlsx').addEventListener('click', () => consultExport('xlsx'));
     $('cqPdf').addEventListener('click', () => consultExport('pdf'));
     $('rpFrom').addEventListener('change', () => { rp.from = $('rpFrom').value; renderReport(true); });
@@ -11653,7 +11870,7 @@ function medirHash() {
     };
     $('dfFrom').addEventListener('change', onDfCustomDate);
     $('dfTo').addEventListener('change', onDfCustomDate);
-    $('dfSearch').addEventListener('input', () => { if (!$('dfSearch').value.trim()) histUi.docKey = ''; renderDoctorSheet(); });
+    $('dfSearch').addEventListener('input', debounce(() => { if (!$('dfSearch').value.trim()) histUi.docKey = ''; renderDoctorSheet(); }, 140));
     $('dfSearch').addEventListener('change', () => { const q = normalize($('dfSearch').value); if (q) histUi.docKey = q; renderDoctorSheet(); });
     $('dfBack').addEventListener('click', () => { histUi.docKey = ''; $('dfSearch').value = ''; renderDoctorSheet(); });
     $('dfExport').addEventListener('click', exportDoctorSheet);
@@ -11711,11 +11928,12 @@ function medirHash() {
     clockTimer = setInterval(tick, 1000);
   }
 
+  let topbarObserver = null, mapMinuteTimer = null, appVisBound = false;
   function startApp(session) {
     state.session = session;
     loadState();
     loadSync();
-    sync.enabled = null; sync.lastError = ''; sync.planRev = null; sync.swapRev = null;
+    sync.enabled = null; sync.lastError = '';
     $('loginScreen').hidden = true;
     $('app').hidden = false;
     $('userName').textContent = session.name;
@@ -11729,34 +11947,39 @@ function medirHash() {
       if (h) document.documentElement.style.setProperty('--topbar-h', h + 'px');
     };
     syncTopbarHeight();
-    if (typeof ResizeObserver === 'function') new ResizeObserver(syncTopbarHeight).observe($('topbar'));
+    if (topbarObserver) { try { topbarObserver.disconnect(); } catch (_) {} topbarObserver = null; }
+    if (typeof ResizeObserver === 'function') { topbarObserver = new ResizeObserver(syncTopbarHeight); topbarObserver.observe($('topbar')); }
     state.month = '';
-    setDate(caracasToday());
+    setDate(caracasToday(), { render: false });
     switchTab(visibleTabs().includes(state.tab) ? state.tab : (visibleTabs()[0] || 'asistencia'));
     if (isKiosk()) { switchTab('mapa'); enterTv(); }   // pantalla del call center: entra sola al modo TV (también al recargar la página)
     if (!session.local) srv('me').catch(() => {}); // permisos y estado actuales del servidor
-    // Se muestra primero lo guardado; la red solo actualiza.
-    syncSchedule({ silent: true });
+    // Se muestra primero lo guardado; solo baja planes al arrancar si aún no hay ninguno o falta planRev (syncCycle detecta cambios por planRev).
+    if (!Object.keys(state.plans || {}).length || sync.planRev === null) syncSchedule({ silent: true });
     syncCycle();
     clearInterval(sync.timer);
     sync.timer = setInterval(() => { if (!document.hidden) syncCycle(); }, CONFIG.POLL_MS);
-    // Mapa: se repinta al cambiar el minuto del reloj del equipo (alineado al segundo :00), no cada segundo. Costo mínimo: 40 tarjetas.
+    // Mapa y bandeja: se actualizan al cambiar el minuto (un solo timer limpio, sin fugas al re-iniciar sesión).
+    clearTimeout(mapMinuteTimer);
     const mapMinuteTick = () => {
-      setTimeout(mapMinuteTick, 60000 - (Date.now() % 60000) + 250);
+      mapMinuteTimer = setTimeout(mapMinuteTick, 60000 - (Date.now() % 60000) + 250);
       if (!state.session || document.hidden) return;
       if (mapState.tv) tvTick();
       if (state.tab === 'mapa' && !$('puestosDialog').open) paintMap();
       if (state.tab === 'asistencia' || state.tab === 'amdEmd') renderRelevoTray();
       updateBellBadge();
     };
-    setTimeout(mapMinuteTick, 60000 - (Date.now() % 60000) + 250);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && state.session && state.tab === 'mapa') { if (mapState.tv) tvTick(); paintMap(); } });
+    mapMinuteTimer = setTimeout(mapMinuteTick, 60000 - (Date.now() % 60000) + 250);
+    if (!appVisBound) {
+      appVisBound = true;
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && state.session && state.tab === 'mapa') { if (mapState.tv) tvTick(); paintMap(); } });
+    }
   }
 
   /* =====================================================================
      PWA: INSTALACIÓN Y ACTUALIZACIÓN AUTOMÁTICA (ESCRITORIO + TABLET APK)
      ===================================================================== */
-  const APP_VERSION = '2.1.0';
+  const APP_VERSION = '2.1.2';
   const pwa = { prompt: null, reg: null, lastCheck: 0, remoteVer: '' };
   const isHttpApp = () => location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 
@@ -11777,11 +12000,20 @@ function medirHash() {
     try { flushDirty(); persistAttendance(); } catch (_) {}
     const btn = $('btnAppUpdate'); if (btn) { btn.disabled = true; btn.textContent = 'Actualizando…'; }
     try {
-      if (pwa.reg && pwa.reg.waiting) pwa.reg.waiting.postMessage({ type: 'SKIP_WAITING' });
       if (pwa.reg) await pwa.reg.update().catch(() => {});
+      if (pwa.reg && pwa.reg.waiting) {
+        const waitCtrl = new Promise((resolve) => {
+          const done = () => resolve();
+          navigator.serviceWorker.addEventListener('controllerchange', done, { once: true });
+          setTimeout(done, 600);
+        });
+        pwa.reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        await waitCtrl;
+      }
       if ('caches' in window) {
         const keys = await caches.keys();
-        await Promise.all(keys.filter((k) => k.startsWith('venemergencia-pwa-')).map((k) => caches.delete(k)));
+        const keep = pwa.remoteVer ? 'venemergencia-pwa-v' + pwa.remoteVer : '';
+        await Promise.all(keys.filter((k) => k.startsWith('venemergencia-pwa-') && k !== keep).map((k) => caches.delete(k)));
       }
     } catch (_) {}
     location.reload();

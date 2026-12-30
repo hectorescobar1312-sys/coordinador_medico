@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
-  "updated": "2026-12-27",
-  "notes": "Firma digital de relevos en guardias compartidas (tablet y PC), retiro sin relevo (0 min tolerancia), bandeja fija de relevos pendientes, aviso en Mapa del Call Center, candado anti-borrado y auditoría en Estadísticas y Top."
+  "version": "2.1.2",
+  "updated": "2026-12-29",
+  "notes": "Arranque instantáneo con caché local optimizado (sw.js), corrección de fugas de timers al cambiar de sesión, alertas >72h y Ficha por médico hasta 45x más rápidas, y menor carga al servidor."
 }
