@@ -1,5 +1,5 @@
 {
-  "version": "2.1.2",
-  "updated": "2026-12-29",
-  "notes": "Arranque instantáneo con caché local optimizado (sw.js), corrección de fugas de timers al cambiar de sesión, alertas >72h y Ficha por médico hasta 45x más rápidas, y menor carga al servidor."
+  "version": "2.1.3",
+  "updated": "2026-12-30",
+  "notes": "Corrige el despliegue de los campos de guardia compartida y el botón «✍ Firmar relevo» cuando la fila ya tiene un cambio de guardia o cubre una vacante."
 }

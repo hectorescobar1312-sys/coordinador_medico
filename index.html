@@ -1350,7 +1350,7 @@ var TZ_FIX = 5 * 60 * 1000;
 var USER_COLS = ['usuario', 'nombre', 'rol', 'activo', 'salt', 'hash', 'tv', 'cambiar_clave', 'plazo_clave', 'intentos', 'bloqueado_hasta', 'nivel', 'creado', 'modificado', 'modificado_por'];
 var C = {}; USER_COLS.forEach(function (n, i) { C[n] = i; });
 
-var SERVER_BUILD = 19;   // sube cuando el cliente necesita funciones nuevas del servidor
+var SERVER_BUILD = 20;   // sube cuando el cliente necesita funciones nuevas del servidor
 var ROLES = {
   admin:       { label: 'Administrador',            perms: { cargarPlan: 1, asistencia: 1, mapa: 1, exportar: 1, administrar: 1, autorizar_cambios: 1, restablecer_claves: 1, ver_cambios: 1, consultar_asistencia: 1 } },
   gerente:     { label: 'Gerente (todo menos administrar)', perms: { cargarPlan: 1, asistencia: 1, mapa: 1, exportar: 1, autorizar_cambios: 1, restablecer_claves: 1, ver_cambios: 1, consultar_asistencia: 1 } },
@@ -1936,7 +1936,7 @@ var MONTHS = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'A
         const names = st === 'shared' ? swSharedNames(rec.shared) : [];
         if (st === 'shared' &amp;&amp; names.length &gt;= 2) {
           // el titular deja de tener su guardia completa; la tienen los dos médicos nombrados
-          push(svc, name, 'full', 'plan', false, { replaced: true });
+          push(svc, name, 'full', 'plan', false, { replaced: true, sharedBase: true });
           if (!swIsNadie(names[0])) push(svc, names[0], 'day', 'shared', true, { base: name });
           if (!swIsNadie(names[1])) push(svc, names[1], 'night', 'shared', true, { base: name });
         } else if (st === 'substitute' &amp;&amp; rec.substitute &amp;&amp; String(rec.substitute).trim()) {
@@ -1948,9 +1948,16 @@ var MONTHS = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'A
     Object.keys(vac).forEach(function (svc) {
       const n = Number(vac[svc]) || 0;
       for (let i = 1; i &lt;= n; i++) {
-        push(svc, '#VACANTE ' + i, 'full', 'vac', false);
-        const rec = att[svc] &amp;&amp; att[svc]['#VACANTE ' + i];
-        if (rec &amp;&amp; rec.status === 'substitute' &amp;&amp; rec.substitute &amp;&amp; String(rec.substitute).trim()) push(svc, String(rec.substitute).trim(), 'full', 'legacy', true, { base: '#VACANTE ' + i });
+        const vk = '#VACANTE ' + i, rec = att[svc] &amp;&amp; att[svc][vk], vst = rec &amp;&amp; rec.status;
+        const vnames = vst === 'shared' ? swSharedNames(rec.shared) : [];
+        if (vst === 'shared' &amp;&amp; vnames.length &gt;= 2) {
+          push(svc, vk, 'full', 'vac', false, { replaced: true, sharedBase: true });
+          if (!swIsNadie(vnames[0])) push(svc, vnames[0], 'day', 'shared', true, { base: vk });
+          if (!swIsNadie(vnames[1])) push(svc, vnames[1], 'night', 'shared', true, { base: vk });
+        } else {
+          push(svc, vk, 'full', 'vac', false);
+          if (rec &amp;&amp; rec.status === 'substitute' &amp;&amp; rec.substitute &amp;&amp; String(rec.substitute).trim()) push(svc, String(rec.substitute).trim(), 'full', 'legacy', true, { base: vk });
+        }
       }
     });
     return out;
@@ -2108,7 +2115,7 @@ var MONTHS = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'A
       const sh = byDate[s.date] || (byDate[s.date] = swDayShifts(ctx, s.date).map(function (x) { return { x: x, used: false }; }));
       const tn = normalize(s.titular);
       let hit = null;
-      for (let i = 0; i &lt; sh.length; i++) { const y = sh[i]; if (!y.used &amp;&amp; y.x.svc === s.svc &amp;&amp; y.x.norm === tn &amp;&amp; y.x.slot === s.slot &amp;&amp; y.x.kind !== 'swap' &amp;&amp; y.x.kind !== 'legacy' &amp;&amp; !y.x.replaced) { hit = y; break; } }
+      for (let i = 0; i &lt; sh.length; i++) { const y = sh[i]; if (!y.used &amp;&amp; y.x.svc === s.svc &amp;&amp; y.x.norm === tn &amp;&amp; y.x.slot === s.slot &amp;&amp; y.x.kind !== 'swap' &amp;&amp; y.x.kind !== 'legacy' &amp;&amp; (!y.x.replaced || y.x.sharedBase)) { hit = y; break; } }
       if (hit) hit.used = true; else out[s.id] = true;
     });
     return out;
@@ -5321,7 +5328,7 @@ function medirHash() {
         const names = st === 'shared' ? swSharedNames(rec.shared) : [];
         if (st === 'shared' && names.length >= 2) {
           // el titular deja de tener su guardia completa; la tienen los dos médicos nombrados
-          push(svc, name, 'full', 'plan', false, { replaced: true });
+          push(svc, name, 'full', 'plan', false, { replaced: true, sharedBase: true });
           if (!swIsNadie(names[0])) push(svc, names[0], 'day', 'shared', true, { base: name });
           if (!swIsNadie(names[1])) push(svc, names[1], 'night', 'shared', true, { base: name });
         } else if (st === 'substitute' && rec.substitute && String(rec.substitute).trim()) {
@@ -5333,9 +5340,16 @@ function medirHash() {
     Object.keys(vac).forEach(function (svc) {
       const n = Number(vac[svc]) || 0;
       for (let i = 1; i <= n; i++) {
-        push(svc, '#VACANTE ' + i, 'full', 'vac', false);
-        const rec = att[svc] && att[svc]['#VACANTE ' + i];
-        if (rec && rec.status === 'substitute' && rec.substitute && String(rec.substitute).trim()) push(svc, String(rec.substitute).trim(), 'full', 'legacy', true, { base: '#VACANTE ' + i });
+        const vk = '#VACANTE ' + i, rec = att[svc] && att[svc][vk], vst = rec && rec.status;
+        const vnames = vst === 'shared' ? swSharedNames(rec.shared) : [];
+        if (vst === 'shared' && vnames.length >= 2) {
+          push(svc, vk, 'full', 'vac', false, { replaced: true, sharedBase: true });
+          if (!swIsNadie(vnames[0])) push(svc, vnames[0], 'day', 'shared', true, { base: vk });
+          if (!swIsNadie(vnames[1])) push(svc, vnames[1], 'night', 'shared', true, { base: vk });
+        } else {
+          push(svc, vk, 'full', 'vac', false);
+          if (rec && rec.status === 'substitute' && rec.substitute && String(rec.substitute).trim()) push(svc, String(rec.substitute).trim(), 'full', 'legacy', true, { base: vk });
+        }
       }
     });
     if (ctx && ctx._ds) {
@@ -5497,7 +5511,7 @@ function medirHash() {
       const sh = byDate[s.date] || (byDate[s.date] = swDayShifts(ctx, s.date).map(function (x) { return { x: x, used: false }; }));
       const tn = normalize(s.titular);
       let hit = null;
-      for (let i = 0; i < sh.length; i++) { const y = sh[i]; if (!y.used && y.x.svc === s.svc && y.x.norm === tn && y.x.slot === s.slot && y.x.kind !== 'swap' && y.x.kind !== 'legacy' && !y.x.replaced) { hit = y; break; } }
+      for (let i = 0; i < sh.length; i++) { const y = sh[i]; if (!y.used && y.x.svc === s.svc && y.x.norm === tn && y.x.slot === s.slot && y.x.kind !== 'swap' && y.x.kind !== 'legacy' && (!y.x.replaced || y.x.sharedBase)) { hit = y; break; } }
       if (hit) hit.used = true; else out[s.id] = true;
     });
     return out;
@@ -6124,7 +6138,7 @@ function medirHash() {
     const out = [], isToday = date === caracasToday(), nowM = isToday ? caracasMinutes() : null;
     for (const [svc, docs] of Object.entries((state.attendance && state.attendance[date]) || {})) {
       for (const [doc, rec] of Object.entries(docs || {})) {
-        if (!rec || rec.status !== 'shared' || isVacKey(doc)) continue;
+        if (!rec || rec.status !== 'shared') continue;
         if (sharedProblem(date, svc, doc, rec.shared || '')) continue;
         const parts = sharedNames(rec.shared || '');
         if (parts.length < 2) continue;
@@ -7661,15 +7675,15 @@ function medirHash() {
     for (const svc of servicesFor(date)) {
       for (const doc of plan[svc] || []) {
         const rec = getRec(date, svc, doc), st = statusOf(date, svc, doc), sw = authSwap(date, svc, doc, 'full');
-        if (sw) {
-          if (st === 'present' || st === 'substitute') checkWorker(sw.receptor, svc, 'full', swInterval(date, svc, 'full'));
-        } else if (st === 'present') {
-          checkWorker(doc, svc, 'full', swInterval(date, svc, 'full'));
-        } else if (st === 'shared') {
+        if (st === 'shared') {
           const raw = (rec && rec.shared) || '';
           const parts = String(raw).includes('/') ? String(raw).split('/').map((x) => x.trim()) : sharedNames(raw);
           if (parts[0]) checkWorker(parts[0], svc, 'day', swInterval(date, svc, 'day'));
           if (parts[1]) checkWorker(parts[1], svc, 'night', swInterval(date, svc, 'night'));
+        } else if (sw) {
+          if (st === 'present' || st === 'substitute') checkWorker(sw.receptor, svc, 'full', swInterval(date, svc, 'full'));
+        } else if (st === 'present') {
+          checkWorker(doc, svc, 'full', swInterval(date, svc, 'full'));
         } else if (st === 'substitute') {
           const sub = subNameOf(date, svc, doc);
           if (sub) checkWorker(sub, svc, 'full', swInterval(date, svc, 'full'));
@@ -7679,8 +7693,13 @@ function medirHash() {
       for (let i = 1; i <= nVac; i++) {
         const key = VAC_PREFIX + i, sw = authSwap(date, svc, key, 'full');
         if (sw) {
-          const st = statusOf(date, svc, key);
-          if (st === 'present' || st === 'substitute') checkWorker(sw.receptor, svc, 'full', swInterval(date, svc, 'full'));
+          const rec = getRec(date, svc, key), st = statusOf(date, svc, key);
+          if (st === 'shared') {
+            const raw = (rec && rec.shared) || '';
+            const parts = String(raw).includes('/') ? String(raw).split('/').map((x) => x.trim()) : sharedNames(raw);
+            if (parts[0]) checkWorker(parts[0], svc, 'day', swInterval(date, svc, 'day'));
+            if (parts[1]) checkWorker(parts[1], svc, 'night', swInterval(date, svc, 'night'));
+          } else if (st === 'present' || st === 'substitute') checkWorker(sw.receptor, svc, 'full', swInterval(date, svc, 'full'));
         } else {
           const sub = vacSubOf(date, svc, i);
           if (sub) checkWorker(sub, svc, 'full', swInterval(date, svc, 'full'));
@@ -8392,16 +8411,17 @@ function medirHash() {
       extra = `<label class="sub-field">Médico suplente <span class="chip oldmod">anterior al módulo de cambios</span>
         <input type="text" class="input sub-input" data-field="substitute" value="${esc(v)}" maxlength="80" placeholder="Nombre del suplente" autocomplete="off" disabled>
       </label>`;
-    } else if (st === 'shared') {
+    }
+    if (st === 'shared') {
       const v = (rec && rec.shared) || '';
       const parts = String(v).includes('/') ? String(v).split('/').map((x) => x.trim()) : sharedNames(v), dis = (can('asistencia') && !relLocked) ? '' : ' disabled';
       const half12 = swHours(svc).h === 12;   // 12 h: 07:00-13:00 y 13:00-19:00 (misma regla de las 72 h y del mapa)
-      extra = `<div class="sub-field share-pair" role="group" aria-label="Médicos que comparten el turno de ${esc(doc)}">
-        <span class="share-lbl">Médicos que comparten el turno · elíjalos de la lista · si esa parte queda sin cubrir, elija «Nadie»</span>
+      extra += `<div class="sub-field share-pair" role="group" aria-label="Médicos que comparten el turno de ${esc(worker)}">
+        <span class="share-lbl">Médicos que comparten el turno · elíjalos de la lista · al elegir ambos se activa «✍ Firmar relevo» (si una mitad queda vacía, elija «Nadie»)</span>
         <div class="share-row">
-          <label class="share-col">1.º · ${half12 ? '07:00-13:00' : '07:00-19:00'}<input type="text" class="input share-input" data-field="shared" data-pos="1" value="${esc(parts[0] || '')}" maxlength="60" list="shDocs" role="combobox" aria-autocomplete="list" aria-controls="shDocs" placeholder="Médico 1" autocomplete="off"${dis}></label>
+          <label class="share-col">1.º · ${half12 ? '07:00-13:00' : '07:00-19:00'}<input type="text" class="input share-input" data-field="shared" data-pos="1" value="${esc(parts[0] || '')}" maxlength="60" list="shDocs" role="combobox" aria-autocomplete="list" aria-controls="shDocs" placeholder="Médico 1 (saliente)" autocomplete="off"${dis}></label>
           <span class="share-sep" aria-hidden="true">/</span>
-          <label class="share-col">2.º · ${half12 ? '13:00-19:00' : '19:00-07:00'}<input type="text" class="input share-input" data-field="shared" data-pos="2" value="${esc(parts[1] || '')}" maxlength="60" list="shDocs" role="combobox" aria-autocomplete="list" aria-controls="shDocs" placeholder="Médico 2" autocomplete="off"${dis}></label>
+          <label class="share-col">2.º · ${half12 ? '13:00-19:00' : '19:00-07:00'}<input type="text" class="input share-input" data-field="shared" data-pos="2" value="${esc(parts[1] || '')}" maxlength="60" list="shDocs" role="combobox" aria-autocomplete="list" aria-controls="shDocs" placeholder="Médico 2 (entrante)" autocomplete="off"${dis}></label>
         </div>
       </div>
       <span class="hint" role="status" ${!sharedProblem(state.date, svc, doc, v) ? 'hidden' : ''}>${esc(sharedProblem(state.date, svc, doc, v) || 'Elija los 2 médicos del turno compartido.')} Mientras tanto no se envía al equipo.</span>
@@ -8441,8 +8461,10 @@ function medirHash() {
       const rec = getRec(date, svc, key), st = statusOf(date, svc, key), cst = countSt(date, svc, key);
       const stamp = rec && rec.ts && rec.cov ? fmtStamp(rec.ts) : '';
       const editable = can('asistencia');
-      const opts = [['present', 'Asistió'], ['absent', 'No asistió'], ['substitute', 'Se presentó otro']];
-      const buttons = opts.map(([val, label]) => `<button type="button" class="seg-btn v-${val}" data-act="status" data-val="${val}" aria-pressed="${val !== 'substitute' && st === val}"${editable ? '' : ' aria-disabled="true"'}>${label}</button>`).join('');
+      const relActive = st === 'shared' ? findRelevo(date, svc, key) : null;
+      const relLocked = !!relActive;
+      const opts = [['present', 'Asistió'], ['absent', 'No asistió'], ['substitute', 'Se presentó otro'], ['shared', 'Compartido']];
+      const buttons = opts.map(([val, label]) => `<button type="button" class="seg-btn v-${val}" data-act="status" data-val="${val}" aria-pressed="${val !== 'substitute' && st === val}"${(!relLocked && editable) ? '' : ' aria-disabled="true"'}>${label}</button>`).join('');
       const li = st === 'present' ? lateInfo(rec) : null;
       const arrival = st === 'present' ? (li ? `<b class="late-txt">llegó tarde ${li.time} (+${lateText(li)})</b>` : `llegada ${OFFICIAL_START}`) : '';
       const lateBtn = st === 'present' && editable ? `<button type="button" class="btn btn-sm" data-act="late">${li ? 'Corregir hora' : 'Llegó tarde'}</button>` : '';
@@ -8451,12 +8473,30 @@ function medirHash() {
       const svcBtn = !csw && editable ? `<button type="button" class="btn btn-sm" data-act="svcswap" data-worker="${esc(sw.receptor)}" title="Cambio de servicio solo por esta guardia">⇄ Cambio de servicio</button>` : '';
       const handBtn = coord ? `<button type="button" class="btn btn-sm" data-act="handover" title="El suplente entrega esta guardia a otro médico">↪ Entregar a otro médico</button>` : '';
       const svcNote = csw ? `<div class="swap-note ${csw.state === 'autorizada' ? 'ok' : 'pend'}" data-role="swapnote">${csw.state === 'autorizada' ? 'Cambio de servicio: hoy trabaja en' : 'Cambio de servicio pendiente de autorización: pasaría a'} <b>${esc(csw.to)}</b> · intercambia con ${esc(csw.other)}</div>` : '';
-      const chip72 = alert72ChipFor(date, [sw.receptor]);
+      const shNames = st === 'shared' ? sharedNames((rec && rec.shared) || '') : [];
+      const chip72 = alert72ChipFor(date, st === 'shared' ? shNames : [sw.receptor]);
+      const relLockBadge = relLocked ? `<span class="rel-lock-chip" title="Protegido contra cambios por error; solo Coordinación o Gerencia puede anular el acta desde «Ver firma»">🔒 ${relActive.status === 'sin_relevo' ? 'Retiro sin relevo registrado' : 'Acta de relevo sellada'}</span>` : '';
+      let vacSharedExtra = '';
+      if (st === 'shared') {
+        const v = (rec && rec.shared) || '';
+        const parts = String(v).includes('/') ? String(v).split('/').map((x) => x.trim()) : sharedNames(v), dis = (editable && !relLocked) ? '' : ' disabled';
+        const half12 = swHours(svc).h === 12;
+        vacSharedExtra = `<div class="sub-field share-pair" role="group" aria-label="Médicos que comparten el turno de ${esc(sw.receptor)}">
+          <span class="share-lbl">Médicos que comparten el turno · elíjalos de la lista · al elegir ambos se activa «✍ Firmar relevo» (si una mitad queda vacía, elija «Nadie»)</span>
+          <div class="share-row">
+            <label class="share-col">1.º · ${half12 ? '07:00-13:00' : '07:00-19:00'}<input type="text" class="input share-input" data-field="shared" data-pos="1" value="${esc(parts[0] || '')}" maxlength="60" list="shDocs" role="combobox" aria-autocomplete="list" aria-controls="shDocs" placeholder="Médico 1 (saliente)" autocomplete="off"${dis}></label>
+            <span class="share-sep" aria-hidden="true">/</span>
+            <label class="share-col">2.º · ${half12 ? '13:00-19:00' : '19:00-07:00'}<input type="text" class="input share-input" data-field="shared" data-pos="2" value="${esc(parts[1] || '')}" maxlength="60" list="shDocs" role="combobox" aria-autocomplete="list" aria-controls="shDocs" placeholder="Médico 2 (entrante)" autocomplete="off"${dis}></label>
+          </div>
+        </div>
+        <span class="hint" role="status" ${!sharedProblem(date, svc, key, v) ? 'hidden' : ''}>${esc(sharedProblem(date, svc, key, v) || 'Elija los 2 médicos del turno compartido.')} Mientras tanto no se envía al equipo.</span>
+        ${relevoRowBarHtml(date, svc, key, v)}`;
+      }
       return `<div class="row st-${st === 'substitute' ? 'pending' : st} vac-cov${cst === 'pending' ? ' need-val' : ''}" data-svc="${esc(svc)}" data-doc="${esc(key)}" data-vac="${i}" data-cnt="${cst}" data-sub="1" data-q="${esc(normalize(sw.receptor + ' vacante'))}">
-        <div class="row-main"><span class="doc-name">${esc(sw.receptor)}</span><span class="chips"><span class="chip vac">Cubre vacante · puesto ${i}${disp && disp !== svc ? ' de ' + esc(svc) : ''}</span>${fromChip(svc, disp)}${chip72}</span>
+        <div class="row-main"><span class="doc-name">${esc(sw.receptor)}</span><span class="chips"><span class="chip vac">Cubre vacante · puesto ${i}${disp && disp !== svc ? ' de ' + esc(svc) : ''}</span>${fromChip(svc, disp)}${relLockBadge}${chip72}</span>
           <div class="seg" role="group" aria-label="Asistencia de ${esc(sw.receptor)}">${buttons}</div></div>
         <div class="row-meta"><span>${st === 'substitute' ? '<b class="t-pend">Falta validar si asistió</b>' : STATUS_LABEL[st]}${arrival ? ' · ' + arrival : ''}${stamp ? ' · marcado ' + stamp : ''}${rec && rec.by && rec.cov ? ' · ' + esc(rec.by) : ''}</span>${lateBtn}${svcBtn}${handBtn}</div>${svcNote}
-        <div class="swap-note ${unauth ? 'warn' : 'ok'}" data-role="swapnote">${unauth ? 'Presencia SIN AUTORIZAR' : 'Suplente del día'} (cambio registrado por ${esc(sw.reqName)}). La vacante sigue <b>por contratar</b>.</div>${st === 'absent' ? absentHint(sw) : ''}
+        <div class="swap-note ${unauth ? 'warn' : 'ok'}" data-role="swapnote">${unauth ? 'Presencia SIN AUTORIZAR' : 'Suplente del día'} (cambio registrado por ${esc(sw.reqName)}). La vacante sigue <b>por contratar</b>.</div>${st === 'absent' ? absentHint(sw) : ''}${vacSharedExtra}
         ${mode === 'amd' ? telInlineHtml(svc, key, disp) : ''}
       </div>`;
     }
@@ -10313,7 +10353,7 @@ function medirHash() {
     for (const [svc, docs] of Object.entries(state.attendance[target] || {})) {
       for (const [doc, rec] of Object.entries(docs)) {
         if (!rec || (rec.status !== 'substitute' && rec.status !== 'shared')) continue;
-        if (isVacKey(doc)) {
+        if (isVacKey(doc) && rec.status === 'substitute') {
           const n = Number(doc.slice(VAC_PREFIX.length)) || 0;
           if (!(n >= 1 && n <= (Number(vacFor(target)[svc]) || 0)) || !String(rec.substitute || '').trim()) continue;
           rows.push(`<tr>
@@ -10323,6 +10363,7 @@ function medirHash() {
           continue;
         }
         const isSub = rec.status === 'substitute';
+        const titDisp = isVacKey(doc) ? ('Vacante #' + doc.slice(VAC_PREFIX.length)) : doc;
         const who = (isSub ? rec.substitute : rec.shared) || '';
         const parts = isSub ? [] : sharedNames(who);
         const missing = isSub ? !who.trim() : parts.length < 2;
@@ -10338,7 +10379,7 @@ function medirHash() {
           <td class="num"><b>${esc(target)}</b></td>
           <td class="${isSub ? 't-warn' : 't-sh'}">${isSub ? 'Suplente (anterior al módulo)' : 'Turno compartido'}</td>
           <td>${esc(svc)}</td>
-          <td class="t-bad">${esc(doc)}</td>
+          <td class="t-bad">${esc(titDisp)}</td>
           <td class="${missing ? 't-warn' : 't-ok'}">${esc(who.trim() || 'Sin especificar')}${!isSub && who.trim() && missing ? ' (falta el segundo médico)' : ''}</td>
           <td class="num muted">${esc(rec.ts ? fmtStamp(rec.ts) : '—')}</td><td class="muted">${esc(rec.by || '—')}</td>${relCell}</tr>`);
       }
@@ -10901,7 +10942,7 @@ function medirHash() {
       if (!inPeriod(date)) continue;
       for (const [svc, docs] of Object.entries(svcs || {})) {
         for (const [doc, rec] of Object.entries(docs || {})) {
-          if (rec && rec.status === 'shared' && !isVacKey(doc)) {
+          if (rec && rec.status === 'shared') {
             const parts = sharedNames(rec.shared || '');
             sharedEvents.push({ date, svc, titular: doc, parts });
           }
@@ -11310,7 +11351,18 @@ function medirHash() {
             pushItem(getD(doc), { date, svc, work: svc, kind: 'ceded', label: 'Cedió guardia', g: 0, h: 0, obs: `Cubrió: ${sw.receptor}${sw.motivo ? ' · ' + sw.motivo : ''}` });
             const wSvc = workSvc(date, svc, sw.receptor), csw = svcSwapOf(date, svc, sw.receptor);
             const cswTxt = csw && csw.state === 'autorizada' ? `Cambio de servicio: ${svc} → ${csw.to} (con ${csw.other})` : '';
-            if (st === 'present') {
+            if (st === 'shared') {
+              const raw = (rec && rec.shared) || '';
+              const parts = String(raw).includes('/') ? String(raw).split('/').map((x) => x.trim()) : sharedNames(raw);
+              const slots = hFull === 12 ? ['07:00-13:00', '13:00-19:00'] : ['07:00-19:00', '19:00-07:00'];
+              parts.slice(0, 2).forEach((p, idx) => {
+                if (!p || /^NADIE$/i.test(p)) return;
+                const other = parts[1 - idx] && !/^NADIE$/i.test(parts[1 - idx]) ? parts[1 - idx] : '';
+                const pwSvc = workSvc(date, svc, p), pcsw = svcSwapOf(date, svc, p);
+                const obs = [`Franja ${slots[idx]}`, `Puesto de ${doc} (supl. ${sw.receptor})`, other ? `Comparte con ${other}` : 'Otra mitad sin cubrir'].filter(Boolean).join(' · ');
+                pushItem(getD(p), { date, svc, work: pwSvc, kind: 'shared', label: `Compartido (${slots[idx]})`, g: 0.5, h: hFull / 2, csw: pcsw && pcsw.state === 'autorizada' ? pcsw : null, obs });
+              });
+            } else if (st === 'present') {
               const li = lateInfo(rec);
               const obs = [`Cubrió a ${doc}`, sw.real && sw.aprob === 'pendiente' ? 'Presencia sin autorizar' : '', li ? `Llegó tarde ${li.time} (+${lateText(li)})` : '', cswTxt].filter(Boolean).join(' · ');
               pushItem(getD(sw.receptor), { date, svc, work: wSvc, kind: 'cover', label: 'Suplencia', g: 1, h: hFull, late: li, csw: csw && csw.state === 'autorizada' ? csw : null, obs });
@@ -11362,7 +11414,18 @@ function medirHash() {
             const rec = getRec(date, svc, key), st = statusOf(date, svc, key);
             const wSvc = workSvc(date, svc, sw.receptor), csw = svcSwapOf(date, svc, sw.receptor);
             const cswTxt = csw && csw.state === 'autorizada' ? `Cambio de servicio: ${svc} → ${csw.to} (con ${csw.other})` : '';
-            if (st === 'present') {
+            if (st === 'shared') {
+              const raw = (rec && rec.shared) || '';
+              const parts = String(raw).includes('/') ? String(raw).split('/').map((x) => x.trim()) : sharedNames(raw);
+              const slots = hFull === 12 ? ['07:00-13:00', '13:00-19:00'] : ['07:00-19:00', '19:00-07:00'];
+              parts.slice(0, 2).forEach((p, idx) => {
+                if (!p || /^NADIE$/i.test(p)) return;
+                const other = parts[1 - idx] && !/^NADIE$/i.test(parts[1 - idx]) ? parts[1 - idx] : '';
+                const pwSvc = workSvc(date, svc, p), pcsw = svcSwapOf(date, svc, p);
+                const obs = [`Franja ${slots[idx]}`, `Vacante #${i} (supl. ${sw.receptor})`, other ? `Comparte con ${other}` : 'Otra mitad sin cubrir'].filter(Boolean).join(' · ');
+                pushItem(getD(p), { date, svc, work: pwSvc, kind: 'shared', label: `Compartido (${slots[idx]})`, g: 0.5, h: hFull / 2, csw: pcsw && pcsw.state === 'autorizada' ? pcsw : null, obs });
+              });
+            } else if (st === 'present') {
               const li = lateInfo(rec);
               const obs = [`Cubrió vacante #${i}`, sw.real && sw.aprob === 'pendiente' ? 'Presencia sin autorizar' : '', li ? `Llegó tarde ${li.time} (+${lateText(li)})` : '', cswTxt].filter(Boolean).join(' · ');
               pushItem(getD(sw.receptor), { date, svc, work: wSvc, kind: 'cover', label: 'Cubre vacante', g: 1, h: hFull, late: li, csw: csw && csw.state === 'autorizada' ? csw : null, obs });
@@ -11979,7 +12042,7 @@ function medirHash() {
   /* =====================================================================
      PWA: INSTALACIÓN Y ACTUALIZACIÓN AUTOMÁTICA (ESCRITORIO + TABLET APK)
      ===================================================================== */
-  const APP_VERSION = '2.1.2';
+  const APP_VERSION = '2.1.3';
   const pwa = { prompt: null, reg: null, lastCheck: 0, remoteVer: '' };
   const isHttpApp = () => location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 
