@@ -1,5 +1,5 @@
 {
-  "version": "2.1.3",
+  "version": "2.2.1",
   "updated": "2026-12-30",
-  "notes": "Corrige el despliegue de los campos de guardia compartida y el botón «✍ Firmar relevo» cuando la fila ya tiene un cambio de guardia o cubre una vacante."
+  "notes": "Firma digital ultra-fluida en tablet (dibujo incremental O(1), captura 120 Hz con getCoalescedEvents, sin lag de scroll táctil) + centro unificado Estadísticas y Auditoría."
 }

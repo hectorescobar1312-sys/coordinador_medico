@@ -670,12 +670,12 @@ body.side-off .brand .wordmark { width: auto; }
 .rel-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .4rem; }
 .rel-role { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
 .rel-doc { font-size: .95rem; font-weight: 800; line-height: 1.2; margin-top: .1rem; }
-.rel-pad-wrap { position: relative; border: 1.5px dashed #cbd5e1; border-radius: 10px; background: #fff; overflow: hidden; height: 150px; }
+.rel-pad-wrap { position: relative; border: 1.5px dashed #cbd5e1; border-radius: 10px; background: #fff; overflow: hidden; height: 158px; touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .rel-pad-wrap.signed { border-style: solid; border-color: #16a34a; }
 .rel-pad-guide { position: absolute; left: 14px; right: 14px; bottom: 26px; border-bottom: 1px dashed #cbd5e1; pointer-events: none; }
 .rel-pad-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: .8rem; color: #94a3b8; pointer-events: none; text-align: center; padding: .5rem; }
 .rel-pad-wrap.signed .rel-pad-ph { display: none; }
-.rel-canvas { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.rel-canvas { width: 100%; height: 100%; display: block; touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
 .rel-svg-box { border: 1px solid var(--line); border-radius: 10px; background: #fff; height: 132px; display: flex; align-items: center; justify-content: center; padding: .35rem; overflow: hidden; }
 .rel-svg { width: 100%; height: 100%; display: block; }
 .rel-card-foot { display: flex; align-items: center; justify-content: space-between; gap: .4rem; font-size: .76rem; color: var(--muted); }
@@ -780,7 +780,7 @@ body.side-off .brand .wordmark { width: auto; }
   .sw-filter-row .bar-group, .pv-controls .bar-group, .df-picker { width: 100%; }
   .sw-quick { display: flex; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .sw-qbtn { flex: 1; white-space: nowrap; padding: .45rem .55rem; font-size: .78rem; }
-  #swFDoc, #pvSearch, #dfSearch, #searchMain, #searchAmd, #pvMonth, #pvSvc, #pvDay, #swFState { width: 100% !important; min-width: 0 !important; }
+  #swFDoc, #pvSearch, #dfSearch, #searchMain, #searchAmd, #pvMonth, #pvSvc, #pvDay, #swFState, #relAuditQ, #relAuditState { width: 100% !important; min-width: 0 !important; }
   .st-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
   .st-kpi { padding: .65rem .7rem; }
   .st-kpi-n { font-size: 1.28rem; }
@@ -903,7 +903,7 @@ body.side-off .brand .wordmark { width: auto; }
       <button class="tab" role="tab" id="tabbtn-cambios" aria-controls="tab-cambios" data-tab="cambios"><svg class="i" aria-hidden="true"><use href="#i-swap"/></svg>Cambios de guardia<span class="badge-n" id="realBadge" hidden>0</span></button>
       <button class="tab" role="tab" id="tabbtn-suplentes" aria-controls="tab-suplentes" data-tab="suplentes"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Suplentes y compartidos</button>
       <div class="tab-group" role="presentation">Control</div>
-      <button class="tab" role="tab" id="tabbtn-historico" aria-controls="tab-historico" data-tab="historico"><svg class="i" aria-hidden="true"><use href="#i-db"/></svg>Trazabilidad mensual</button>
+      <button class="tab" role="tab" id="tabbtn-historico" aria-controls="tab-historico" data-tab="historico"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>Estadísticas y Auditoría</button>
       <button class="tab" role="tab" id="tabbtn-planificacion" aria-controls="tab-planificacion" data-tab="planificacion"><svg class="i" aria-hidden="true"><use href="#i-cal"/></svg>Planificación</button>
       <button class="tab" role="tab" id="tabbtn-admin" aria-controls="tab-admin" data-tab="admin" hidden><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Administración<span class="badge-n" id="recBadge" hidden>0</span></button>
     </div>
@@ -1117,8 +1117,6 @@ body.side-off .brand .wordmark { width: auto; }
         <button type="button" class="sw-subbtn" role="tab" data-swtab="guardia" aria-selected="true">Cambios de guardia <span class="cnt" id="swCntGuardia">0</span></button>
         <button type="button" class="sw-subbtn" role="tab" data-swtab="servicio" aria-selected="false">Cambios de servicio <span class="cnt" id="swCntServicio">0</span></button>
         <button type="button" class="sw-subbtn" role="tab" data-swtab="nuevo" aria-selected="false">+ Registrar cambio</button>
-        <button type="button" class="sw-subbtn" role="tab" data-swtab="resumen" aria-selected="false">Matriz e incidencias <span class="cnt" id="swCntInc" hidden>0</span></button>
-        <button type="button" class="sw-subbtn" role="tab" id="swBtnStats" data-swtab="stats" aria-selected="false" hidden>Estadísticas y Top</button>
       </div>
 
       <div class="card sw-filter-bar" id="swFilterCard">
@@ -1185,29 +1183,6 @@ body.side-off .brand .wordmark { width: auto; }
           <div class="bar-group"><button type="button" class="btn btn-primary" id="swSubmit" disabled>Registrar cambio</button></div>
         </details>
       </div>
-
-      <div id="swPane-resumen" style="display:grid;gap:1rem" hidden>
-        <div class="card table-wrap" id="swMatrix" aria-label="Matriz mensual de cambios"></div>
-        <div class="card" style="display:grid;gap:.5rem" id="swPanel" aria-label="Panel de incidencias"></div>
-      </div>
-
-      <div id="swPane-stats" style="display:grid;gap:1rem" hidden>
-        <div class="card bar">
-          <div>
-            <h2 class="title"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>Estadísticas y patrones de cambios</h2>
-            <p class="muted">Indicadores y rankings para Coordinación y Gerencia: detecte médicos con más cambios, guardias compartidas y días/servicios críticos.</p>
-          </div>
-          <div class="bar-group" style="flex-wrap:wrap">
-            <div class="sw-quick" role="group" aria-label="Periodo de estadísticas">
-              <button type="button" class="sw-qbtn" data-stscope="month" aria-pressed="true">Mes seleccionado</button>
-              <button type="button" class="sw-qbtn" data-stscope="all" aria-pressed="false">Todo el histórico</button>
-            </div>
-            <input type="month" id="stMonth" class="date-input" aria-label="Mes de estadísticas">
-            <button type="button" class="btn btn-sm btn-primary" id="stExport"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Exportar Excel</button>
-          </div>
-        </div>
-        <div id="stBody" style="display:grid;gap:1rem"></div>
-      </div>
     </section>
 
     <!-- 5. Suplentes y compartidos -->
@@ -1227,10 +1202,13 @@ body.side-off .brand .wordmark { width: auto; }
       </div>
     </section>
 
-    <!-- 6. Trazabilidad -->
+    <!-- 6. Estadísticas y Auditoría (Centro unificado de control) -->
     <section id="tab-historico" role="tabpanel" aria-labelledby="tabbtn-historico" tabindex="0" style="display:grid;gap:1rem" hidden>
       <div class="card bar">
-        <h2 class="title"><svg class="i" aria-hidden="true"><use href="#i-db"/></svg>Historial y trazabilidad mensual</h2>
+        <div>
+          <h2 class="title"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>Estadísticas y Auditoría</h2>
+          <p class="muted">Centro unificado de control: indicadores y Top, firmas de relevos, ficha por médico, trazabilidad mensual, matriz e incidencias.</p>
+        </div>
         <div class="bar-group" style="flex-wrap:wrap">
           <label for="monthSelect" class="muted">Mes</label>
           <input type="month" id="monthSelect" class="date-input">
@@ -1239,11 +1217,66 @@ body.side-off .brand .wordmark { width: auto; }
         </div>
       </div>
 
-      <div class="card sw-subnav" id="histSubnav" role="tablist" aria-label="Vistas de trazabilidad mensual">
-        <button type="button" class="sw-subbtn" role="tab" data-histtab="dias" aria-selected="true">Resumen diario del mes</button>
+      <div class="card sw-subnav" id="histSubnav" role="tablist" aria-label="Secciones de Estadísticas y Auditoría">
+        <button type="button" class="sw-subbtn" role="tab" id="histBtnTop" data-histtab="top" aria-selected="false" hidden>Resumen y Top</button>
+        <button type="button" class="sw-subbtn" role="tab" id="histBtnRel" data-histtab="relevos" aria-selected="false" hidden>Relevos y firmas <span class="cnt" id="histRelCnt">0</span></button>
         <button type="button" class="sw-subbtn" role="tab" data-histtab="medico" aria-selected="false">Ficha por médico <span class="cnt" id="histDocCnt">0</span></button>
+        <button type="button" class="sw-subbtn" role="tab" data-histtab="dias" aria-selected="true">Trazabilidad y Matriz <span class="cnt" id="swCntInc" hidden>0</span></button>
       </div>
 
+      <!-- 6a. Resumen y Top (Coordinación y Gerencia) -->
+      <div id="histPane-top" style="display:grid;gap:1rem" hidden>
+        <div class="card bar">
+          <div>
+            <h3 class="title"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>Indicadores y Top de cambios</h3>
+            <p class="muted">Detecte patrones de cambios de guardia, compartidas, coberturas y días/servicios críticos.</p>
+          </div>
+          <div class="bar-group" style="flex-wrap:wrap">
+            <div class="sw-quick" role="group" aria-label="Periodo de estadísticas">
+              <button type="button" class="sw-qbtn" data-stscope="month" aria-pressed="true">Mes seleccionado</button>
+              <button type="button" class="sw-qbtn" data-stscope="all" aria-pressed="false">Todo el histórico</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" id="stExport"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Exportar Excel completo</button>
+          </div>
+        </div>
+        <div id="stBody" style="display:grid;gap:1rem"></div>
+      </div>
+
+      <!-- 6b. Control de Relevos y Firmas (Guardias Compartidas) -->
+      <div id="histPane-relevos" style="display:grid;gap:1rem" hidden>
+        <div class="card stack">
+          <div class="bar">
+            <div>
+              <h3 class="title"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Control de Relevos y Firmas Digitales</h3>
+              <p class="muted">Auditoría de guardias compartidas: firmas selladas por el servidor, retiros sin relevo, puntualidad (0 min tolerancia) y minutos descubiertos.</p>
+            </div>
+            <div class="bar-group" style="flex-wrap:wrap">
+              <div class="sw-quick" role="group" aria-label="Periodo de relevos">
+                <button type="button" class="sw-qbtn" data-relscope="month" aria-pressed="true">Mes seleccionado</button>
+                <button type="button" class="sw-qbtn" data-relscope="all" aria-pressed="false">Todo el histórico</button>
+              </div>
+              <button type="button" class="btn btn-sm btn-primary" id="relAuditExport"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Exportar Excel relevos</button>
+            </div>
+          </div>
+          <div class="sw-filter-row">
+            <div class="bar-group" style="flex-wrap:wrap">
+              <label for="relAuditState" class="muted">Estado</label>
+              <select id="relAuditState" class="input" style="min-width:13rem">
+                <option value="all">Todos los relevos</option>
+                <option value="inc">Solo incumplimientos (sin relevo / tardíos)</option>
+                <option value="pend">Solo pendientes de firma</option>
+                <option value="ok">Solo autorizados puntuales</option>
+              </select>
+            </div>
+            <div class="bar-group" style="flex-wrap:wrap">
+              <input type="text" id="relAuditQ" class="input" style="min-width:14rem" placeholder="Buscar médico o servicio…" autocomplete="off" aria-label="Buscar médico o servicio en relevos">
+            </div>
+          </div>
+        </div>
+        <div id="relAuditBody" style="display:grid;gap:1rem"></div>
+      </div>
+
+      <!-- 6c. Trazabilidad diaria + Matriz mensual + Incidencias -->
       <div id="histPane-dias" style="display:grid;gap:1rem">
         <div class="card table-wrap">
           <table id="histTable">
@@ -1254,6 +1287,8 @@ body.side-off .brand .wordmark { width: auto; }
             <tfoot></tfoot>
           </table>
         </div>
+        <div class="card table-wrap" id="swMatrix" aria-label="Matriz mensual de cambios"></div>
+        <div class="card" style="display:grid;gap:.5rem" id="swPanel" aria-label="Panel de incidencias"></div>
       </div>
 
       <div id="histPane-medico" style="display:grid;gap:1rem" hidden>
@@ -7903,92 +7938,196 @@ function medirHash() {
      ===================================================================== */
   const REL_W = 320, REL_H = 120;
   function createSigPad(canvas, onChange) {
-    let strokes = [], cur = null, activeId = null;
-    const drawAll = () => {
-      const ctx = canvas.getContext('2d');
+    let strokes = [], cur = null, activeId = null, lastNotifiedEmpty = true;
+    let ctx = null, rect = null, dpr = 1, sx = 1, sy = 1, lw = 2.4;
+
+    const setupStyle = () => {
+      if (!ctx) ctx = canvas.getContext('2d');
       if (!ctx) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = canvas.getBoundingClientRect();
-      const cssW = Math.max(100, rect.width || REL_W), cssH = Math.max(60, rect.height || REL_H);
-      const pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
-      if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, pw, ph);
-      const sx = pw / REL_W, sy = ph / REL_H;
       ctx.strokeStyle = '#111827';
-      ctx.lineWidth = Math.max(2, 2.35 * dpr);
+      ctx.fillStyle = '#111827';
+      ctx.lineWidth = lw;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
+    };
+
+    const syncMetrics = (allowResize) => {
+      const r = canvas.getBoundingClientRect();
+      if (!r.width || !r.height) return false;
+      rect = r;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pw = Math.round(r.width * dpr), ph = Math.round(r.height * dpr);
+      lw = Math.max(2, 2.35 * dpr);
+      let resized = false;
+      if (allowResize && (canvas.width !== pw || canvas.height !== ph)) {
+        canvas.width = pw;
+        canvas.height = ph;
+        resized = true;
+      }
+      sx = (canvas.width || pw) / REL_W;
+      sy = (canvas.height || ph) / REL_H;
+      setupStyle();
+      return resized;
+    };
+
+    const drawAll = () => {
+      syncMetrics(true);
+      if (!ctx) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (const st of strokes) {
         if (!st.length) continue;
-        ctx.beginPath();
-        ctx.moveTo(st[0][0] * sx, st[0][1] * sy);
         if (st.length === 1) {
-          ctx.lineTo(st[0][0] * sx + 0.5, st[0][1] * sy + 0.5);
+          ctx.beginPath();
+          ctx.arc(st[0][0] * sx, st[0][1] * sy, lw * 0.5, 0, Math.PI * 2);
+          ctx.fill();
         } else {
+          ctx.beginPath();
+          ctx.moveTo(st[0][0] * sx, st[0][1] * sy);
           for (let i = 1; i < st.length - 1; i++) {
-            const mx = ((st[i][0] + st[i + 1][0]) / 2) * sx;
-            const my = ((st[i][1] + st[i + 1][1]) / 2) * sy;
+            const mx = ((st[i][0] + st[i + 1][0]) * 0.5) * sx;
+            const my = ((st[i][1] + st[i + 1][1]) * 0.5) * sy;
             ctx.quadraticCurveTo(st[i][0] * sx, st[i][1] * sy, mx, my);
           }
           const last = st[st.length - 1];
           ctx.lineTo(last[0] * sx, last[1] * sy);
+          ctx.stroke();
         }
+      }
+    };
+
+    // Dibujo incremental O(1): nunca borra ni repinta el lienzo durante el trazo (60-120 fps en tablets Android).
+    const drawSegment = (st) => {
+      if (!ctx) return;
+      const n = st.length;
+      if (n === 1) {
+        ctx.beginPath();
+        ctx.arc(st[0][0] * sx, st[0][1] * sy, lw * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (n === 2) {
+        const mx = ((st[0][0] + st[1][0]) * 0.5) * sx;
+        const my = ((st[0][1] + st[1][1]) * 0.5) * sy;
+        ctx.beginPath();
+        ctx.moveTo(st[0][0] * sx, st[0][1] * sy);
+        ctx.lineTo(mx, my);
+        ctx.stroke();
+      } else {
+        const p0 = st[n - 3], p1 = st[n - 2], p2 = st[n - 1];
+        const m1x = ((p0[0] + p1[0]) * 0.5) * sx, m1y = ((p0[1] + p1[1]) * 0.5) * sy;
+        const m2x = ((p1[0] + p2[0]) * 0.5) * sx, m2y = ((p1[1] + p2[1]) * 0.5) * sy;
+        ctx.beginPath();
+        ctx.moveTo(m1x, m1y);
+        ctx.quadraticCurveTo(p1[0] * sx, p1[1] * sy, m2x, m2y);
         ctx.stroke();
       }
     };
+
+    const finishSegment = (st) => {
+      if (!ctx || st.length < 2) return;
+      const p1 = st[st.length - 2], p2 = st[st.length - 1];
+      const mx = ((p1[0] + p2[0]) * 0.5) * sx, my = ((p1[1] + p2[1]) * 0.5) * sy;
+      ctx.beginPath();
+      ctx.moveTo(mx, my);
+      ctx.lineTo(p2[0] * sx, p2[1] * sy);
+      ctx.stroke();
+    };
+
     const toPoint = (e) => {
-      const r = canvas.getBoundingClientRect();
-      if (!r.width || !r.height) return null;
-      const x = Math.max(0, Math.min(REL_W, Math.round(((e.clientX - r.left) / r.width) * REL_W)));
-      const y = Math.max(0, Math.min(REL_H, Math.round(((e.clientY - r.top) / r.height) * REL_H)));
+      if (!rect || !rect.width || !rect.height) return null;
+      const x = Math.max(0, Math.min(REL_W, ((e.clientX - rect.left) / rect.width) * REL_W));
+      const y = Math.max(0, Math.min(REL_H, ((e.clientY - rect.top) / rect.height) * REL_H));
       return [x, y];
     };
+
+    const notifyIfChanged = () => {
+      if (!onChange) return;
+      const emp = api.isEmpty();
+      if (emp !== lastNotifiedEmpty) { lastNotifiedEmpty = emp; onChange(); }
+    };
+
+    // Bloquea el gesto de scroll del navegador táctil desde el primer milímetro (Android Chrome / APK).
+    const blockTouchScroll = (e) => { if (e.cancelable) e.preventDefault(); };
+    canvas.addEventListener('touchstart', blockTouchScroll, { passive: false });
+    canvas.addEventListener('touchmove', blockTouchScroll, { passive: false });
+
     canvas.addEventListener('pointerdown', (e) => {
       if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
       e.preventDefault();
       try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      // Refresca rect una sola vez al iniciar el trazo (0 getBoundingClientRect durante pointermove).
+      const needRedraw = syncMetrics(true);
+      if (needRedraw) drawAll();
       activeId = e.pointerId;
       const p = toPoint(e); if (!p) return;
       cur = [p];
       strokes.push(cur);
-      drawAll();
-      if (onChange) onChange();
+      drawSegment(cur);
     });
+
     canvas.addEventListener('pointermove', (e) => {
       if (activeId !== e.pointerId || !cur) return;
       e.preventDefault();
-      const p = toPoint(e); if (!p) return;
-      const prev = cur[cur.length - 1];
-      const dx = p[0] - prev[0], dy = p[1] - prev[1];
-      if (dx * dx + dy * dy < 6) return; // filtra micro-vibraciones (~2.5 px) para mantener trazos < 1 KB
-      cur.push(p);
-      drawAll();
+      const evs = (typeof e.getCoalescedEvents === 'function' && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
+      for (let i = 0; i < evs.length; i++) {
+        const p = toPoint(evs[i]); if (!p) continue;
+        const prev = cur[cur.length - 1];
+        const dx = p[0] - prev[0], dy = p[1] - prev[1];
+        if (dx * dx + dy * dy < 0.7) continue; // ultra-sensible (~0.8 px) sin sentirse pegado
+        cur.push(p);
+        drawSegment(cur);
+      }
+      if (lastNotifiedEmpty && api.pointCount() >= 3) notifyIfChanged();
     });
+
     const endStroke = (e) => {
       if (activeId !== e.pointerId) return;
       try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (cur) finishSegment(cur);
       activeId = null; cur = null;
-      if (onChange) onChange();
+      notifyIfChanged();
     };
     canvas.addEventListener('pointerup', endStroke);
     canvas.addEventListener('pointercancel', endStroke);
-    return {
-      clear() { strokes = []; cur = null; activeId = null; drawAll(); if (onChange) onChange(); },
+
+    const api = {
+      clear() {
+        strokes = []; cur = null; activeId = null;
+        drawAll();
+        lastNotifiedEmpty = true;
+        if (onChange) onChange();
+      },
       resize() { drawAll(); },
       pointCount() { let n = 0; for (const s of strokes) n += s.length; return n; },
       isEmpty() { return this.pointCount() < 3; },
       serialize() {
-        const clean = strokes.filter((s) => s.length > 0);
-        if (!clean.length) return '';
-        let out = 'v1:' + clean.map((s) => s.map((p) => `${p[0]},${p[1]}`).join(' ')).join(';');
-        // Si el trazo es extremadamente largo, diezma suavemente para mantenerse siempre liviano (< 7.5 KB).
-        if (out.length > 7500) {
-          out = 'v1:' + clean.map((s) => s.filter((_, i) => i === 0 || i === s.length - 1 || i % 2 === 0).map((p) => `${p[0]},${p[1]}`).join(' ')).join(';');
-        }
+        // Simplifica a enteros 0..320 x 0..120 SOLO al guardar: el dibujo en vivo es 100% fluido y el archivo queda < 1 KB.
+        const simplify = (st, minDistSq) => {
+          const out = [];
+          for (let i = 0; i < st.length; i++) {
+            const x = Math.max(0, Math.min(REL_W, Math.round(st[i][0])));
+            const y = Math.max(0, Math.min(REL_H, Math.round(st[i][1])));
+            if (!out.length || i === st.length - 1) {
+              if (!out.length || out[out.length - 1][0] !== x || out[out.length - 1][1] !== y) out.push([x, y]);
+            } else {
+              const prev = out[out.length - 1];
+              const dx = x - prev[0], dy = y - prev[1];
+              if (dx * dx + dy * dy >= minDistSq) out.push([x, y]);
+            }
+          }
+          return out;
+        };
+        const encode = (minDistSq) => {
+          const clean = strokes.map((s) => simplify(s, minDistSq)).filter((s) => s.length > 0);
+          return clean.length ? 'v1:' + clean.map((s) => s.map((p) => `${p[0]},${p[1]}`).join(' ')).join(';') : '';
+        };
+        let out = encode(5);
+        if (out && out.slice(3).replace(/;/g, ' ').split(' ').length < 3) out = encode(1);
+        if (out.length > 7500) out = encode(16);
+        if (out.length > 7500) out = encode(36);
         return out;
       }
     };
+    return api;
   }
 
   function sigToSvgHtml(sigStr, emptyText) {
@@ -10756,7 +10895,7 @@ function medirHash() {
   // Matriz mensual en pantalla: médicos (filas) × días del mes (columnas): C = cubre, X = cede.
   function renderSwMatrix() {
     const box = $('swMatrix'); if (!box) return;
-    const month = $('swFMonth').value || state.date.slice(0, 7);
+    const month = state.month || ($('monthSelect') && $('monthSelect').value) || state.date.slice(0, 7);
     const eff = (state.swaps || []).filter((x) => x.state === 'autorizada' && x.date.startsWith(month));
     if (!eff.length) { box.innerHTML = `<h3 class="title">Matriz de ${esc(monthLabel(month))}</h3><p class="muted">Sin cambios registrados en este mes.</p>`; return; }
     const last = new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0).getDate();
@@ -10771,7 +10910,7 @@ function medirHash() {
     box.innerHTML = `<h3 class="title">Matriz de ${esc(monthLabel(month))} <span class="muted">C = cubre la guardia · X = cede su guardia</span></h3><table class="sw-table"><thead><tr><th scope="col">Médico</th>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
 
-  const swUi = { tab: 'guardia', range: 'month', stScope: 'month' };
+  const swUi = { tab: 'guardia', range: 'month' };
   const SW_STATE_LABEL = { pendiente: 'Pendiente', autorizada: 'Registrado', rechazada: 'Rechazado', anulada: 'Anulado' };
   function renderSwSubTab(tab) {
     const t = tab || swUi.tab;
@@ -10795,23 +10934,18 @@ function medirHash() {
       $('swSubmit').closest('.card').querySelectorAll('input,select,textarea,button').forEach((el) => { if (el.id !== 'swSubmit') el.disabled = !canReg || local; });
       renderSwapPreview();
       if (typeof renderWizard === 'function') renderWizard();
-    } else if (t === 'resumen') {
-      renderSwMatrix();
-      renderSwapPanel();
-    } else if (t === 'stats') {
-      renderSwapStats();
     }
   }
   function setSwSubTab(tab, { render = true } = {}) {
-    if (tab === 'stats' && !can('autorizar_cambios')) tab = 'guardia';
+    if (!['guardia', 'servicio', 'nuevo'].includes(tab)) tab = 'guardia';
     swUi.tab = tab;
     document.querySelectorAll('#swSubnav [data-swtab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.swtab === tab)));
-    for (const k of ['guardia', 'servicio', 'nuevo', 'resumen', 'stats']) {
+    for (const k of ['guardia', 'servicio', 'nuevo']) {
       const p = $('swPane-' + k);
       if (p) p.hidden = k !== tab;
     }
     const fc = $('swFilterCard');
-    if (fc) fc.hidden = tab === 'nuevo' || tab === 'stats';
+    if (fc) fc.hidden = tab === 'nuevo';
     if (render) renderSwSubTab(tab);
   }
   function setSwRange(range) {
@@ -10926,9 +11060,9 @@ function medirHash() {
         <div><b>Nombres sospechosos de duplicado (${inc.dups.length})</b>${li(inc.dups, (d) => `<li>${esc(d[0])} ≈ ${esc(d[1])}</li>`)}</div>
       </div>`;
   }
-  function computeSwapStats() {
-    const scope = swUi.stScope;
-    const month = ($('stMonth') && $('stMonth').value) || state.date.slice(0, 7);
+  function computeSwapStats(scopeOverride) {
+    const scope = scopeOverride || histUi.stScope || 'month';
+    const month = state.month || ($('monthSelect') && $('monthSelect').value) || state.date.slice(0, 7);
     const inPeriod = (d) => scope === 'all' || String(d || '').startsWith(month);
 
     const swaps = (state.swaps || []).filter((x) => x.state === 'autorizada' && inPeriod(x.date));
@@ -11059,10 +11193,8 @@ function medirHash() {
   }
   function renderSwapStats() {
     const box = $('stBody'); if (!box || !can('autorizar_cambios')) return;
-    if ($('stMonth') && !$('stMonth').value) $('stMonth').value = state.date.slice(0, 7);
-    document.querySelectorAll('#swPane-stats [data-stscope]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.stscope === swUi.stScope)));
-    if ($('stMonth')) $('stMonth').disabled = swUi.stScope === 'all';
-    const st = computeSwapStats();
+    document.querySelectorAll('#histPane-top [data-stscope]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.stscope === histUi.stScope)));
+    const st = computeSwapStats(histUi.stScope);
 
     const dayTotals = DAYS.map((d) => ({ d, ...st.byDay[d], tot: st.byDay[d].sw + st.byDay[d].svc + st.byDay[d].sh }));
     const peakDay = Math.max(0, ...dayTotals.map((x) => x.tot));
@@ -11093,27 +11225,43 @@ function medirHash() {
           <h3 class="title">Patrón por servicio</h3>
           <div class="table-wrap"><table class="sw-table"><thead><tr><th>Servicio</th><th class="r">Cambios guardia</th><th class="r">Cambios servicio</th><th class="r">Compartidas</th><th class="r">Total</th></tr></thead><tbody>${st.svcRows.length ? st.svcRows.map((x) => `<tr><td><b>${esc(x.svc)}</b></td><td class="r num">${x.sw}</td><td class="r num">${x.svcSw}</td><td class="r num">${x.sh}</td><td class="r num"><b>${x.sw + x.svcSw + x.sh}</b></td></tr>`).join('') : '<tr><td colspan="5" class="empty">Sin movimientos en este periodo.</td></tr>'}</tbody></table></div>
         </div>
+      </div>`;
+  }
+  function renderRelevosAudit() {
+    const box = $('relAuditBody'); if (!box || !can('autorizar_cambios')) return;
+    document.querySelectorAll('#histPane-relevos [data-relscope]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.relscope === histUi.relScope)));
+    const st = computeSwapStats(histUi.relScope);
+    const cnt = $('histRelCnt'); if (cnt) cnt.textContent = String(st.relRows.length);
+    const q = normalize(histUi.relQ);
+    const fState = histUi.relState || 'all';
+    const filtered = st.relRows.filter((r) => {
+      if (fState === 'inc' && !(r.status === 'sin_relevo' || r.status === 'descubierto' || r.status === 'tardio')) return false;
+      if (fState === 'pend' && r.status !== 'pendiente') return false;
+      if (fState === 'ok' && r.status !== 'autorizado') return false;
+      if (q && !normalize(`${r.docOut} ${r.docIn} ${r.titular} ${r.svc} ${r.date}`).includes(q)) return false;
+      return true;
+    });
+    box.innerHTML = `
+      <div class="st-kpis">
+        <div class="st-kpi"><span class="st-kpi-l">Relevos autorizados</span><span class="st-kpi-n">${st.relKpis.auth}</span><span class="st-kpi-s">Con ambas firmas · 0 min descubiertos · ${esc(st.label)}</span></div>
+        <div class="st-kpi ${st.relKpis.noRelay ? 'accent' : ''}"><span class="st-kpi-l">Retiros sin relevo</span><span class="st-kpi-n">${st.relKpis.noRelay}</span><span class="st-kpi-s">Salidas antes de llegar el reemplazo</span></div>
+        <div class="st-kpi ${st.relKpis.late ? 'warn' : ''}"><span class="st-kpi-l">Relevos tardíos</span><span class="st-kpi-n">${st.relKpis.late}</span><span class="st-kpi-s">Llegadas después de hora de corte</span></div>
+        <div class="st-kpi ${st.relKpis.gapMin ? 'accent' : ''}"><span class="st-kpi-l">Minutos descubiertos</span><span class="st-kpi-n">${fmtMinDur(st.relKpis.gapMin)}</span><span class="st-kpi-s">${st.relKpis.pend ? `${st.relKpis.pend} pendiente${st.relKpis.pend > 1 ? 's' : ''} de firma` : 'Sin puestos pendientes'}</span></div>
       </div>
-
+      ${st.topRelInc.length ? renderTopCard('Top · Incumplimientos en relevos', 'Médicos con más retiros sin relevo o llegadas tardías en guardias compartidas.', st.topRelInc, (d) => d.noRelay * 3 + d.late, (d) => `${d.noRelay ? `<b>${d.noRelay}</b> sin relevo (${fmtMinDur(d.gapMin)})` : ''}${d.noRelay && d.late ? ' · ' : ''}${d.late ? `<b>${d.late}</b> tardío${d.late > 1 ? 's' : ''} (+${fmtMinDur(d.lateMin)})` : ''}`, '') : ''}
       <div class="card stack">
         <div>
-          <h3 class="title">Control de Relevos · Guardias Compartidas <span class="chip num">${st.relRows.length}</span></h3>
-          <p class="muted">Auditoría de firmas digitales, puntualidad (0 min tolerancia) y tiempo de puesto descubierto. Pulse «Ver firma» para inspeccionar el comprobante.</p>
+          <h3 class="title">Registro auditable de relevos y firmas <span class="chip num">${filtered.length}</span></h3>
+          <p class="muted">Pulse «Ver firma» para abrir el comprobante digital sellado por el servidor (o anular el acta si fue una prueba).</p>
         </div>
-        <div class="st-kpis">
-          <div class="st-kpi"><span class="st-kpi-l">Relevos autorizados</span><span class="st-kpi-n">${st.relKpis.auth}</span><span class="st-kpi-s">Con ambas firmas · 0 min descubiertos</span></div>
-          <div class="st-kpi ${st.relKpis.noRelay ? 'accent' : ''}"><span class="st-kpi-l">Retiros sin relevo</span><span class="st-kpi-n">${st.relKpis.noRelay}</span><span class="st-kpi-s">Salidas antes de llegar el reemplazo</span></div>
-          <div class="st-kpi ${st.relKpis.late ? 'warn' : ''}"><span class="st-kpi-l">Relevos tardíos</span><span class="st-kpi-n">${st.relKpis.late}</span><span class="st-kpi-s">Llegadas después de hora de corte</span></div>
-          <div class="st-kpi ${st.relKpis.gapMin ? 'accent' : ''}"><span class="st-kpi-l">Minutos descubiertos</span><span class="st-kpi-n">${fmtMinDur(st.relKpis.gapMin)}</span><span class="st-kpi-s">${st.relKpis.pend ? `${st.relKpis.pend} pendiente${st.relKpis.pend > 1 ? 's' : ''} de firma` : 'Sin puestos pendientes'}</span></div>
-        </div>
-        ${st.topRelInc.length ? renderTopCard('Top · Incumplimientos en relevos', 'Médicos con más retiros sin relevo o llegadas tardías en guardias compartidas.', st.topRelInc, (d) => d.noRelay * 3 + d.late, (d) => `${d.noRelay ? `<b>${d.noRelay}</b> sin relevo (${fmtMinDur(d.gapMin)})` : ''}${d.noRelay && d.late ? ' · ' : ''}${d.late ? `<b>${d.late}</b> tardío${d.late > 1 ? 's' : ''} (+${fmtMinDur(d.lateMin)})` : ''}`, '') : ''}
         <div class="table-wrap">
           <table class="sw-table">
             <thead><tr><th>Fecha</th><th>Servicio</th><th>Saliente → Entrante</th><th>Corte</th><th>Salida</th><th>Llegada</th><th>Estado / Descubierto</th><th>Comprobante</th></tr></thead>
-            <tbody>${st.relRows.length ? st.relRows.map((r) => {
+            <tbody>${filtered.length ? filtered.map((r) => {
               const sum = relevoSummary(r.rel);
               const outTxt = r.outAt ? `${fmtCaracasHHMM(r.outAt)}${r.outMode === 'sin_relevo' ? ' (sin relevo)' : ''}` : '—';
               const inTxt = r.inAt ? `${fmtCaracasHHMM(r.inAt)}${r.lateMin ? ` (+${fmtMinDur(r.lateMin)})` : ''}` : '—';
+              const titLbl = isVacKey(r.titular) ? ('Vacante #' + r.titular.slice(VAC_PREFIX.length)) : r.titular;
               let act = '';
               if (r.id) act += `<button type="button" class="btn btn-sm" data-rel-view="${esc(r.id)}">Ver firma</button>`;
               if ((!r.id || r.status === 'sin_relevo') && can('asistencia')) {
@@ -11122,17 +11270,36 @@ function medirHash() {
               return `<tr>
                 <td class="num" style="white-space:nowrap"><b>${esc(r.date)}</b></td>
                 <td>${esc(r.svc)}</td>
-                <td><b>${esc(r.docOut)}</b> → <b>${esc(r.docIn)}</b><div class="muted" style="font-size:.74rem">Titular: ${esc(r.titular)}</div></td>
+                <td><b>${esc(r.docOut)}</b> → <b>${esc(r.docIn)}</b><div class="muted" style="font-size:.74rem">Titular: ${esc(titLbl)}</div></td>
                 <td class="num">${esc(r.cutTime)}</td>
                 <td class="num" style="white-space:nowrap">${esc(outTxt)}</td>
                 <td class="num" style="white-space:nowrap">${esc(inTxt)}</td>
                 <td><span class="rel-pill ${sum.cls}">${esc(sum.pill)}</span></td>
                 <td style="white-space:nowrap">${act || '<span class="muted">—</span>'}</td>
               </tr>`;
-            }).join('') : '<tr><td colspan="8" class="empty">Sin guardias compartidas ni actas de relevo en este periodo.</td></tr>'}</tbody>
+            }).join('') : '<tr><td colspan="8" class="empty">Sin guardias compartidas ni actas de relevo que coincidan con el filtro.</td></tr>'}</tbody>
           </table>
         </div>
       </div>`;
+  }
+  function exportRelevosAudit() {
+    if (!can('autorizar_cambios')) return;
+    const st = computeSwapStats(histUi.relScope);
+    const kpis = [
+      ['Indicador', 'Valor', 'Periodo'],
+      ['Relevos autorizados (con ambas firmas)', st.relKpis.auth, st.label],
+      ['Retiros sin relevo / descubiertos', st.relKpis.noRelay, st.label],
+      ['Relevos tardíos (> hora de corte)', st.relKpis.late, st.label],
+      ['Minutos totales de puesto descubierto', st.relKpis.gapMin, st.label],
+      ['Pendientes de firma', st.relKpis.pend, st.label]
+    ];
+    const relSheet = [['Fecha', 'Servicio', 'Titular', 'Saliente', 'Entrante', 'Corte', 'Hora salida', 'Modo salida', 'Hora llegada', 'Tardanza (min)', 'Descubierto (min)', 'Estado', 'Observación']];
+    st.relRows.forEach((r) => relSheet.push([r.date, r.svc, isVacKey(r.titular) ? ('Vacante #' + r.titular.slice(VAC_PREFIX.length)) : r.titular, r.docOut, r.docIn, r.cutTime, fmtCaracasHHMM(r.outAt), r.outMode || '—', fmtCaracasHHMM(r.inAt), r.lateMin, r.gapMin, relevoSummary(r.rel).pill, r.note || '']));
+    const tag = st.scope === 'all' ? 'Historico' : st.month;
+    download(`Relevos_y_Firmas_${tag}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buildXlsx([
+      { name: 'Resumen relevos', rows: kpis },
+      { name: 'Relevos y firmas', rows: relSheet }
+    ]));
   }
   function exportSwapStats() {
     if (!can('autorizar_cambios')) return;
@@ -11172,7 +11339,6 @@ function medirHash() {
   }
 
   function renderSwaps() {
-    const bs = $('swBtnStats'); if (bs) bs.hidden = !can('autorizar_cambios');
     if (swUi.range === 'day') $('swFDay').value = state.date;
     else if (swUi.range === 'month' && !$('swFMonth').value) $('swFMonth').value = state.date.slice(0, 7);
     renderRealCard();
@@ -11181,10 +11347,6 @@ function medirHash() {
     const svcPend = (state.svcSwaps || []).filter((x) => x.state === 'pendiente').length;
     const cg = $('swCntGuardia'); if (cg) cg.textContent = String(listLen);
     const cs = $('swCntServicio'); if (cs) { cs.textContent = svcPend ? `${svcListLen} · ${svcPend} pend.` : String(svcListLen); cs.classList.toggle('warn', svcPend > 0); }
-    if (swIncCache) {
-      const incTotal = swIncCache.orphans.length + swIncCache.longAuth.length + swIncCache.warn.length;
-      const ci = $('swCntInc'); if (ci) { ci.textContent = String(incTotal); ci.hidden = !incTotal; ci.classList.toggle('warn', incTotal > 0); }
-    }
     setSwSubTab(swUi.tab, { render: true });
   }
   async function onSwapAction(ev) {
@@ -11238,13 +11400,6 @@ function medirHash() {
     $('swFState').addEventListener('change', renderSwaps);
     $('swFClear').addEventListener('click', () => { $('swFDoc').value = ''; $('swFState').value = 'active'; setSwRange('month'); });
     $('swXDay').addEventListener('click', () => exportSwaps('day')); $('swXMonth').addEventListener('click', () => exportSwaps('month')); $('swFDoc').addEventListener('input', debounce(renderSwaps, 120));
-    $('swPane-stats').addEventListener('click', (e) => {
-      const rv = e.target.closest('[data-rel-view]'); if (rv) { openRelevoView(rv.dataset.relView); return; }
-      const rs = e.target.closest('[data-rel-sign]'); if (rs) { openRelevoSign({ date: rs.dataset.date, svc: rs.dataset.svc, titular: rs.dataset.titular, docOut: rs.dataset.out, docIn: rs.dataset.in }); return; }
-      const b = e.target.closest('[data-stscope]'); if (b) { swUi.stScope = b.dataset.stscope; renderSwapStats(); }
-    });
-    $('stMonth').addEventListener('change', () => { swUi.stScope = 'month'; renderSwapStats(); });
-    $('stExport').addEventListener('click', exportSwapStats);
     $('swTables').addEventListener('click', onSwapAction);
     $('textForm').addEventListener('submit', (e) => { e.preventDefault(); const v = $('textInput').value.trim(); if (textRequired && !v) { $('textMsg').textContent = 'Este motivo es obligatorio.'; $('textMsg').hidden = false; return; } finishText(v); });
     $('textNo').addEventListener('click', () => finishText(null));
@@ -11252,15 +11407,27 @@ function medirHash() {
   }
 
   /* =====================================================================
-     TRAZABILIDAD MENSUAL + FICHA POR MÉDICO
+     ESTADÍSTICAS Y AUDITORÍA (CENTRO UNIFICADO DE CONTROL)
      ===================================================================== */
-  const histUi = { tab: 'dias', docKey: '', range: 'month', from: '', to: '' };
-  function setHistSubTab(tab) {
+  const histUi = { tab: '', docKey: '', range: 'month', from: '', to: '', stScope: 'month', relScope: 'month', relState: 'all', relQ: '' };
+  function renderHistSubTab(tab) {
+    const t = tab || histUi.tab;
+    if (t === 'top') renderSwapStats();
+    else if (t === 'relevos') renderRelevosAudit();
+    else if (t === 'medico') renderDoctorSheet();
+    else if (t === 'dias') renderHistoryDailyAndMatrix();
+  }
+  function setHistSubTab(tab, { render = true } = {}) {
+    const isCoord = can('autorizar_cambios');
+    if (!tab) tab = isCoord ? 'top' : 'dias';
+    if ((tab === 'top' || tab === 'relevos') && !isCoord) tab = 'dias';
     histUi.tab = tab;
     document.querySelectorAll('#histSubnav [data-histtab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.histtab === tab)));
-    $('histPane-dias').hidden = tab !== 'dias';
-    $('histPane-medico').hidden = tab !== 'medico';
-    if (tab === 'medico') renderDoctorSheet();
+    for (const k of ['top', 'relevos', 'medico', 'dias']) {
+      const p = $('histPane-' + k);
+      if (p) p.hidden = k !== tab;
+    }
+    if (render) renderHistSubTab(tab);
   }
   const fmtNum = (n) => (Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10));
   function monthBounds(month) {
@@ -11568,7 +11735,7 @@ function medirHash() {
     ]));
   }
 
-  function renderHistory() {
+  function renderHistoryDailyAndMatrix() {
     const month = state.month || state.date.slice(0, 7);
     const withSwap = new Set((state.swaps || []).filter((x) => x.state === 'autorizada' && x.date.startsWith(month)).map((x) => x.date));
     const dates = [...new Set([...Object.keys(state.attendance).filter((d) => d.startsWith(month) && Object.values(state.attendance[d] || {}).some((g) => Object.keys(g).length)), ...withSwap])].sort().reverse();
@@ -11592,7 +11759,33 @@ function medirHash() {
       const pctAll = sum.total ? Math.round(((sum.total - sum.pending) / sum.total) * 100) : 0;
       foot.innerHTML = `<tr><td colspan="2">Total del mes (${dates.length} días con registro; vacantes = puestos-día sumados)</td><td class="r">${sum.total}</td><td class="r t-vac">${sum.vacancy}</td><td class="r t-ok">${sum.present}</td><td class="r t-bad">${sum.absent}</td><td class="r t-warn">${sum.substitute}</td><td class="r t-sh">${sum.shared}</td><td class="r t-pend">${sum.pending}</td><td class="r">${pctAll}%</td><td></td></tr>`;
     }
-    renderDoctorSheet();
+    renderSwMatrix();
+    const pnl = $('swPanel');
+    if (pnl) {
+      const showInc = can('autorizar_cambios') || can('ver_cambios');
+      pnl.hidden = !showInc;
+      if (showInc) renderSwapPanel();
+    }
+  }
+  function renderHistory() {
+    const isCoord = can('autorizar_cambios');
+    if ($('histBtnTop')) $('histBtnTop').hidden = !isCoord;
+    if ($('histBtnRel')) $('histBtnRel').hidden = !isCoord;
+    if (!state.month) state.month = state.date.slice(0, 7);
+    if ($('monthSelect') && $('monthSelect').value !== state.month) $('monthSelect').value = state.month;
+    if (isCoord && $('histRelCnt')) {
+      const st = computeSwapStats(histUi.relScope);
+      $('histRelCnt').textContent = String(st.relRows.length);
+    }
+    if (swIncCache) {
+      const incTotal = swIncCache.orphans.length + swIncCache.longAuth.length + swIncCache.warn.length;
+      const ci = $('swCntInc'); if (ci) { ci.textContent = String(incTotal); ci.hidden = !incTotal; ci.classList.toggle('warn', incTotal > 0); }
+    }
+    if ($('histDocCnt')) {
+      const rng = dfActiveRange();
+      $('histDocCnt').textContent = String(buildMonthDoctorLedger(rng.from, rng.to).list.length);
+    }
+    setHistSubTab(histUi.tab, { render: true });
   }
 
   /* =====================================================================
@@ -11923,6 +12116,18 @@ function medirHash() {
       }
     });
     $('histSubnav').addEventListener('click', (e) => { const b = e.target.closest('[data-histtab]'); if (b) setHistSubTab(b.dataset.histtab); });
+    $('histPane-top').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-stscope]'); if (b) { histUi.stScope = b.dataset.stscope; renderSwapStats(); }
+    });
+    $('stExport').addEventListener('click', exportSwapStats);
+    $('histPane-relevos').addEventListener('click', (e) => {
+      const rv = e.target.closest('[data-rel-view]'); if (rv) { openRelevoView(rv.dataset.relView); return; }
+      const rs = e.target.closest('[data-rel-sign]'); if (rs) { openRelevoSign({ date: rs.dataset.date, svc: rs.dataset.svc, titular: rs.dataset.titular, docOut: rs.dataset.out, docIn: rs.dataset.in }); return; }
+      const b = e.target.closest('[data-relscope]'); if (b) { histUi.relScope = b.dataset.relscope; renderRelevosAudit(); }
+    });
+    $('relAuditState').addEventListener('change', (e) => { histUi.relState = e.target.value; renderRelevosAudit(); });
+    $('relAuditQ').addEventListener('input', debounce((e) => { histUi.relQ = e.target.value; renderRelevosAudit(); }, 140));
+    $('relAuditExport').addEventListener('click', exportRelevosAudit);
     $('dfRangeBar').addEventListener('click', (e) => { const b = e.target.closest('[data-dfrange]'); if (b) applyDfRange(b.dataset.dfrange); });
     const onDfCustomDate = () => {
       histUi.range = 'custom';
@@ -12042,7 +12247,7 @@ function medirHash() {
   /* =====================================================================
      PWA: INSTALACIÓN Y ACTUALIZACIÓN AUTOMÁTICA (ESCRITORIO + TABLET APK)
      ===================================================================== */
-  const APP_VERSION = '2.1.3';
+  const APP_VERSION = '2.2.1';
   const pwa = { prompt: null, reg: null, lastCheck: 0, remoteVer: '' };
   const isHttpApp = () => location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 
