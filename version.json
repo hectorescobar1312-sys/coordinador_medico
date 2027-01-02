@@ -1,5 +1,5 @@
 {
-  "version": "2.2.1",
-  "updated": "2026-12-30",
-  "notes": "Firma digital ultra-fluida en tablet (dibujo incremental O(1), captura 120 Hz con getCoalescedEvents, sin lag de scroll táctil) + centro unificado Estadísticas y Auditoría."
+  "version": "2.2.2",
+  "updated": "2027-01-02",
+  "notes": "Planificación semanal rediseñada (Opción 2): servicio como barra superior a todo lo ancho y los 7 días (lunes a domingo) visibles sin scroll horizontal en PC/tablet + firma táctil fluida 120 Hz + Estadísticas y Auditoría."
 }

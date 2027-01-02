@@ -274,17 +274,35 @@ dialog::backdrop { background: rgba(5, 12, 22, .55); }
 .sw-meta { font-size: .76rem; color: var(--muted); }
 /* Visor de Planificación (todos los usuarios) */
 .pv-controls { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; justify-content: space-between; }
-.pv-matrix { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .82rem; }
-.pv-matrix th, .pv-matrix td { padding: .6rem .55rem; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); vertical-align: top; text-align: left; }
-.pv-matrix thead th { position: sticky; top: 0; background: var(--surface-2); font-weight: 700; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; z-index: 2; white-space: nowrap; }
-.pv-matrix th:first-child, .pv-matrix td:first-child { position: sticky; left: 0; background: var(--surface); z-index: 1; font-weight: 700; min-width: 10.5rem; border-left: 1px solid var(--line); }
-.pv-matrix thead th:first-child { z-index: 3; background: var(--surface-2); }
+.pv-controls .input { width: auto; }
+.pv-matrix { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: .78rem; border: 1px solid var(--line); border-radius: 10px; }
+.pv-matrix th, .pv-matrix td { padding: .42rem .34rem; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); vertical-align: top; text-align: left; }
+.pv-matrix th:last-child, .pv-matrix td:last-child { border-right: 0; }
+.pv-matrix tbody tr:last-child td { border-bottom: 0; }
+.pv-matrix thead th { position: sticky; top: 0; background: var(--surface-2); font-weight: 700; font-size: .73rem; text-transform: uppercase; letter-spacing: .04em; z-index: 3; white-space: nowrap; text-align: center; padding: .5rem .28rem; }
+.pv-matrix thead th:first-child { border-top-left-radius: 9px; }
+.pv-matrix thead th:last-child { border-top-right-radius: 9px; }
 .pv-matrix th.is-today { background: rgba(217, 15, 30, .10); color: var(--red); border-bottom: 2px solid var(--red); }
 .pv-matrix td.is-today { background: rgba(217, 15, 30, .03); }
-.pv-cell { display: flex; flex-direction: column; gap: .28rem; min-width: 8.5rem; }
-.pv-doc { display: inline-flex; align-items: center; padding: .2rem .48rem; border-radius: 7px; background: var(--surface-2); border: 1px solid var(--line); font-weight: 500; font-size: .78rem; line-height: 1.25; }
+.pv-today-tag { display: inline-block; margin-left: .22rem; padding: .05rem .32rem; border-radius: 999px; background: var(--red); color: #fff; font-size: .62rem; font-weight: 700; vertical-align: middle; letter-spacing: .02em; }
+.pv-svc-row th { background: linear-gradient(90deg, rgba(217, 15, 30, .07), var(--surface-2) 45%); padding: .44rem .68rem; border-bottom: 1px solid var(--line); border-right: 0; }
+.pv-svc-bar { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+.pv-svc-name { font-size: .82rem; font-weight: 800; color: var(--ink); letter-spacing: .02em; display: inline-flex; align-items: center; gap: .42rem; }
+.pv-svc-name::before { content: ""; width: 4px; height: .92rem; border-radius: 999px; background: var(--red); display: inline-block; flex-shrink: 0; }
+.pv-svc-meta { font-size: .72rem; font-weight: 600; color: var(--muted); }
+.pv-svc-vac { color: var(--vac, #7a5200); font-weight: 700; }
+.pv-cell { display: flex; flex-direction: column; gap: .22rem; min-width: 0; }
+.pv-doc { display: block; padding: .18rem .34rem; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); font-weight: 500; font-size: .72rem; line-height: 1.22; word-break: break-word; overflow-wrap: anywhere; }
 .pv-doc.hit { background: var(--red); color: #fff; border-color: var(--red); font-weight: 700; }
-.pv-vac { display: inline-flex; align-items: center; padding: .2rem .48rem; border-radius: 7px; background: var(--vac-bg, #fff3cd); color: var(--vac-ink, #7a5200); border: 1px solid #f0c36d; font-weight: 700; font-size: .75rem; }
+.pv-vac { display: block; padding: .18rem .34rem; border-radius: 6px; background: var(--vac-bg, #fff3cd); color: var(--vac, #7a5200); border: 1px solid rgba(240, 195, 109, .75); font-weight: 700; font-size: .71rem; line-height: 1.2; }
+.pv-matrix.one-day .pv-cell { flex-direction: row; flex-wrap: wrap; gap: .32rem; }
+.pv-matrix.one-day .pv-doc, .pv-matrix.one-day .pv-vac { display: inline-flex; width: auto; font-size: .78rem; padding: .24rem .52rem; }
+@media (max-width: 900px) {
+  .pv-matrix { table-layout: auto; min-width: 48rem; }
+  .pv-matrix.one-day { min-width: 0; width: 100%; }
+  .pv-cell { min-width: 6.4rem; }
+  .pv-svc-bar { position: sticky; left: .6rem; width: max-content; max-width: calc(100vw - 3rem); }
+}
 .pv-docs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr)); gap: .75rem; }
 .pv-dcard { border: 1px solid var(--line); border-radius: 12px; padding: .8rem .9rem; background: var(--surface); display: grid; gap: .45rem; align-content: start; }
 .pv-dhead { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
@@ -445,6 +463,11 @@ body.side-off .brand .wordmark { width: auto; }
 @media (min-width: 960px) and (max-width: 1099px) { main { margin-left: auto; } }
 @media (min-width: 960px) and (max-width: 1380px) { .top-actions .btn span.lbl { display: none; } .role-chip { display: none; } }
 @media (min-width: 1700px) { main { margin-left: calc(var(--side-w) + 2rem); } }
+body[data-tab="planificacion"] main { max-width: none; }
+@media (min-width: 1100px) {
+  body[data-tab="planificacion"]:not(.side-off) main { margin: 0 0 0 var(--side-w); padding: 1.15rem 1.1rem 3rem; }
+  body[data-tab="planificacion"].side-off main { margin: 0; padding: 1.15rem 1.35rem 3rem; }
+}
 .card { border-radius: 14px; }
 .title .i { color: var(--teal); }
 .daychip { background: var(--lime); color: #1d2a00; }
@@ -787,8 +810,8 @@ body.side-off .brand .wordmark { width: auto; }
   .st-grid, .pv-docs-grid, .grid2 { grid-template-columns: minmax(0, 1fr); }
   .table-wrap { -webkit-overflow-scrolling: touch; }
   .sw-table td, .sw-table th { padding: .48rem .42rem; font-size: .76rem; }
-  .pv-matrix th:first-child, .pv-matrix td:first-child { min-width: 7rem; max-width: 8.5rem; font-size: .74rem; }
-  .pv-cell { min-width: 7rem; }
+  .pv-matrix { min-width: 44rem; }
+  .pv-cell { min-width: 6rem; }
   .rel-actions { flex-direction: column; align-items: stretch; }
   .rel-actions .btn, .rel-actions-r { width: 100%; margin-left: 0; }
   .rel-actions-r .btn { flex: 1; }
@@ -861,7 +884,7 @@ body.side-off .brand .wordmark { width: auto; }
     <div class="lp-item"><span class="lp-n">2</span><div><b>Planificación mensual</b><span class="d">Carga del Excel con versiones y días pasados intactos</span></div></div>
     <div class="lp-item"><span class="lp-n">3</span><div><b>Cambios de guardia</b><span class="d">Registro directo con control de 72 h continuas</span></div></div>
     <div class="lp-item"><span class="lp-n">4</span><div><b>Trazabilidad</b><span class="d">Historial, matriz mensual y exportación a Excel</span></div></div>
-    <p class="lp-foot">USO INTERNO · VENEMERGENCIA · SIEMPRE PRESENTES · v2.0.9</p>
+    <p class="lp-foot">USO INTERNO · VENEMERGENCIA · SIEMPRE PRESENTES · v2.2.2</p>
   </aside>
   </div>
 </section>
@@ -7331,10 +7354,12 @@ function medirHash() {
     if (pvState.view === 'matrix') {
       const rows = [];
       for (const svc of showSvcs) {
-        let rowMatches = !q;
+        let rowMatches = !q, svcDocs = 0, svcVacs = 0;
         const cells = showDays.map((d) => {
           const docs = ((plan.schedule && plan.schedule[d] && plan.schedule[d][svc]) || []).slice();
           const vacs = Number((plan.vacancies && plan.vacancies[d] && plan.vacancies[d][svc]) || 0);
+          svcDocs += docs.length;
+          svcVacs += vacs;
           if (q && docs.some((doc) => normalize(doc).includes(q))) rowMatches = true;
           const items = docs.map((doc) => {
             const hit = q && normalize(doc).includes(q);
@@ -7344,10 +7369,12 @@ function medirHash() {
           return `<td class="${d === todayDay ? 'is-today' : ''}"><div class="pv-cell">${items.length ? items.join('') : '<span class="muted">—</span>'}</div></td>`;
         });
         if (!rowMatches) continue;
-        rows.push(`<tr><td>${esc(svc)}</td>${cells.join('')}</tr>`);
+        const metaParts = [`${svcDocs} turno${svcDocs === 1 ? '' : 's'}`];
+        if (svcVacs > 0) metaParts.push(`<span class="pv-svc-vac">${svcVacs} vacante${svcVacs === 1 ? '' : 's'}</span>`);
+        rows.push(`<tr class="pv-svc-row"><th colspan="${showDays.length}" scope="colgroup"><div class="pv-svc-bar"><span class="pv-svc-name">${esc(svc)}</span><span class="pv-svc-meta">${metaParts.join(' · ')}</span></div></th></tr><tr class="pv-day-row">${cells.join('')}</tr>`);
       }
       box.innerHTML = rows.length
-        ? `<table class="pv-matrix"><thead><tr><th>Servicio</th>${showDays.map((d) => `<th class="${d === todayDay ? 'is-today' : ''}">${esc(DAY_LABEL[d])}${d === todayDay ? ' · Hoy' : ''}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
+        ? `<table class="pv-matrix${showDays.length === 1 ? ' one-day' : ''}"><thead><tr>${showDays.map((d) => `<th class="${d === todayDay ? 'is-today' : ''}">${esc(DAY_LABEL[d])}${d === todayDay ? ' <span class="pv-today-tag">Hoy</span>' : ''}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
         : '<p class="empty">Ningún médico o servicio coincide con el filtro aplicado.</p>';
       return;
     }
@@ -7610,6 +7637,7 @@ function medirHash() {
   function switchTab(id, { focus = false } = {}) {
     if (!TABS.includes(id) || !tabAllowed(id)) id = 'asistencia';
     state.tab = id;
+    document.body.dataset.tab = id;
     for (const t of TABS) {
       const sel = t === id;
       $('tab-' + t).hidden = !sel;
@@ -12247,7 +12275,7 @@ function medirHash() {
   /* =====================================================================
      PWA: INSTALACIÓN Y ACTUALIZACIÓN AUTOMÁTICA (ESCRITORIO + TABLET APK)
      ===================================================================== */
-  const APP_VERSION = '2.2.1';
+  const APP_VERSION = '2.2.2';
   const pwa = { prompt: null, reg: null, lastCheck: 0, remoteVer: '' };
   const isHttpApp = () => location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 

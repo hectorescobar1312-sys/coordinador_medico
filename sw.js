@@ -4,7 +4,7 @@
  *  - Network-Only para Google Apps Script y version.json (asistencia siempre en vivo y aviso de actualización inmediato).
  *  - Al publicar una nueva versión (APP_VERSION), el navegador instala el nuevo caché en segundo plano
  *    y la app muestra el aviso «Actualizar ahora». */
-const APP_VERSION = '2.2.1';
+const APP_VERSION = '2.2.2';
 const CACHE_NAME = 'venemergencia-pwa-v' + APP_VERSION;
 const CORE_ASSETS = [
   './',
