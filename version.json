@@ -1,5 +1,5 @@
 {
-  "version": "2.2.2",
+  "version": "2.2.3",
   "updated": "2027-01-02",
-  "notes": "Planificación semanal rediseñada (Opción 2): servicio como barra superior a todo lo ancho y los 7 días (lunes a domingo) visibles sin scroll horizontal en PC/tablet + firma táctil fluida 120 Hz + Estadísticas y Auditoría."
+  "notes": "Planificación: filtro de cantidad de guardias/sem con orden y contador en vista Por médico, dimensión total de puestos (cubiertos + vacantes) en Matriz semanal y encabezado, y permisos verificados para Especialistas y Solo consulta."
 }
