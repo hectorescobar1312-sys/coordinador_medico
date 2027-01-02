@@ -275,7 +275,7 @@ dialog::backdrop { background: rgba(5, 12, 22, .55); }
 /* Visor de Planificación (todos los usuarios) */
 .pv-controls { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; justify-content: space-between; }
 .pv-controls .input { width: auto; }
-.pv-matrix { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: .78rem; border: 1px solid var(--line); border-radius: 10px; }
+.pv-matrix { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: .78rem; border: 1px solid var(--line); border-radius: 10px; contain: layout style; }
 .pv-matrix th, .pv-matrix td { padding: .42rem .34rem; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); vertical-align: top; text-align: left; }
 .pv-matrix th:last-child, .pv-matrix td:last-child { border-right: 0; }
 .pv-matrix tbody tr:last-child td { border-bottom: 0; }
@@ -307,7 +307,7 @@ dialog::backdrop { background: rgba(5, 12, 22, .55); }
   .pv-svc-bar { position: sticky; left: .6rem; width: max-content; max-width: calc(100vw - 3rem); }
 }
 .pv-docs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr)); gap: .75rem; }
-.pv-dcard { border: 1px solid var(--line); border-radius: 12px; padding: .8rem .9rem; background: var(--surface); display: grid; gap: .45rem; align-content: start; }
+.pv-dcard { border: 1px solid var(--line); border-radius: 12px; padding: .8rem .9rem; background: var(--surface); display: grid; gap: .45rem; align-content: start; contain: layout style; }
 .pv-dhead { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .pv-dlist { display: flex; flex-wrap: wrap; gap: .32rem; }
 .pv-dtag { display: inline-flex; align-items: center; gap: .28rem; padding: .2rem .5rem; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); font-size: .76rem; }
@@ -887,7 +887,7 @@ body[data-tab="planificacion"] main { max-width: none; }
     <div class="lp-item"><span class="lp-n">2</span><div><b>Planificación mensual</b><span class="d">Carga del Excel con versiones y días pasados intactos</span></div></div>
     <div class="lp-item"><span class="lp-n">3</span><div><b>Cambios de guardia</b><span class="d">Registro directo con control de 72 h continuas</span></div></div>
     <div class="lp-item"><span class="lp-n">4</span><div><b>Trazabilidad</b><span class="d">Historial, matriz mensual y exportación a Excel</span></div></div>
-    <p class="lp-foot">USO INTERNO · VENEMERGENCIA · SIEMPRE PRESENTES · v2.2.5</p>
+    <p class="lp-foot">USO INTERNO · VENEMERGENCIA · SIEMPRE PRESENTES · v2.2.6</p>
   </aside>
   </div>
 </section>
@@ -7342,15 +7342,61 @@ function medirHash() {
     } finally { up.busy = false; if (state.session) renderUpload(); }
   }
 
-  const pvState = { month: '', view: 'matrix' };
+  const pvState = { month: '', view: 'matrix', sigM: '', sigS: '', sigC: '' };
+  const pvPlanIdxCache = new WeakMap();
   const pvSvcBase = (svc) => normalize(svc).replace(/\s*(?:12|24)\s*(?:H|HR|HRS|HORA|HORAS)(?![A-Z])/g, '').replace(/\s+/g, ' ').trim() || normalize(svc);
   const pvSvcHours = (svc) => String(swHours(svc).h);
+  function getPlanIndex(plan) {
+    if (!plan || typeof plan !== 'object') return null;
+    let idx = pvPlanIdxCache.get(plan);
+    if (idx) return idx;
+    const svcSet = new Set();
+    for (const d of DAYS) {
+      for (const s of Object.keys((plan.schedule && plan.schedule[d]) || {})) svcSet.add(s);
+      for (const s of Object.keys((plan.vacancies && plan.vacancies[d]) || {})) if (Number(plan.vacancies[d][s]) > 0) svcSet.add(s);
+    }
+    const allSvcs = [...svcSet].sort((a, b) => a.localeCompare(b, 'es'));
+    const svcInfo = new Map(), baseSet = new Set(), bases12 = new Set(), bases24 = new Set(), hoursByBase = new Map();
+    for (const s of allSvcs) {
+      const base = pvSvcBase(s), h = swHours(s).h, hStr = String(h);
+      svcInfo.set(s, { svc: s, base, h, hStr });
+      baseSet.add(base);
+      if (hStr === '12') bases12.add(base); else bases24.add(base);
+      if (!hoursByBase.has(base)) hoursByBase.set(base, new Set());
+      hoursByBase.get(base).add(hStr);
+    }
+    const sortEs = (it) => [...it].sort((a, b) => a.localeCompare(b, 'es'));
+    const allBases = sortEs(baseSet);
+    const basesByHour = { '': allBases, '12': sortEs(bases12), '24': sortEs(bases24) };
+    const totalWeekly = new Map(), hoursWeekly = new Map(), modsWeekly = new Map(), docNorm = new Map(), bySvcDay = new Map();
+    for (const s of allSvcs) {
+      const info = svcInfo.get(s), dayObj = {};
+      for (const d of DAYS) {
+        const rawDocs = (plan.schedule && plan.schedule[d] && plan.schedule[d][s]) || [];
+        const vacs = Number((plan.vacancies && plan.vacancies[d] && plan.vacancies[d][s]) || 0);
+        const docs = rawDocs.map((name) => {
+          let norm = docNorm.get(name);
+          if (norm === undefined) { norm = normalize(name); docNorm.set(name, norm); }
+          totalWeekly.set(name, (totalWeekly.get(name) || 0) + 1);
+          hoursWeekly.set(name, (hoursWeekly.get(name) || 0) + info.h);
+          if (!modsWeekly.has(name)) modsWeekly.set(name, new Set());
+          modsWeekly.get(name).add(info.h);
+          return { name, norm };
+        });
+        dayObj[d] = { docs, vacs };
+      }
+      bySvcDay.set(s, dayObj);
+    }
+    idx = { allSvcs, svcInfo, allBases, basesByHour, hoursByBase, totalWeekly, hoursWeekly, modsWeekly, docNorm, bySvcDay };
+    pvPlanIdxCache.set(plan, idx);
+    return idx;
+  }
   function renderPlanViewer() {
     const keys = Object.keys(state.plans).sort().reverse();
     const selM = $('pvMonth'), selS = $('pvSvc'), selH = $('pvHours'), box = $('pvContent'), metaEl = $('pvMeta');
     if (!keys.length) {
-      selM.innerHTML = '<option value="">Sin planificaciones</option>';
-      selS.innerHTML = '<option value="">Todos los servicios</option>';
+      if (pvState.sigM !== 'EMPTY') { pvState.sigM = 'EMPTY'; selM.innerHTML = '<option value="">Sin planificaciones</option>'; }
+      if (pvState.sigS !== 'EMPTY') { pvState.sigS = 'EMPTY'; selS.innerHTML = '<option value="">Todos los servicios</option>'; }
       if (selH) selH.value = '';
       metaEl.textContent = 'Aún no hay una planificación mensual cargada en el sistema.';
       box.innerHTML = '<p class="empty">No hay planificaciones disponibles para mostrar.</p>';
@@ -7358,30 +7404,44 @@ function medirHash() {
     }
     const defMonth = state.plans[monthKeyOf(state.date)] ? monthKeyOf(state.date) : keys[0];
     if (!pvState.month || !state.plans[pvState.month]) pvState.month = defMonth;
-    selM.innerHTML = keys.map((k) => `<option value="${esc(k)}"${k === pvState.month ? ' selected' : ''}>${esc(monthTitle(k))}</option>`).join('');
+    const mSig = keys.join('|');
+    if (pvState.sigM !== mSig) {
+      pvState.sigM = mSig;
+      selM.innerHTML = keys.map((k) => `<option value="${esc(k)}">${esc(monthTitle(k))}</option>`).join('');
+    }
+    if (selM.value !== pvState.month) selM.value = pvState.month;
     const plan = state.plans[pvState.month];
+    const idx = getPlanIndex(plan);
     const m = plan.meta || {};
     const mDocs = Number(m.doctors) || 0, mVacs = Number(m.vacancies) || 0, mTot = mDocs + mVacs;
     metaEl.textContent = `Planificación original de ${monthTitle(pvState.month)} · ${mTot} puestos semanales (${mDocs} cubiertos · ${mVacs} vacantes) · ${m.services ?? 0} servicios (solo lectura).`;
 
-    // Servicios del mes en orden natural y lista separada de servicios base (sin «12 HORAS» / «24 HORAS»)
-    const svcSet = new Set();
-    for (const d of DAYS) {
-      for (const s of Object.keys((plan.schedule && plan.schedule[d]) || {})) svcSet.add(s);
-      for (const s of Object.keys((plan.vacancies && plan.vacancies[d]) || {})) if (Number(plan.vacancies[d][s]) > 0) svcSet.add(s);
+    // Filtros interrelacionados: Horas (12 h / 24 h) <-> Servicio
+    let curHours = (selH && selH.value) || '';
+    const availBases = idx.basesByHour[curHours] || idx.allBases;
+    let curSvc = selS.value && availBases.includes(selS.value) ? selS.value : '';
+    const sSig = curHours + '|' + availBases.join('|');
+    if (pvState.sigS !== sSig) {
+      pvState.sigS = sSig;
+      selS.innerHTML = '<option value="">Todos los servicios</option>' + availBases.map((b) => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
     }
-    const allSvcs = [...svcSet].sort((a, b) => a.localeCompare(b, 'es'));
-    const baseSet = new Set(allSvcs.map(pvSvcBase));
-    const allBases = [...baseSet].sort((a, b) => a.localeCompare(b, 'es'));
-    const curSvc = selS.value && baseSet.has(selS.value) ? selS.value : '';
-    selS.innerHTML = '<option value="">Todos los servicios</option>' + allBases.map((b) => `<option value="${esc(b)}"${b === curSvc ? ' selected' : ''}>${esc(b)}</option>`).join('');
+    if (selS.value !== curSvc) selS.value = curSvc;
+    if (selH) {
+      const validH = curSvc ? (idx.hoursByBase.get(curSvc) || new Set()) : null;
+      const opt12 = selH.querySelector('option[value="12"]'), opt24 = selH.querySelector('option[value="24"]');
+      if (opt12) opt12.disabled = !!(validH && !validH.has('12'));
+      if (opt24) opt24.disabled = !!(validH && !validH.has('24'));
+      if (curHours && validH && !validH.has(curHours)) { curHours = ''; selH.value = ''; }
+    }
 
-    const curHours = (selH && selH.value) || '';
     const dayFilter = $('pvDay').value || '';
     const q = normalize($('pvSearch').value);
     const showDays = dayFilter ? [dayFilter] : DAYS;
     const todayDay = dayName(caracasToday());
-    const showSvcs = allSvcs.filter((s) => (!curSvc || pvSvcBase(s) === curSvc) && (!curHours || pvSvcHours(s) === curHours));
+    const showSvcs = idx.allSvcs.filter((s) => {
+      const info = idx.svcInfo.get(s);
+      return (!curSvc || info.base === curSvc) && (!curHours || info.hStr === curHours);
+    });
 
     document.querySelectorAll('#planViewerCard [data-pvview]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pvview === pvState.view)));
     const docFiltersEl = $('pvDocFilters');
@@ -7390,18 +7450,18 @@ function medirHash() {
     if (pvState.view === 'matrix') {
       const rows = [];
       for (const svc of showSvcs) {
+        const dayObj = idx.bySvcDay.get(svc);
         let rowMatches = !q, svcDocs = 0, svcVacs = 0;
         const cells = showDays.map((d) => {
-          const docs = ((plan.schedule && plan.schedule[d] && plan.schedule[d][svc]) || []).slice();
-          const vacs = Number((plan.vacancies && plan.vacancies[d] && plan.vacancies[d][svc]) || 0);
-          svcDocs += docs.length;
-          svcVacs += vacs;
-          if (q && docs.some((doc) => normalize(doc).includes(q))) rowMatches = true;
-          const items = docs.map((doc) => {
-            const hit = q && normalize(doc).includes(q);
-            return `<span class="pv-doc${hit ? ' hit' : ''}">${esc(doc)}</span>`;
+          const cell = dayObj[d];
+          svcDocs += cell.docs.length;
+          svcVacs += cell.vacs;
+          if (q && cell.docs.some((it) => it.norm.includes(q))) rowMatches = true;
+          const items = cell.docs.map((it) => {
+            const hit = q && it.norm.includes(q);
+            return `<span class="pv-doc${hit ? ' hit' : ''}">${esc(it.name)}</span>`;
           });
-          if (vacs > 0) items.push(`<span class="pv-vac">${vacs === 1 ? '1 vacante' : vacs + ' vacantes'}</span>`);
+          if (cell.vacs > 0) items.push(`<span class="pv-vac">${cell.vacs === 1 ? '1 vacante' : cell.vacs + ' vacantes'}</span>`);
           return `<td class="${d === todayDay ? 'is-today' : ''}"><div class="pv-cell">${items.length ? items.join('') : '<span class="muted">—</span>'}</div></td>`;
         });
         if (!rowMatches) continue;
@@ -7419,64 +7479,65 @@ function medirHash() {
       return;
     }
 
-    // Vista "Por médico": carga semanal real completa del médico (en todos los servicios y días)
-    const totalWeekly = new Map();
-    for (const d of DAYS) {
-      for (const svc of allSvcs) {
-        const docs = (plan.schedule && plan.schedule[d] && plan.schedule[d][svc]) || [];
-        for (const doc of docs) totalWeekly.set(doc, (totalWeekly.get(doc) || 0) + 1);
-      }
-    }
+    // Vista "Por médico": TODOS los conteos (Guardias/sem, tarjetas y orden) guardan relación directa con los filtros activos
     const docMap = new Map();
     for (const d of showDays) {
       for (const svc of showSvcs) {
-        const docs = (plan.schedule && plan.schedule[d] && plan.schedule[d][svc]) || [];
-        for (const doc of docs) {
-          if (q && !normalize(doc).includes(q)) continue;
-          if (!docMap.has(doc)) docMap.set(doc, []);
-          docMap.get(doc).push({ day: d, svc });
+        const info = idx.svcInfo.get(svc), cell = idx.bySvcDay.get(svc)[d];
+        for (const it of cell.docs) {
+          if (q && !it.norm.includes(q)) continue;
+          let arr = docMap.get(it.name);
+          if (!arr) { arr = []; docMap.set(it.name, arr); }
+          arr.push({ day: d, svc, h: info.h });
         }
       }
     }
-    // Actualizar conteos del desplegable de Guardias/sem según los médicos visibles antes del filtro de cantidad
     const selC = $('pvCount'), selSort = $('pvSort');
     const curCnt = (selC && selC.value) || '', curSort = (selSort && selSort.value) || 'az';
+    const hasSubFilter = !!(curSvc || curHours || dayFilter);
+    const unitLbl = dayFilter ? '' : '/sem';
     if (selC) {
       const b = { '1': 0, '2': 0, '3': 0, '4+': 0 };
-      for (const doc of docMap.keys()) {
-        const t = totalWeekly.get(doc) || 0;
-        if (t >= 4) b['4+']++;
-        else if (b[String(t)] !== undefined) b[String(t)]++;
+      for (const shifts of docMap.values()) {
+        const c = shifts.length;
+        if (c >= 4) b['4+']++;
+        else if (b[String(c)] !== undefined) b[String(c)]++;
       }
-      selC.innerHTML = [
-        `<option value="">Todas (${docMap.size})</option>`,
-        `<option value="1">1 guardia/sem (${b['1']})</option>`,
-        `<option value="2">2 guardias/sem (${b['2']})</option>`,
-        `<option value="3">3 guardias/sem (${b['3']})</option>`,
-        `<option value="4+">4 o más guardias/sem (${b['4+']})</option>`
-      ].join('');
+      const cSig = `${docMap.size}|${b['1']}|${b['2']}|${b['3']}|${b['4+']}|${unitLbl}`;
+      if (pvState.sigC !== cSig) {
+        pvState.sigC = cSig;
+        selC.innerHTML = [
+          `<option value="">Todas (${docMap.size})</option>`,
+          `<option value="1">1 guardia${unitLbl} (${b['1']})</option>`,
+          `<option value="2">2 guardias${unitLbl} (${b['2']})</option>`,
+          `<option value="3">3 guardias${unitLbl} (${b['3']})</option>`,
+          `<option value="4+">4 o más guardias${unitLbl} (${b['4+']})</option>`
+        ].join('');
+      }
       selC.value = curCnt;
     }
-    const matchCount = (tot) => !curCnt || (curCnt === '4+' ? tot >= 4 : tot === Number(curCnt));
-    const filteredDocs = [...docMap.keys()].filter((doc) => matchCount(totalWeekly.get(doc) || 0));
+    const matchCount = (c) => !curCnt || (curCnt === '4+' ? c >= 4 : c === Number(curCnt));
+    const filteredDocs = [...docMap.keys()].filter((doc) => matchCount(docMap.get(doc).length));
     const sortedDocs = filteredDocs.sort((a, b) => {
-      const ta = totalWeekly.get(a) || 0, tb = totalWeekly.get(b) || 0;
-      if (curSort === 'desc') return (tb - ta) || a.localeCompare(b, 'es');
-      if (curSort === 'asc') return (ta - tb) || a.localeCompare(b, 'es');
+      const ca = docMap.get(a).length, cb = docMap.get(b).length;
+      if (curSort === 'desc') return (cb - ca) || ((idx.totalWeekly.get(b) || 0) - (idx.totalWeekly.get(a) || 0)) || a.localeCompare(b, 'es');
+      if (curSort === 'asc') return (ca - cb) || ((idx.totalWeekly.get(a) || 0) - (idx.totalWeekly.get(b) || 0)) || a.localeCompare(b, 'es');
       return a.localeCompare(b, 'es');
     });
-    const hasSubFilter = !!(curSvc || curHours || dayFilter);
-    const sumWeeklyShown = sortedDocs.reduce((acc, doc) => acc + (totalWeekly.get(doc) || 0), 0);
-    const sumFilterShown = sortedDocs.reduce((acc, doc) => acc + ((docMap.get(doc) || []).length), 0);
+    let sumFilterShown = 0, sumFilterHours = 0;
+    for (const doc of sortedDocs) {
+      const sh = docMap.get(doc);
+      sumFilterShown += sh.length;
+      for (const s of sh) sumFilterHours += s.h;
+    }
     const filterTags = [curSvc, curHours ? `${curHours} horas` : '', dayFilter ? DAY_LABEL[dayFilter] : ''].filter(Boolean);
-    const resBar = `<div class="pv-resbar"><span>Mostrando <b>${sortedDocs.length}</b> de <b>${totalWeekly.size}</b> médicos${filterTags.length ? ` · <b>${esc(filterTags.join(' · '))}</b>` : ''}${curCnt ? ` · <b>${esc(curCnt === '4+' ? '4 o más' : curCnt)}</b> guardia${curCnt === '1' ? '' : 's'}/sem` : ''}</span><span>${hasSubFilter ? `<b>${sumFilterShown}</b> guardia${sumFilterShown === 1 ? '' : 's'} en el filtro · ` : ''}<b>${sumWeeklyShown}</b> guardias/sem totales</span></div>`;
+    const resBar = `<div class="pv-resbar"><span>Mostrando <b>${sortedDocs.length}</b> de <b>${docMap.size}</b> médicos${filterTags.length ? ` · <b>${esc(filterTags.join(' · '))}</b>` : ''}${curCnt ? ` · <b>${esc(curCnt === '4+' ? '4 o más' : curCnt)}</b> guardia${curCnt === '1' ? '' : 's'}${unitLbl}` : ''}</span><span><b>${sumFilterShown}</b> guardia${sumFilterShown === 1 ? '' : 's'} · <b>${sumFilterHours} h</b>${unitLbl}</span></div>`;
     box.innerHTML = sortedDocs.length
       ? `${resBar}<div class="pv-docs-grid">${sortedDocs.map((doc) => {
-        const shifts = docMap.get(doc), tot = totalWeekly.get(doc) || shifts.length;
-        const badgeTxt = hasSubFilter && shifts.length !== tot
-          ? `${shifts.length} aquí · ${tot}/sem total`
-          : `${tot} guardia${tot === 1 ? '' : 's'}/sem`;
-        return `<div class="pv-dcard"><div class="pv-dhead"><b>${esc(doc)}</b><span class="chip num">${badgeTxt}</span></div><div class="pv-dlist">${shifts.map((s) => `<span class="pv-dtag"><b>${esc(DAY_LABEL[s.day])}</b> ${esc(s.svc)}</span>`).join('')}</div></div>`;
+        const shifts = docMap.get(doc), cnt = shifts.length, tot = idx.totalWeekly.get(doc) || cnt;
+        const hrs = shifts.reduce((acc, s) => acc + s.h, 0);
+        const titleAttr = hasSubFilter && tot !== cnt ? ` title="En el filtro: ${cnt} guardia${cnt === 1 ? '' : 's'} (${hrs} h) · Total en todos los servicios: ${tot}/sem"` : ` title="${hrs} h${unitLbl}"`;
+        return `<div class="pv-dcard"><div class="pv-dhead"><b>${esc(doc)}</b><span class="chip num"${titleAttr}>${cnt} guardia${cnt === 1 ? '' : 's'}${unitLbl}</span></div><div class="pv-dlist">${shifts.map((s) => `<span class="pv-dtag"><b>${esc(DAY_LABEL[s.day])}</b> ${esc(s.svc)}</span>`).join('')}</div></div>`;
       }).join('')}</div>`
       : `${resBar}<p class="empty">Ningún médico coincide con los filtros aplicados en este mes.</p>`;
   }
@@ -9835,15 +9896,10 @@ function medirHash() {
     if (!keys.length) return null;
     const monthKey = (pvState.month && state.plans[pvState.month]) ? pvState.month : (state.plans[monthKeyOf(state.date)] ? monthKeyOf(state.date) : keys[0]);
     const plan = state.plans[monthKey];
-    if (!plan) return null;
+    const idx = getPlanIndex(plan);
+    if (!idx) return null;
     const monthName = monthTitle(monthKey);
     const view = pvState.view === 'doctors' ? 'doctors' : 'matrix';
-    const svcSet = new Set();
-    for (const d of DAYS) {
-      for (const s of Object.keys((plan.schedule && plan.schedule[d]) || {})) svcSet.add(s);
-      for (const s of Object.keys((plan.vacancies && plan.vacancies[d]) || {})) if (Number(plan.vacancies[d][s]) > 0) svcSet.add(s);
-    }
-    const allSvcs = [...svcSet].sort((a, b) => a.localeCompare(b, 'es'));
     const curSvc = ($('pvSvc') && $('pvSvc').value) || '';
     const curHours = ($('pvHours') && $('pvHours').value) || '';
     const dayFilter = ($('pvDay') && $('pvDay').value) || '';
@@ -9852,71 +9908,61 @@ function medirHash() {
     const qRaw = ($('pvSearch') && $('pvSearch').value.trim()) || '';
     const q = normalize(qRaw);
     const showDays = dayFilter ? [dayFilter] : DAYS;
-    const showSvcs = allSvcs.filter((s) => (!curSvc || pvSvcBase(s) === curSvc) && (!curHours || pvSvcHours(s) === curHours));
-
-    // Carga semanal real completa por médico (en todos los servicios y días del mes)
-    const totalWeekly = new Map(), hoursWeekly = new Map(), modsWeekly = new Map();
-    for (const d of DAYS) {
-      for (const s of allSvcs) {
-        const h = swHours(s).h;
-        for (const doc of (plan.schedule && plan.schedule[d] && plan.schedule[d][s]) || []) {
-          totalWeekly.set(doc, (totalWeekly.get(doc) || 0) + 1);
-          hoursWeekly.set(doc, (hoursWeekly.get(doc) || 0) + h);
-          if (!modsWeekly.has(doc)) modsWeekly.set(doc, new Set());
-          modsWeekly.get(doc).add(h);
-        }
-      }
-    }
+    const showSvcs = idx.allSvcs.filter((s) => {
+      const info = idx.svcInfo.get(s);
+      return (!curSvc || info.base === curSvc) && (!curHours || info.hStr === curHours);
+    });
 
     // Bloques por servicio para Matriz semanal y Resumen
     const svcBlocks = [];
     let totDocs = 0, totVacs = 0, p12 = 0, p24 = 0;
     const uniqMatrixDocs = new Set();
     for (const svc of showSvcs) {
+      const info = idx.svcInfo.get(svc), dayObj = idx.bySvcDay.get(svc);
       let rowMatches = !q, svcDocs = 0, svcVacs = 0;
       const byDay = {};
       for (const d of showDays) {
-        const docs = ((plan.schedule && plan.schedule[d] && plan.schedule[d][svc]) || []).slice();
-        const vacs = Number((plan.vacancies && plan.vacancies[d] && plan.vacancies[d][svc]) || 0);
-        if (q && docs.some((doc) => normalize(doc).includes(q))) rowMatches = true;
-        svcDocs += docs.length;
-        svcVacs += vacs;
-        byDay[d] = { docs, vacs };
+        const cell = dayObj[d];
+        if (q && cell.docs.some((it) => it.norm.includes(q))) rowMatches = true;
+        svcDocs += cell.docs.length;
+        svcVacs += cell.vacs;
+        byDay[d] = { docs: cell.docs.map((it) => it.name), vacs: cell.vacs };
       }
       if (!rowMatches) continue;
       for (const d of showDays) for (const doc of byDay[d].docs) uniqMatrixDocs.add(doc);
-      const h = swHours(svc).h, puestos = svcDocs + svcVacs;
+      const puestos = svcDocs + svcVacs;
       totDocs += svcDocs; totVacs += svcVacs;
-      if (h === 12) p12 += puestos; else p24 += puestos;
-      svcBlocks.push({ svc, base: pvSvcBase(svc), hours: h, docsTotal: svcDocs, vacsTotal: svcVacs, puestosTotal: puestos, byDay });
+      if (info.h === 12) p12 += puestos; else p24 += puestos;
+      svcBlocks.push({ svc, base: info.base, hours: info.h, docsTotal: svcDocs, vacsTotal: svcVacs, puestosTotal: puestos, byDay });
     }
 
-    // Lista de médicos para Por médico
+    // Lista de médicos para Por médico (conteo y filtro guardan relación directa con los filtros activos)
     const docMap = new Map();
     for (const d of showDays) {
       for (const svc of showSvcs) {
-        const h = swHours(svc).h;
-        for (const doc of (plan.schedule && plan.schedule[d] && plan.schedule[d][svc]) || []) {
-          if (q && !normalize(doc).includes(q)) continue;
-          if (!docMap.has(doc)) docMap.set(doc, []);
-          docMap.get(doc).push({ day: d, svc, h });
+        const info = idx.svcInfo.get(svc), cell = idx.bySvcDay.get(svc)[d];
+        for (const it of cell.docs) {
+          if (q && !it.norm.includes(q)) continue;
+          let arr = docMap.get(it.name);
+          if (!arr) { arr = []; docMap.set(it.name, arr); }
+          arr.push({ day: d, svc, h: info.h });
         }
       }
     }
-    const matchCnt = (tot) => !curCnt || (curCnt === '4+' ? tot >= 4 : tot === Number(curCnt));
+    const matchCnt = (c) => !curCnt || (curCnt === '4+' ? c >= 4 : c === Number(curCnt));
     const docList = [...docMap.keys()]
-      .filter((doc) => matchCnt(totalWeekly.get(doc) || 0))
+      .filter((doc) => matchCnt(docMap.get(doc).length))
       .sort((a, b) => {
-        const ta = totalWeekly.get(a) || 0, tb = totalWeekly.get(b) || 0;
-        if (curSort === 'desc') return (tb - ta) || a.localeCompare(b, 'es');
-        if (curSort === 'asc') return (ta - tb) || a.localeCompare(b, 'es');
+        const ca = docMap.get(a).length, cb = docMap.get(b).length;
+        if (curSort === 'desc') return (cb - ca) || ((idx.totalWeekly.get(b) || 0) - (idx.totalWeekly.get(a) || 0)) || a.localeCompare(b, 'es');
+        if (curSort === 'asc') return (ca - cb) || ((idx.totalWeekly.get(a) || 0) - (idx.totalWeekly.get(b) || 0)) || a.localeCompare(b, 'es');
         return a.localeCompare(b, 'es');
       })
       .map((doc) => {
-        const shifts = docMap.get(doc), tot = totalWeekly.get(doc) || shifts.length;
+        const shifts = docMap.get(doc), tot = idx.totalWeekly.get(doc) || shifts.length;
         const hrsF = shifts.reduce((acc, s) => acc + s.h, 0);
-        const hrsTot = hoursWeekly.get(doc) || hrsF;
-        const ms = modsWeekly.get(doc) || new Set();
+        const hrsTot = idx.hoursWeekly.get(doc) || hrsF;
+        const ms = new Set(shifts.map((s) => s.h));
         const modality = ms.size > 1 ? 'Mixto (12/24 h)' : ms.has(12) ? '12 horas' : '24 horas';
         const modKey = ms.size > 1 ? 'mix' : ms.has(12) ? '12' : '24';
         const detail = shifts.map((s) => `${(DAY_LABEL[s.day] || s.day).slice(0, 3)} ${s.svc}`).join(' · ');
@@ -9928,7 +9974,7 @@ function medirHash() {
       curSvc ? `Servicio: ${curSvc}` : 'Todos los servicios',
       curHours ? `${curHours} horas` : '12 h y 24 h',
       dayFilter ? DAY_LABEL[dayFilter] : 'Lunes a Domingo',
-      curCnt ? `${curCnt === '4+' ? '4 o más' : curCnt} guardia${curCnt === '1' ? '' : 's'}/sem` : '',
+      curCnt ? `${curCnt === '4+' ? '4 o más' : curCnt} guardia${curCnt === '1' ? '' : 's'}${dayFilter ? '' : '/sem'}` : '',
       qRaw ? `Búsqueda: "${qRaw}"` : ''
     ].filter(Boolean);
     const filtersLabel = fBits.join(' · ');
@@ -9944,9 +9990,9 @@ function medirHash() {
     const kpis = view === 'doctors'
       ? [
           ['Médicos listados', docList.length],
-          ['Total médicos mes', totalWeekly.size],
-          ['Guardias en filtro', docList.reduce((a, x) => a + x.inFilter, 0)],
-          ['Guardias/sem totales', docList.reduce((a, x) => a + x.totalWeekly, 0)],
+          ['Médicos en filtro', docMap.size],
+          ['Guardias listadas', docList.reduce((a, x) => a + x.inFilter, 0)],
+          ['Horas listadas', docList.reduce((a, x) => a + x.hoursFilter, 0)],
           ['Solo 12 h', docList.filter((x) => x.modKey === '12').length],
           ['Solo 24 h', docList.filter((x) => x.modKey === '24').length],
           ['Mixto (12/24 h)', docList.filter((x) => x.modKey === 'mix').length]
@@ -10015,11 +10061,11 @@ function medirHash() {
       [C(`Planificación por médico · ${m.monthName}`, 3)],
       [C(`Generado por ${who} · ${stamp} · Filtros: ${m.filtersLabel}`, 3)],
       [],
-      ['Médico', 'Guardias (filtro)', 'Total guardias/sem', 'Horas/sem (total)', 'Modalidad', 'Detalle de guardias (Día · Servicio)'].map((h) => C(h, 4))
+      ['Médico', 'Guardias (filtro)', 'Horas (filtro)', 'Total guardias/sem (todos)', 'Modalidad', 'Detalle de guardias (Día · Servicio)'].map((h) => C(h, 4))
     ];
     for (const d of m.docList) {
       const mStyle = d.modKey === '12' ? 9 : d.modKey === '24' ? 6 : 8;
-      docRows.push([C(d.doc, 11), C(d.inFilter, 10), C(d.totalWeekly, 13), C(d.hoursWeekly, 10), C(d.modality, mStyle), C(d.detail, 5)]);
+      docRows.push([C(d.doc, 11), C(d.inFilter, 13), C(d.hoursFilter, 10), C(d.totalWeekly, 10), C(d.modality, mStyle), C(d.detail, 5)]);
     }
     if (!m.docList.length) docRows.push([C('Ningún médico coincide con los filtros aplicados.', 5)]);
 
@@ -10125,11 +10171,11 @@ function medirHash() {
           y = drawDocHead(M + topH);
         }
         if (idx % 2) pdf.rect(M, y, usableW, rh, '#f7f8fa');
-        const gTxt = m.hasSubFilter && d.inFilter !== d.totalWeekly ? `${d.inFilter} aquí / ${d.totalWeekly} tot.` : `${d.totalWeekly} guardia${d.totalWeekly === 1 ? '' : 's'}`;
+        const gTxt = `${d.inFilter} guardia${d.inFilter === 1 ? '' : 's'}`;
         let cx = M;
         pdf.text(cx + 5, y + 11.5, pdfFit(d.doc, 7.5, true, cols[0][1] - 10), 7.5, true, INK); cx += cols[0][1];
         pdf.text(cx + 5, y + 11.5, pdfFit(gTxt, 7.5, true, cols[1][1] - 10), 7.5, true, INK); cx += cols[1][1];
-        pdf.text(cx + 5, y + 11.5, `${d.hoursWeekly} h`, 7.5, false, INK); cx += cols[2][1];
+        pdf.text(cx + 5, y + 11.5, `${d.hoursFilter} h`, 7.5, false, INK); cx += cols[2][1];
         pdf.text(cx + 5, y + 11.5, pdfFit(d.modality, 7.5, true, cols[3][1] - 10), 7.5, true, modClr[d.modKey] || INK); cx += cols[3][1];
         dLines.forEach((ln, li) => pdf.text(cx + 5, y + 11 + li * 9.5, ln, 7.2, false, INK));
         pdf.line(M, y + rh, W - M, y + rh, '#e6e9ee', 0.4);
@@ -12443,7 +12489,7 @@ function medirHash() {
     $('pvDay').addEventListener('change', renderPlanViewer);
     $('pvCount').addEventListener('change', renderPlanViewer);
     $('pvSort').addEventListener('change', renderPlanViewer);
-    $('pvSearch').addEventListener('input', renderPlanViewer);
+    $('pvSearch').addEventListener('input', debounce(renderPlanViewer, 140));
     $('pvClear').addEventListener('click', () => { $('pvSvc').value = ''; $('pvHours').value = ''; $('pvDay').value = ''; $('pvCount').value = ''; $('pvSort').value = 'az'; $('pvSearch').value = ''; renderPlanViewer(); });
     $('pvXlsx').addEventListener('click', () => planExport('xlsx'));
     $('pvPdf').addEventListener('click', () => planExport('pdf'));
@@ -12618,7 +12664,7 @@ function medirHash() {
     $('qsClose').addEventListener('click', () => closeDialog($('qsDialog')));
     $('qsCancel').addEventListener('click', () => closeDialog($('qsDialog')));
     $('qsFull').addEventListener('click', () => { closeDialog($('qsDialog')); openSwapForm({ date: qs.date, svc: qs.svc, titular: qs.titular, slot: 'full' }); });
-    $('qsQ').addEventListener('input', renderQs);
+    $('qsQ').addEventListener('input', debounce(renderQs, 120));
     $('qsMot').addEventListener('input', qsCheck);
     $('qsExc').addEventListener('input', qsCheck);
     $('qsList').addEventListener('click', (e) => { const b = e.target.closest('[data-qn]'); if (!b || b.disabled) return; qs.rec = b.dataset.qn; $('qsList').querySelectorAll('[data-qn]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); qsCheck(); });
@@ -12803,7 +12849,7 @@ function medirHash() {
   /* =====================================================================
      PWA: INSTALACIÓN Y ACTUALIZACIÓN AUTOMÁTICA (ESCRITORIO + TABLET APK)
      ===================================================================== */
-  const APP_VERSION = '2.2.5';
+  const APP_VERSION = '2.2.6';
   const pwa = { prompt: null, reg: null, lastCheck: 0, remoteVer: '' };
   const isHttpApp = () => location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 

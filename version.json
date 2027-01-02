@@ -1,5 +1,5 @@
 {
-  "version": "2.2.5",
+  "version": "2.2.6",
   "updated": "2027-01-02",
-  "notes": "Planificación: botones Exportar Excel (3 hojas con diseño corporativo Venemergencia) y Exportar PDF con membrete (Matriz semanal + Resumen de puestos o Por médico, respetando los filtros activos de Servicio, Horas, Día y Guardias/sem)."
+  "notes": "Planificación: filtros totalmente interrelacionados (Guardias/sem, Servicio, Horas 12 h / 24 h y Día reflejan el conteo real del filtro en pantalla, Excel y PDF) + índice en caché (WeakMap), búsqueda con debounce y contención CSS para máxima fluidez."
 }
