@@ -1,5 +1,5 @@
 {
-  "version": "2.2.3",
+  "version": "2.2.5",
   "updated": "2027-01-02",
-  "notes": "Planificación: filtro de cantidad de guardias/sem con orden y contador en vista Por médico, dimensión total de puestos (cubiertos + vacantes) en Matriz semanal y encabezado, y permisos verificados para Especialistas y Solo consulta."
+  "notes": "Planificación: botones Exportar Excel (3 hojas con diseño corporativo Venemergencia) y Exportar PDF con membrete (Matriz semanal + Resumen de puestos o Por médico, respetando los filtros activos de Servicio, Horas, Día y Guardias/sem)."
 }

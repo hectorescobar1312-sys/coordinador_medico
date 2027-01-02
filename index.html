@@ -806,7 +806,7 @@ body[data-tab="planificacion"] main { max-width: none; }
   .sw-filter-row .bar-group, .pv-controls .bar-group, .df-picker { width: 100%; }
   .sw-quick { display: flex; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .sw-qbtn { flex: 1; white-space: nowrap; padding: .45rem .55rem; font-size: .78rem; }
-  #swFDoc, #pvSearch, #dfSearch, #searchMain, #searchAmd, #pvMonth, #pvSvc, #pvDay, #pvCount, #pvSort, #swFState, #relAuditQ, #relAuditState { width: 100% !important; min-width: 0 !important; }
+  #swFDoc, #pvSearch, #dfSearch, #searchMain, #searchAmd, #pvMonth, #pvSvc, #pvHours, #pvDay, #pvCount, #pvSort, #swFState, #relAuditQ, #relAuditState { width: 100% !important; min-width: 0 !important; }
   .st-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
   .st-kpi { padding: .65rem .7rem; }
   .st-kpi-n { font-size: 1.28rem; }
@@ -887,7 +887,7 @@ body[data-tab="planificacion"] main { max-width: none; }
     <div class="lp-item"><span class="lp-n">2</span><div><b>Planificación mensual</b><span class="d">Carga del Excel con versiones y días pasados intactos</span></div></div>
     <div class="lp-item"><span class="lp-n">3</span><div><b>Cambios de guardia</b><span class="d">Registro directo con control de 72 h continuas</span></div></div>
     <div class="lp-item"><span class="lp-n">4</span><div><b>Trazabilidad</b><span class="d">Historial, matriz mensual y exportación a Excel</span></div></div>
-    <p class="lp-foot">USO INTERNO · VENEMERGENCIA · SIEMPRE PRESENTES · v2.2.3</p>
+    <p class="lp-foot">USO INTERNO · VENEMERGENCIA · SIEMPRE PRESENTES · v2.2.5</p>
   </aside>
   </div>
 </section>
@@ -4408,6 +4408,8 @@ function medirHash() {
               <button type="button" class="sw-qbtn" data-pvview="matrix" aria-pressed="true">Matriz semanal</button>
               <button type="button" class="sw-qbtn" data-pvview="doctors" aria-pressed="false">Por médico</button>
             </div>
+            <button type="button" class="btn btn-primary btn-sm" id="pvXlsx"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Exportar Excel</button>
+            <button type="button" class="btn btn-primary btn-sm" id="pvPdf"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Exportar PDF con membrete</button>
           </div>
         </div>
         <div class="pv-controls">
@@ -4415,7 +4417,13 @@ function medirHash() {
             <label for="pvMonth" class="muted">Mes</label>
             <select id="pvMonth" class="input" style="min-width:11rem"></select>
             <label for="pvSvc" class="muted">Servicio</label>
-            <select id="pvSvc" class="input" style="min-width:11rem"><option value="">Todos los servicios</option></select>
+            <select id="pvSvc" class="input" style="min-width:9.5rem"><option value="">Todos los servicios</option></select>
+            <label for="pvHours" class="muted">Horas</label>
+            <select id="pvHours" class="input" style="min-width:8.5rem">
+              <option value="">Todas (12 h y 24 h)</option>
+              <option value="12">12 horas</option>
+              <option value="24">24 horas</option>
+            </select>
             <label for="pvDay" class="muted">Día</label>
             <select id="pvDay" class="input" style="min-width:8.5rem">
               <option value="">Toda la semana</option>
@@ -7335,12 +7343,15 @@ function medirHash() {
   }
 
   const pvState = { month: '', view: 'matrix' };
+  const pvSvcBase = (svc) => normalize(svc).replace(/\s*(?:12|24)\s*(?:H|HR|HRS|HORA|HORAS)(?![A-Z])/g, '').replace(/\s+/g, ' ').trim() || normalize(svc);
+  const pvSvcHours = (svc) => String(swHours(svc).h);
   function renderPlanViewer() {
     const keys = Object.keys(state.plans).sort().reverse();
-    const selM = $('pvMonth'), selS = $('pvSvc'), box = $('pvContent'), metaEl = $('pvMeta');
+    const selM = $('pvMonth'), selS = $('pvSvc'), selH = $('pvHours'), box = $('pvContent'), metaEl = $('pvMeta');
     if (!keys.length) {
       selM.innerHTML = '<option value="">Sin planificaciones</option>';
       selS.innerHTML = '<option value="">Todos los servicios</option>';
+      if (selH) selH.value = '';
       metaEl.textContent = 'Aún no hay una planificación mensual cargada en el sistema.';
       box.innerHTML = '<p class="empty">No hay planificaciones disponibles para mostrar.</p>';
       return;
@@ -7353,21 +7364,24 @@ function medirHash() {
     const mDocs = Number(m.doctors) || 0, mVacs = Number(m.vacancies) || 0, mTot = mDocs + mVacs;
     metaEl.textContent = `Planificación original de ${monthTitle(pvState.month)} · ${mTot} puestos semanales (${mDocs} cubiertos · ${mVacs} vacantes) · ${m.services ?? 0} servicios (solo lectura).`;
 
-    // Servicios del mes en orden natural
+    // Servicios del mes en orden natural y lista separada de servicios base (sin «12 HORAS» / «24 HORAS»)
     const svcSet = new Set();
     for (const d of DAYS) {
       for (const s of Object.keys((plan.schedule && plan.schedule[d]) || {})) svcSet.add(s);
       for (const s of Object.keys((plan.vacancies && plan.vacancies[d]) || {})) if (Number(plan.vacancies[d][s]) > 0) svcSet.add(s);
     }
     const allSvcs = [...svcSet].sort((a, b) => a.localeCompare(b, 'es'));
-    const curSvc = selS.value && svcSet.has(selS.value) ? selS.value : '';
-    selS.innerHTML = '<option value="">Todos los servicios</option>' + allSvcs.map((s) => `<option value="${esc(s)}"${s === curSvc ? ' selected' : ''}>${esc(s)}</option>`).join('');
+    const baseSet = new Set(allSvcs.map(pvSvcBase));
+    const allBases = [...baseSet].sort((a, b) => a.localeCompare(b, 'es'));
+    const curSvc = selS.value && baseSet.has(selS.value) ? selS.value : '';
+    selS.innerHTML = '<option value="">Todos los servicios</option>' + allBases.map((b) => `<option value="${esc(b)}"${b === curSvc ? ' selected' : ''}>${esc(b)}</option>`).join('');
 
+    const curHours = (selH && selH.value) || '';
     const dayFilter = $('pvDay').value || '';
     const q = normalize($('pvSearch').value);
     const showDays = dayFilter ? [dayFilter] : DAYS;
     const todayDay = dayName(caracasToday());
-    const showSvcs = curSvc ? [curSvc] : allSvcs;
+    const showSvcs = allSvcs.filter((s) => (!curSvc || pvSvcBase(s) === curSvc) && (!curHours || pvSvcHours(s) === curHours));
 
     document.querySelectorAll('#planViewerCard [data-pvview]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pvview === pvState.view)));
     const docFiltersEl = $('pvDocFilters');
@@ -7451,9 +7465,11 @@ function medirHash() {
       if (curSort === 'asc') return (ta - tb) || a.localeCompare(b, 'es');
       return a.localeCompare(b, 'es');
     });
-    const hasSubFilter = !!(curSvc || dayFilter);
+    const hasSubFilter = !!(curSvc || curHours || dayFilter);
     const sumWeeklyShown = sortedDocs.reduce((acc, doc) => acc + (totalWeekly.get(doc) || 0), 0);
-    const resBar = `<div class="pv-resbar"><span>Mostrando <b>${sortedDocs.length}</b> de <b>${totalWeekly.size}</b> médicos${curCnt ? ` con <b>${esc(curCnt === '4+' ? '4 o más' : curCnt)}</b> guardia${curCnt === '1' ? '' : 's'}/sem` : ''}</span><span><b>${sumWeeklyShown}</b> guardias/sem acumuladas${hasSubFilter ? ' (carga semanal total)' : ''}</span></div>`;
+    const sumFilterShown = sortedDocs.reduce((acc, doc) => acc + ((docMap.get(doc) || []).length), 0);
+    const filterTags = [curSvc, curHours ? `${curHours} horas` : '', dayFilter ? DAY_LABEL[dayFilter] : ''].filter(Boolean);
+    const resBar = `<div class="pv-resbar"><span>Mostrando <b>${sortedDocs.length}</b> de <b>${totalWeekly.size}</b> médicos${filterTags.length ? ` · <b>${esc(filterTags.join(' · '))}</b>` : ''}${curCnt ? ` · <b>${esc(curCnt === '4+' ? '4 o más' : curCnt)}</b> guardia${curCnt === '1' ? '' : 's'}/sem` : ''}</span><span>${hasSubFilter ? `<b>${sumFilterShown}</b> guardia${sumFilterShown === 1 ? '' : 's'} en el filtro · ` : ''}<b>${sumWeeklyShown}</b> guardias/sem totales</span></div>`;
     box.innerHTML = sortedDocs.length
       ? `${resBar}<div class="pv-docs-grid">${sortedDocs.map((doc) => {
         const shifts = docMap.get(doc), tot = totalWeekly.get(doc) || shifts.length;
@@ -9813,6 +9829,448 @@ function medirHash() {
     else download(`Asistencia_${date}.pdf`, 'application/pdf', consultPdf(date));
   }
 
+  /* ---- Exportar Planificación (Excel con colores y PDF con membrete Venemergencia, respetando filtros activos) ---- */
+  function planExportModel() {
+    const keys = Object.keys(state.plans).sort().reverse();
+    if (!keys.length) return null;
+    const monthKey = (pvState.month && state.plans[pvState.month]) ? pvState.month : (state.plans[monthKeyOf(state.date)] ? monthKeyOf(state.date) : keys[0]);
+    const plan = state.plans[monthKey];
+    if (!plan) return null;
+    const monthName = monthTitle(monthKey);
+    const view = pvState.view === 'doctors' ? 'doctors' : 'matrix';
+    const svcSet = new Set();
+    for (const d of DAYS) {
+      for (const s of Object.keys((plan.schedule && plan.schedule[d]) || {})) svcSet.add(s);
+      for (const s of Object.keys((plan.vacancies && plan.vacancies[d]) || {})) if (Number(plan.vacancies[d][s]) > 0) svcSet.add(s);
+    }
+    const allSvcs = [...svcSet].sort((a, b) => a.localeCompare(b, 'es'));
+    const curSvc = ($('pvSvc') && $('pvSvc').value) || '';
+    const curHours = ($('pvHours') && $('pvHours').value) || '';
+    const dayFilter = ($('pvDay') && $('pvDay').value) || '';
+    const curCnt = view === 'doctors' ? (($('pvCount') && $('pvCount').value) || '') : '';
+    const curSort = view === 'doctors' ? (($('pvSort') && $('pvSort').value) || 'az') : 'az';
+    const qRaw = ($('pvSearch') && $('pvSearch').value.trim()) || '';
+    const q = normalize(qRaw);
+    const showDays = dayFilter ? [dayFilter] : DAYS;
+    const showSvcs = allSvcs.filter((s) => (!curSvc || pvSvcBase(s) === curSvc) && (!curHours || pvSvcHours(s) === curHours));
+
+    // Carga semanal real completa por médico (en todos los servicios y días del mes)
+    const totalWeekly = new Map(), hoursWeekly = new Map(), modsWeekly = new Map();
+    for (const d of DAYS) {
+      for (const s of allSvcs) {
+        const h = swHours(s).h;
+        for (const doc of (plan.schedule && plan.schedule[d] && plan.schedule[d][s]) || []) {
+          totalWeekly.set(doc, (totalWeekly.get(doc) || 0) + 1);
+          hoursWeekly.set(doc, (hoursWeekly.get(doc) || 0) + h);
+          if (!modsWeekly.has(doc)) modsWeekly.set(doc, new Set());
+          modsWeekly.get(doc).add(h);
+        }
+      }
+    }
+
+    // Bloques por servicio para Matriz semanal y Resumen
+    const svcBlocks = [];
+    let totDocs = 0, totVacs = 0, p12 = 0, p24 = 0;
+    const uniqMatrixDocs = new Set();
+    for (const svc of showSvcs) {
+      let rowMatches = !q, svcDocs = 0, svcVacs = 0;
+      const byDay = {};
+      for (const d of showDays) {
+        const docs = ((plan.schedule && plan.schedule[d] && plan.schedule[d][svc]) || []).slice();
+        const vacs = Number((plan.vacancies && plan.vacancies[d] && plan.vacancies[d][svc]) || 0);
+        if (q && docs.some((doc) => normalize(doc).includes(q))) rowMatches = true;
+        svcDocs += docs.length;
+        svcVacs += vacs;
+        byDay[d] = { docs, vacs };
+      }
+      if (!rowMatches) continue;
+      for (const d of showDays) for (const doc of byDay[d].docs) uniqMatrixDocs.add(doc);
+      const h = swHours(svc).h, puestos = svcDocs + svcVacs;
+      totDocs += svcDocs; totVacs += svcVacs;
+      if (h === 12) p12 += puestos; else p24 += puestos;
+      svcBlocks.push({ svc, base: pvSvcBase(svc), hours: h, docsTotal: svcDocs, vacsTotal: svcVacs, puestosTotal: puestos, byDay });
+    }
+
+    // Lista de médicos para Por médico
+    const docMap = new Map();
+    for (const d of showDays) {
+      for (const svc of showSvcs) {
+        const h = swHours(svc).h;
+        for (const doc of (plan.schedule && plan.schedule[d] && plan.schedule[d][svc]) || []) {
+          if (q && !normalize(doc).includes(q)) continue;
+          if (!docMap.has(doc)) docMap.set(doc, []);
+          docMap.get(doc).push({ day: d, svc, h });
+        }
+      }
+    }
+    const matchCnt = (tot) => !curCnt || (curCnt === '4+' ? tot >= 4 : tot === Number(curCnt));
+    const docList = [...docMap.keys()]
+      .filter((doc) => matchCnt(totalWeekly.get(doc) || 0))
+      .sort((a, b) => {
+        const ta = totalWeekly.get(a) || 0, tb = totalWeekly.get(b) || 0;
+        if (curSort === 'desc') return (tb - ta) || a.localeCompare(b, 'es');
+        if (curSort === 'asc') return (ta - tb) || a.localeCompare(b, 'es');
+        return a.localeCompare(b, 'es');
+      })
+      .map((doc) => {
+        const shifts = docMap.get(doc), tot = totalWeekly.get(doc) || shifts.length;
+        const hrsF = shifts.reduce((acc, s) => acc + s.h, 0);
+        const hrsTot = hoursWeekly.get(doc) || hrsF;
+        const ms = modsWeekly.get(doc) || new Set();
+        const modality = ms.size > 1 ? 'Mixto (12/24 h)' : ms.has(12) ? '12 horas' : '24 horas';
+        const modKey = ms.size > 1 ? 'mix' : ms.has(12) ? '12' : '24';
+        const detail = shifts.map((s) => `${(DAY_LABEL[s.day] || s.day).slice(0, 3)} ${s.svc}`).join(' · ');
+        return { doc, shifts, inFilter: shifts.length, totalWeekly: tot, hoursFilter: hrsF, hoursWeekly: hrsTot, modality, modKey, detail };
+      });
+
+    const hasSubFilter = !!(curSvc || curHours || dayFilter);
+    const fBits = [
+      curSvc ? `Servicio: ${curSvc}` : 'Todos los servicios',
+      curHours ? `${curHours} horas` : '12 h y 24 h',
+      dayFilter ? DAY_LABEL[dayFilter] : 'Lunes a Domingo',
+      curCnt ? `${curCnt === '4+' ? '4 o más' : curCnt} guardia${curCnt === '1' ? '' : 's'}/sem` : '',
+      qRaw ? `Búsqueda: "${qRaw}"` : ''
+    ].filter(Boolean);
+    const filtersLabel = fBits.join(' · ');
+    const slugBits = [
+      view === 'doctors' ? 'Medicos' : 'Matriz',
+      monthName.replace(/\s+/g, '_'),
+      curSvc ? curSvc.replace(/[^A-Za-z0-9]+/g, '_') : '',
+      curHours ? `${curHours}h` : '',
+      dayFilter ? dayFilter.slice(0, 3) : '',
+      curCnt ? `${curCnt.replace('+', 'mas')}g` : ''
+    ].filter(Boolean);
+
+    const kpis = view === 'doctors'
+      ? [
+          ['Médicos listados', docList.length],
+          ['Total médicos mes', totalWeekly.size],
+          ['Guardias en filtro', docList.reduce((a, x) => a + x.inFilter, 0)],
+          ['Guardias/sem totales', docList.reduce((a, x) => a + x.totalWeekly, 0)],
+          ['Solo 12 h', docList.filter((x) => x.modKey === '12').length],
+          ['Solo 24 h', docList.filter((x) => x.modKey === '24').length],
+          ['Mixto (12/24 h)', docList.filter((x) => x.modKey === 'mix').length]
+        ]
+      : [
+          ['Total puestos', totDocs + totVacs],
+          ['Cubiertos', totDocs],
+          ['Vacantes', totVacs],
+          ['Servicios', svcBlocks.length],
+          ['Médicos distintos', uniqMatrixDocs.size],
+          ['Puestos 12 h', p12],
+          ['Puestos 24 h', p24]
+        ];
+
+    return { monthKey, monthName, view, curSvc, curHours, dayFilter, curCnt, curSort, q, qRaw, hasSubFilter, showDays, svcBlocks, docList, totDocs, totVacs, totPuestos: totDocs + totVacs, p12, p24, kpis, filtersLabel, slug: slugBits.join('_') };
+  }
+
+  function planXlsx(m) {
+    const C = (v, s) => ({ v, s });
+    const who = userName(), stamp = caracasStamp(nowIso());
+    const colLetter = (n) => { let s = '', x = n; while (x > 0) { const r = (x - 1) % 26; s = String.fromCharCode(65 + r) + s; x = Math.floor((x - 1) / 26); } return s; };
+
+    // Hoja 1: Matriz semanal
+    const nMatCols = 1 + m.showDays.length, matEnd = colLetter(Math.max(nMatCols, m.kpis.length));
+    const matRows = [
+      [C('CONTROL OPERATIVO · VENEMERGENCIA', 2)],
+      [C(`Planificación semanal · ${m.monthName}`, 3)],
+      [C(`Generado por ${who} · ${stamp} · Filtros: ${m.filtersLabel}`, 3)],
+      [],
+      m.kpis.map(([k]) => C(k, 12)),
+      m.kpis.map(([, v]) => C(v, 13)),
+      [],
+      ['Servicio', ...m.showDays.map((d) => DAY_LABEL[d] || d)].map((h) => C(h, 4))
+    ];
+    for (const b of m.svcBlocks) {
+      const ban = [
+        C(b.svc, 9),
+        C(`${b.puestosTotal} puestos`, 12),
+        C(`${b.docsTotal} cubiertos`, 6),
+        C(b.vacsTotal ? `${b.vacsTotal} vacante${b.vacsTotal === 1 ? '' : 's'}` : '0 vacantes', b.vacsTotal ? 8 : 10)
+      ];
+      while (ban.length < nMatCols) ban.push(C('', 12));
+      matRows.push(ban.slice(0, nMatCols));
+      const maxR = Math.max(1, ...m.showDays.map((d) => b.byDay[d].docs.length + b.byDay[d].vacs));
+      for (let r = 0; r < maxR; r++) {
+        const row = [C(r === 0 ? `${b.hours} h` : '', 10)];
+        for (const d of m.showDays) {
+          const cell = b.byDay[d];
+          if (r < cell.docs.length) {
+            const doc = cell.docs[r], hit = m.q && normalize(doc).includes(m.q);
+            row.push(C(doc, hit ? 7 : 5));
+          } else if (r < cell.docs.length + cell.vacs) {
+            row.push(C('VACANTE', 8));
+          } else {
+            row.push(C('', 5));
+          }
+        }
+        matRows.push(row);
+      }
+    }
+    if (!m.svcBlocks.length) matRows.push([C('Sin registros para los filtros seleccionados.', 5)]);
+
+    // Hoja 2: Por médico
+    const docRows = [
+      [C('CONTROL OPERATIVO · VENEMERGENCIA', 2)],
+      [C(`Planificación por médico · ${m.monthName}`, 3)],
+      [C(`Generado por ${who} · ${stamp} · Filtros: ${m.filtersLabel}`, 3)],
+      [],
+      ['Médico', 'Guardias (filtro)', 'Total guardias/sem', 'Horas/sem (total)', 'Modalidad', 'Detalle de guardias (Día · Servicio)'].map((h) => C(h, 4))
+    ];
+    for (const d of m.docList) {
+      const mStyle = d.modKey === '12' ? 9 : d.modKey === '24' ? 6 : 8;
+      docRows.push([C(d.doc, 11), C(d.inFilter, 10), C(d.totalWeekly, 13), C(d.hoursWeekly, 10), C(d.modality, mStyle), C(d.detail, 5)]);
+    }
+    if (!m.docList.length) docRows.push([C('Ningún médico coincide con los filtros aplicados.', 5)]);
+
+    // Hoja 3: Resumen por servicio (dimensión total)
+    const nResCols = 6 + m.showDays.length, resEnd = colLetter(nResCols);
+    const resRows = [
+      [C('CONTROL OPERATIVO · VENEMERGENCIA', 2)],
+      [C(`Resumen de puestos por servicio · ${m.monthName}`, 3)],
+      [C(`Generado por ${who} · ${stamp} · Filtros: ${m.filtersLabel}`, 3)],
+      [],
+      ['Servicio', 'Duración', 'Total puestos', 'Cubiertos', 'Vacantes', '% Cobertura', ...m.showDays.map((d) => (DAY_LABEL[d] || d).slice(0, 3))].map((h) => C(h, 4))
+    ];
+    const dayTotals = Object.fromEntries(m.showDays.map((d) => [d, 0]));
+    for (const b of m.svcBlocks) {
+      const pct = b.puestosTotal ? Math.round((b.docsTotal / b.puestosTotal) * 100) + '%' : '—';
+      const dCells = m.showDays.map((d) => { const n = b.byDay[d].docs.length + b.byDay[d].vacs; dayTotals[d] += n; return C(n, 10); });
+      resRows.push([C(b.svc, 11), C(`${b.hours} h`, b.hours === 12 ? 9 : 10), C(b.puestosTotal, 13), C(b.docsTotal, 6), C(b.vacsTotal, b.vacsTotal ? 8 : 10), C(pct, 10), ...dCells]);
+    }
+    if (m.svcBlocks.length) {
+      const totPct = m.totPuestos ? Math.round((m.totDocs / m.totPuestos) * 100) + '%' : '—';
+      resRows.push([C('TOTAL GENERAL', 12), C('', 12), C(m.totPuestos, 13), C(m.totDocs, 6), C(m.totVacs, m.totVacs ? 8 : 12), C(totPct, 13), ...m.showDays.map((d) => C(dayTotals[d], 13))]);
+    }
+
+    const sMat = { name: 'Matriz semanal', rows: matRows, header: false, freeze: 0, widths: [22, ...m.showDays.map(() => 24)], merges: [`A1:${matEnd}1`, `A2:${matEnd}2`, `A3:${matEnd}3`], heights: { 0: 26 } };
+    const sDoc = { name: 'Por médico', rows: docRows, header: false, freeze: 0, widths: [30, 16, 18, 17, 16, 62], merges: ['A1:F1', 'A2:F2', 'A3:F3'], heights: { 0: 26 } };
+    const sRes = { name: 'Resumen por servicio', rows: resRows, header: false, freeze: 0, widths: [26, 11, 14, 12, 12, 13, ...m.showDays.map(() => 9)], merges: [`A1:${resEnd}1`, `A2:${resEnd}2`, `A3:${resEnd}3`], heights: { 0: 26 } };
+    return buildXlsx(m.view === 'doctors' ? [sDoc, sMat, sRes] : [sMat, sRes, sDoc]);
+  }
+
+  function planPdf(m) {
+    const W = 841.89, H = 595.28, M = 28, RED = '#e30613', INK = '#26282c', MUT = '#5e6672';
+    const topH = 66, tilesH = 54, thH = 20, footH = 26, usableW = W - 2 * M;
+    const pdf = new PdfDoc(W, H);
+    const drawHeader = (title) => {
+      pdf.text(M, M + 8, 'Grupo', 8, true, RED);
+      pdf.text(M, M + 30, 'venemergencia', 24, true, RED);
+      pdf.text(W - M - pdfW(title, 14, true), M + 14, title, 14, true, INK);
+      pdf.text(W - M - pdfW(m.monthName, 11, true), M + 30, m.monthName, 11, true, RED);
+      const sub = pdfFit(`Control Operativo · ${m.filtersLabel}`, 7.5, false, W - 2 * M - 200);
+      pdf.text(W - M - pdfW(sub, 7.5, false), M + 43, sub, 7.5, false, MUT);
+      pdf.rect(M, M + 50, usableW, 3, '#a6cf0a');
+    };
+    const drawKpis = (y) => {
+      const nT = m.kpis.length, gap = 6, tw = (usableW - gap * (nT - 1)) / nT;
+      const tc = ['#26282c', '#2e7d32', '#b26a00', '#1565c0', '#2e7d32', '#1565c0', '#26282c'];
+      m.kpis.forEach(([k, v], ti) => {
+        const x = M + ti * (tw + gap);
+        pdf.rect(x, y, tw, 40, '#f3f5f8', '#dfe3e9');
+        pdf.text(x + 6, y + 13, pdfFit(k, 7, false, tw - 10), 7, false, MUT);
+        pdf.text(x + 6, y + 33, String(v), 17, true, tc[ti % tc.length]);
+      });
+    };
+    const wrapLines = (text, size, maxW, maxLines) => {
+      const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+      if (!words.length) return [''];
+      const out = []; let cur = '';
+      for (const w of words) {
+        const cand = cur ? cur + ' ' + w : w;
+        if (pdfW(cand, size, false) <= maxW) { cur = cand; }
+        else {
+          if (cur) out.push(cur);
+          cur = w;
+          if (out.length === maxLines - 1) break;
+        }
+      }
+      if (cur) out.push(cur);
+      if (out.length >= maxLines) {
+        const rest = words.slice(out.slice(0, maxLines - 1).join(' ').split(' ').filter(Boolean).length).join(' ');
+        out[maxLines - 1] = pdfFit(rest || out[maxLines - 1], size, false, maxW);
+      }
+      return out.slice(0, maxLines);
+    };
+
+    const yMax = H - M - footH;
+
+    if (m.view === 'doctors') {
+      const cols = [
+        ['Médico', 158],
+        ['Guardias/sem', 84],
+        ['Horas/sem', 56],
+        ['Modalidad', 78],
+        ['Detalle de guardias (Día · Servicio)', usableW - 376]
+      ];
+      const modClr = { '12': '#1565c0', '24': '#2e7d32', mix: '#b26a00' };
+      const drawDocHead = (y) => {
+        pdf.rect(M, y, usableW, thH, '#3a3c40');
+        let x = M;
+        for (const [h, w] of cols) { pdf.text(x + 5, y + 13.5, pdfFit(h, 7.5, true, w - 10), 7.5, true, '#ffffff'); x += w; }
+        return y + thH;
+      };
+      pdf.page();
+      drawHeader('PLANIFICACIÓN POR MÉDICO');
+      let y = M + topH;
+      drawKpis(y);
+      y += tilesH;
+      y = drawDocHead(y);
+      m.docList.forEach((d, idx) => {
+        const dLines = wrapLines(d.detail, 7.2, cols[4][1] - 10, 3);
+        const rh = Math.max(17, 7 + dLines.length * 9.5);
+        if (y + rh > yMax) {
+          pdf.page();
+          drawHeader('PLANIFICACIÓN POR MÉDICO');
+          y = drawDocHead(M + topH);
+        }
+        if (idx % 2) pdf.rect(M, y, usableW, rh, '#f7f8fa');
+        const gTxt = m.hasSubFilter && d.inFilter !== d.totalWeekly ? `${d.inFilter} aquí / ${d.totalWeekly} tot.` : `${d.totalWeekly} guardia${d.totalWeekly === 1 ? '' : 's'}`;
+        let cx = M;
+        pdf.text(cx + 5, y + 11.5, pdfFit(d.doc, 7.5, true, cols[0][1] - 10), 7.5, true, INK); cx += cols[0][1];
+        pdf.text(cx + 5, y + 11.5, pdfFit(gTxt, 7.5, true, cols[1][1] - 10), 7.5, true, INK); cx += cols[1][1];
+        pdf.text(cx + 5, y + 11.5, `${d.hoursWeekly} h`, 7.5, false, INK); cx += cols[2][1];
+        pdf.text(cx + 5, y + 11.5, pdfFit(d.modality, 7.5, true, cols[3][1] - 10), 7.5, true, modClr[d.modKey] || INK); cx += cols[3][1];
+        dLines.forEach((ln, li) => pdf.text(cx + 5, y + 11 + li * 9.5, ln, 7.2, false, INK));
+        pdf.line(M, y + rh, W - M, y + rh, '#e6e9ee', 0.4);
+        y += rh;
+      });
+    } else {
+      // Vista Matriz semanal: 7 columnas de días + banda de servicio arriba + hoja final de resumen por servicio
+      const dayW = usableW / m.showDays.length;
+      const drawDayHead = (y) => {
+        pdf.rect(M, y, usableW, thH, '#3a3c40');
+        m.showDays.forEach((d, i) => {
+          const x = M + i * dayW, lbl = (DAY_LABEL[d] || d).toUpperCase();
+          pdf.text(x + (dayW - pdfW(lbl, 7.5, true)) / 2, y + 13.5, lbl, 7.5, true, '#ffffff');
+          if (i > 0) pdf.line(x, y, x, y + thH, '#55585e', 0.4);
+        });
+        return y + thH;
+      };
+      const drawSvcBanner = (y, b, cont) => {
+        const bh = 18;
+        pdf.rect(M, y, usableW, bh, '#f1f3f7', '#dfe3e9');
+        pdf.rect(M, y, 3.5, bh, RED);
+        const title = cont ? `${b.svc} (cont.)` : b.svc;
+        pdf.text(M + 8, y + 12.5, pdfFit(title, 8, true, usableW * 0.52), 8, true, INK);
+        const meta = `${b.puestosTotal} puestos · ${b.docsTotal} cubiertos${b.vacsTotal ? ` · ${b.vacsTotal} vacante${b.vacsTotal === 1 ? '' : 's'}` : ''}`;
+        pdf.text(W - M - 6 - pdfW(meta, 7.5, true), y + 12.5, meta, 7.5, true, b.vacsTotal ? '#7a4e00' : MUT);
+        return y + bh;
+      };
+
+      pdf.page();
+      drawHeader('PLANIFICACIÓN SEMANAL');
+      let y = M + topH;
+      drawKpis(y);
+      y += tilesH;
+      y = drawDayHead(y);
+
+      const RH = 13.5;
+      for (const b of m.svcBlocks) {
+        const maxR = Math.max(1, ...m.showDays.map((d) => b.byDay[d].docs.length + b.byDay[d].vacs));
+        if (y + 18 + Math.min(2, maxR) * RH > yMax) {
+          pdf.page();
+          drawHeader('PLANIFICACIÓN SEMANAL');
+          y = drawDayHead(M + topH);
+        }
+        y = drawSvcBanner(y, b, false);
+        for (let r = 0; r < maxR; r++) {
+          if (y + RH > yMax) {
+            pdf.page();
+            drawHeader('PLANIFICACIÓN SEMANAL');
+            y = drawDayHead(M + topH);
+            y = drawSvcBanner(y, b, true);
+          }
+          if (r % 2) pdf.rect(M, y, usableW, RH, '#fafbfc');
+          m.showDays.forEach((d, ci) => {
+            const x = M + ci * dayW, cell = b.byDay[d];
+            if (r < cell.docs.length) {
+              const doc = cell.docs[r], hit = m.q && normalize(doc).includes(m.q);
+              if (hit) pdf.rect(x + 1, y + 1, dayW - 2, RH - 2, RED);
+              pdf.text(x + 4, y + 9.5, pdfFit(doc, 6.8, hit, dayW - 8), 6.8, hit, hit ? '#ffffff' : INK);
+            } else if (r < cell.docs.length + cell.vacs) {
+              pdf.rect(x + 1, y + 1, dayW - 2, RH - 2, '#fff0c4');
+              pdf.text(x + 4, y + 9.5, 'VACANTE', 6.8, true, '#7a4e00');
+            }
+            if (ci > 0) pdf.line(x, y, x, y + RH, '#e6e9ee', 0.4);
+          });
+          pdf.line(M, y + RH, W - M, y + RH, '#edf0f4', 0.35);
+          y += RH;
+        }
+        pdf.line(M, y, W - M, y, '#cfd5de', 0.6);
+      }
+
+      // Página final de resumen de dimensión total por servicio
+      if (m.svcBlocks.length) {
+        const dColW = 36, fixedW = 190 + 44 + 62 + 56 + 56 + 52;
+        const rCols = [
+          ['Servicio', 190], ['Horas', 44], ['Total puestos', 62], ['Cubiertos', 56], ['Vacantes', 56], ['% Cob.', 52],
+          ...m.showDays.map((d) => [(DAY_LABEL[d] || d).slice(0, 3), Math.min(dColW, (usableW - fixedW) / m.showDays.length)])
+        ];
+        // Ajustar ancho de Servicio para llenar exactamente usableW
+        const usedW = rCols.reduce((a, c) => a + c[1], 0);
+        rCols[0][1] += (usableW - usedW);
+        const drawResHead = (yr) => {
+          pdf.rect(M, yr, usableW, thH, '#3a3c40');
+          let x = M;
+          for (const [h, w] of rCols) { pdf.text(x + 4, yr + 13.5, pdfFit(h, 7.5, true, w - 8), 7.5, true, '#ffffff'); x += w; }
+          return yr + thH;
+        };
+        pdf.page();
+        drawHeader('RESUMEN DE PUESTOS POR SERVICIO');
+        let yr = drawResHead(M + topH);
+        const dTot = Object.fromEntries(m.showDays.map((d) => [d, 0]));
+        m.svcBlocks.forEach((b, bi) => {
+          if (yr + 17 > yMax) { pdf.page(); drawHeader('RESUMEN DE PUESTOS POR SERVICIO'); yr = drawResHead(M + topH); }
+          if (bi % 2) pdf.rect(M, yr, usableW, 17, '#f7f8fa');
+          const pct = b.puestosTotal ? Math.round((b.docsTotal / b.puestosTotal) * 100) + '%' : '-';
+          const vals = [b.svc, `${b.hours} h`, String(b.puestosTotal), String(b.docsTotal), String(b.vacsTotal), pct, ...m.showDays.map((d) => { const n = b.byDay[d].docs.length + b.byDay[d].vacs; dTot[d] += n; return String(n); })];
+          let cx = M;
+          vals.forEach((v, vi) => {
+            const w = rCols[vi][1], bold = vi === 0 || vi === 2 || (vi === 4 && b.vacsTotal > 0);
+            const col = vi === 1 && b.hours === 12 ? '#1565c0' : vi === 3 ? '#2e7d32' : (vi === 4 && b.vacsTotal > 0) ? '#b26a00' : INK;
+            pdf.text(cx + 4, yr + 11.5, pdfFit(v, 7.5, bold, w - 8), 7.5, bold, col);
+            cx += w;
+          });
+          pdf.line(M, yr + 17, W - M, yr + 17, '#e6e9ee', 0.4);
+          yr += 17;
+        });
+        if (yr + 20 > yMax) { pdf.page(); drawHeader('RESUMEN DE PUESTOS POR SERVICIO'); yr = drawResHead(M + topH); }
+        pdf.rect(M, yr, usableW, 19, '#eceff4', '#cfd5de');
+        const totPct = m.totPuestos ? Math.round((m.totDocs / m.totPuestos) * 100) + '%' : '-';
+        const tVals = ['TOTAL GENERAL', '', String(m.totPuestos), String(m.totDocs), String(m.totVacs), totPct, ...m.showDays.map((d) => String(dTot[d]))];
+        let cx = M;
+        tVals.forEach((v, vi) => {
+          const w = rCols[vi][1];
+          const col = vi === 3 ? '#2e7d32' : (vi === 4 && m.totVacs > 0) ? '#b26a00' : INK;
+          pdf.text(cx + 4, yr + 13, pdfFit(v, 7.8, true, w - 8), 7.8, true, col);
+          cx += w;
+        });
+      }
+    }
+
+    // Pie de página exacto en todas las páginas
+    const totalPg = pdf.pages.length;
+    const gen = `Generado por ${userName()} · ${caracasStamp(nowIso())} · Planificación base (solo lectura; no incluye cambios de guardia ni suplencias).`;
+    pdf.pages.forEach((ops, pi) => {
+      pdf.ops = ops;
+      pdf.line(M, H - M - 14, W - M, H - M - 14, '#dfe3e9', 0.6);
+      pdf.text(M, H - M - 4, pdfFit(gen, 6.5, false, usableW - 80), 6.5, false, MUT);
+      const pg = `Página ${pi + 1} de ${totalPg}`;
+      pdf.text(W - M - pdfW(pg, 7, true), H - M - 4, pg, 7, true, INK);
+    });
+    return pdf.build();
+  }
+
+  function planExport(kind) {
+    const m = planExportModel();
+    if (!m) { toast('No hay planificación cargada para exportar.', 'warn'); return; }
+    if (m.view === 'doctors' && !m.docList.length) { toast('No hay médicos visibles con los filtros actuales para exportar.', 'warn'); return; }
+    if (m.view === 'matrix' && !m.svcBlocks.length) { toast('No hay servicios visibles con los filtros actuales para exportar.', 'warn'); return; }
+    if (kind === 'xlsx') download(`Planificacion_${m.slug}.xlsx`, XLSX_MIME, planXlsx(m));
+    else download(`Planificacion_${m.slug}.pdf`, 'application/pdf', planPdf(m));
+  }
+
   /* ---- Reporte por período: detalle día a día por tipo y, al final, el acumulado por médico ---- */
   const RP_KINDS = { present: 'Asistió', absent: 'No asistió', real: 'Se presentó otro', shared: 'Compartido', late: 'Llegó tarde', svc: 'Cambio de servicio', guard: 'Cambio de guardia', pend: 'Sin validar', all: 'Todo' };
   const RP_SLUG = { present: 'Asistio', absent: 'NoAsistio', real: 'SePresentoOtro', shared: 'Compartido', late: 'LlegoTarde', svc: 'CambioServicio', guard: 'CambioGuardia', pend: 'SinValidar', all: 'Todo' };
@@ -11981,11 +12439,14 @@ function medirHash() {
     $('planViewerCard').addEventListener('click', (e) => { const b = e.target.closest('[data-pvview]'); if (b) { pvState.view = b.dataset.pvview; renderPlanViewer(); } });
     $('pvMonth').addEventListener('change', () => { pvState.month = $('pvMonth').value; renderPlanViewer(); });
     $('pvSvc').addEventListener('change', renderPlanViewer);
+    $('pvHours').addEventListener('change', renderPlanViewer);
     $('pvDay').addEventListener('change', renderPlanViewer);
     $('pvCount').addEventListener('change', renderPlanViewer);
     $('pvSort').addEventListener('change', renderPlanViewer);
     $('pvSearch').addEventListener('input', renderPlanViewer);
-    $('pvClear').addEventListener('click', () => { $('pvSvc').value = ''; $('pvDay').value = ''; $('pvCount').value = ''; $('pvSort').value = 'az'; $('pvSearch').value = ''; renderPlanViewer(); });
+    $('pvClear').addEventListener('click', () => { $('pvSvc').value = ''; $('pvHours').value = ''; $('pvDay').value = ''; $('pvCount').value = ''; $('pvSort').value = 'az'; $('pvSearch').value = ''; renderPlanViewer(); });
+    $('pvXlsx').addEventListener('click', () => planExport('xlsx'));
+    $('pvPdf').addEventListener('click', () => planExport('pdf'));
     $('planFile').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) onPlanFile(f); });
     const dz = $('dropZone');
     ['dragenter', 'dragover'].forEach((n) => dz.addEventListener(n, (e) => { e.preventDefault(); dz.classList.add('over'); }));
@@ -12342,7 +12803,7 @@ function medirHash() {
   /* =====================================================================
      PWA: INSTALACIÓN Y ACTUALIZACIÓN AUTOMÁTICA (ESCRITORIO + TABLET APK)
      ===================================================================== */
-  const APP_VERSION = '2.2.3';
+  const APP_VERSION = '2.2.5';
   const pwa = { prompt: null, reg: null, lastCheck: 0, remoteVer: '' };
   const isHttpApp = () => location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 
